@@ -121,7 +121,46 @@ def curved_polygon(corners):
     return result
 
 
-def glove(navy, palm_blue):
+def rounded_glove_outline():
+    # Trace the outside edge from the cuff to the little finger and back around
+    # the thumb. Each rounded fingertip returns into its own U-shaped web.
+    current = Vector((0.60, 3.50))
+    outline = []
+    def curve(control_a, control_b, end):
+        nonlocal current
+        a, b, tip = Vector(control_a), Vector(control_b), Vector(end)
+        for i in range(8):
+            t = i / 8
+            u = 1.0 - t
+            outline.append(u**3 * current + 3*u*u*t * a + 3*u*t*t * b + t**3 * tip)
+        current = tip
+
+    curve((.65,3.40),(.75,3.35),(.83,3.33))
+    curve((.94,3.31),(1.00,3.39),(1.10,3.41))
+    curve((1.19,3.43),(1.29,3.38),(1.35,3.385))
+    curve((1.43,3.39),(1.45,3.46),(1.38,3.49))
+    curve((1.30,3.52),(1.20,3.54),(1.17,3.565))
+    curve((1.14,3.60),(1.22,3.60),(1.28,3.61))
+    curve((1.36,3.62),(1.45,3.635),(1.49,3.66))
+    curve((1.56,3.71),(1.52,3.78),(1.45,3.765))
+    curve((1.34,3.75),(1.19,3.68),(1.155,3.705))
+    curve((1.13,3.73),(1.22,3.80),(1.29,3.86))
+    curve((1.36,3.92),(1.43,3.98),(1.425,4.025))
+    curve((1.42,4.10),(1.35,4.105),(1.30,4.055))
+    curve((1.23,3.99),(1.10,3.82),(1.055,3.82))
+    curve((1.015,3.82),(1.03,3.89),(1.055,3.94))
+    curve((1.09,4.02),(1.12,4.085),(1.095,4.12))
+    curve((1.055,4.18),(.99,4.155),(.965,4.095))
+    curve((.925,4.00),(.895,3.90),(.835,3.865))
+    curve((.80,3.84),(.78,3.82),(.746,3.84))
+    curve((.716,3.855),(.70,3.89),(.68,3.913))
+    curve((.635,3.964),(.585,3.928),(.607,3.866))
+    curve((.631,3.797),(.654,3.715),(.638,3.66))
+    curve((.625,3.595),(.57,3.565),(.60,3.50))
+    return outline
+
+
+def glove(navy, palm_blue, rounded=False):
     # Raised left palm. Thumb sits nearest the face, the remaining four fingers fan out.
     # Pinching the cuff and keeping the webs open lets all five tips read at play distance.
     contour = curved_polygon(
@@ -151,7 +190,7 @@ def glove(navy, palm_blue):
             (0.57, 3.60, 0.016),
         ]
     )
-    front_depth = padded_glove(contour, navy)
+    front_depth = padded_glove(rounded_glove_outline() if rounded else contour, navy)
     center = Vector((0.91, 3.59))
     motif = star_outline(0.13, 0.13, 0.53, 0.10)
     loops = []
@@ -290,7 +329,7 @@ def smile(pink, dark, ivory):
     mesh.materials.append(ivory)
 
 
-def build():
+def build(rounded_glove=False):
     cyan = material("Five_Cyan", "28ACCA", 0.50, 0.18)
     navy = material("Five_IndigoEye", "213E75", 0.43)
     limbs = material("Five_IndigoLimbs", "263858", 0.45)
@@ -346,7 +385,7 @@ def build():
         ],
         limbs,
     )
-    glove(palm, motif)
+    glove(palm, motif, rounded_glove)
     eyes(navy, ivory, ink)
     smile(pink, dark, ivory)
     numeral = material("Five_Numberling", "11121A", 0.51, 0.16)
@@ -444,9 +483,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("glb", type=Path)
     parser.add_argument("--render", type=Path)
+    parser.add_argument("--rounded-glove", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    build()
+    build(args.rounded_glove)
     bpy.ops.export_scene.gltf(
         filepath=str(args.glb.resolve()),
         export_format="GLB",

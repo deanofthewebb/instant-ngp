@@ -1,6 +1,6 @@
 # Five · The high five
 
-**Studio study 01 · awaiting owner review.** Five meets the viewer’s eye and offers an open palm. All five fingers separate against the background. The five cyan cells remain individually countable down to the feet. The dock greeting now uses this sculpt in the playable review path. The images below are the Blender studio renders.
+**Studio study 01 · owner requested a glove silhouette revision.** Five meets the viewer’s eye and offers an open palm. All five fingers separate against the background. The five cyan cells remain individually countable down to the feet. The dock greeting now uses this sculpt in the playable review path. The images below are the Blender studio renders.
 
 ![Close view of Five offering a padded blue glove, with a pale star on the palm](five-high-five.jpg)
 
@@ -41,3 +41,11 @@ blender -b --factory-startup --python-exit-code 2 -P "$chars/build_five.py" -- \
 ```
 
 Reviewed GLB SHA-256 `536571f006b9344d5d007a6135006bf78cca314a8222a64c3f56f382b51899d3`.
+
+## Glove silhouette study 02
+
+![The original and revised glove in the same studio camera](five-glove-comparison.jpg)
+
+The owner requested a silhouette pass before the next dock animation. The revised glove has a shorter opposed thumb, rounded finger pads, deeper webs and a softer heel. A second pass brought the thumb away from the cheek in the oblique camera. All five digits and the pale palm star remain visible. The fingers still share one padded surface, so the moving gesture will need a separate review at gameplay distance. [Larger study](five-rounded-palm.jpg)
+
+The studio imported the exported GLB and verified five 80 cm body cells and ten materials. The complete sculpt contains 19,862 triangles. Pass `--rounded-glove` to the authoring script to reproduce the candidate. The dock uses the first study pending the owner's selection. [Glove study model](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastFive_Glove02.glb)
