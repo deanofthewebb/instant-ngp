@@ -1,0 +1,2298 @@
+{
+  "schema": 1,
+  "portrait_count": 100,
+  "atlas_size": 1024,
+  "page_count": 7,
+  "columns": 4,
+  "rows": 4,
+  "stride": 256,
+  "padding": 4,
+  "portrait_size": 248,
+  "source_manifest_sha256": "cbbfb42b52c322957d7804b3e0803848c2fb8afe66bdd7afe1a638ee4648a38e",
+  "final_five_source_png_sha256": "4ca65087127dc8ce473ebc4b22df0da3f08761642dbb4ef54a6e22ffe3c0236e",
+  "resample": "Pillow LANCZOS in premultiplied RGBa, then straight RGBA",
+  "pages": [
+    {
+      "page": 0,
+      "file": "T_CrewPortraits_00.png",
+      "sha256": "91033c947724ec6ac9a467449c848a664ca3b444337f560ffc0a432b8892980e",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_00"
+    },
+    {
+      "page": 1,
+      "file": "T_CrewPortraits_01.png",
+      "sha256": "5d8e60beb5c5f10cfc972cae4a0bc61276abc18433ff85537e9f2b6e3093f7bf",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_01"
+    },
+    {
+      "page": 2,
+      "file": "T_CrewPortraits_02.png",
+      "sha256": "d5cc9e57db830625242614149e75daf0e78835f264a857be0eb34c4cec12d4b3",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_02"
+    },
+    {
+      "page": 3,
+      "file": "T_CrewPortraits_03.png",
+      "sha256": "35b41bc5e28e2128b17297cdf6d5561f85adcf44fa38e96f186f71447347316a",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_03"
+    },
+    {
+      "page": 4,
+      "file": "T_CrewPortraits_04.png",
+      "sha256": "ac4eea4bcf9311d98188f1583a518558ef4dc5e8b7a22118fb2623ab442de83c",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_04"
+    },
+    {
+      "page": 5,
+      "file": "T_CrewPortraits_05.png",
+      "sha256": "5fb87777d8ab9e0fb11d7034e0c5c387b0e8bbbc4ca9e5c94cefdf04403ee67f",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_05"
+    },
+    {
+      "page": 6,
+      "file": "T_CrewPortraits_06.png",
+      "sha256": "7fb4fc5d314506c93307c0bac6503ab47f9a75519389677382039a01619a91ef",
+      "asset": "/Game/Coast/UI/CrewAlbum/T_CrewPortraits_06"
+    }
+  ],
+  "portraits": [
+    {
+      "number": 1,
+      "page": 0,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "ba51a854e27fcebdc3d229310265943bf4ce11e91d61cef63f66efd843d9794e",
+      "portrait_rgba_sha256": "4a70b91b6cdda422561b963a701fe8d7eea364082fd4931da1e205eec6220c5d",
+      "art_status": "authored_studio_reimport",
+      "components": [
+        1
+      ]
+    },
+    {
+      "number": 2,
+      "page": 0,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "51aa0defdea7ffa8b160e01d39430cd58b53204c8e0744242e4d3933caa98249",
+      "portrait_rgba_sha256": "e92440f15cf964d8b2be65653e523e342b37d038d929577b45ae9f4bd823adfc",
+      "art_status": "authored_studio_reimport",
+      "components": [
+        2
+      ]
+    },
+    {
+      "number": 3,
+      "page": 0,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "4d351bccfcf720f30fa875e3f9afa6919b17a76ebba6d44ab322e8d9d05ff1ed",
+      "portrait_rgba_sha256": "433a3156fa11967bbab16e27d17d98013de8d8cee1f582f7cb401ef10b305b77",
+      "art_status": "authored_studio_reimport",
+      "components": [
+        3
+      ]
+    },
+    {
+      "number": 4,
+      "page": 0,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "fa6b8f9a1802843a04bcab3e882dba6970f30e162c0dc58497bc635146c47a5f",
+      "portrait_rgba_sha256": "e2dd732e33d2cc2b18644513b1f01a50745ccdd7570efd3ec0f83adcac273a6f",
+      "art_status": "procedural_art_study",
+      "components": [
+        4
+      ]
+    },
+    {
+      "number": 5,
+      "page": 0,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "4ca65087127dc8ce473ebc4b22df0da3f08761642dbb4ef54a6e22ffe3c0236e",
+      "portrait_rgba_sha256": "992df31c92b98889ab771ed89faa42b0ae25efd43854755cb23c97eeeec9354b",
+      "art_status": "authored_studio_pending_review",
+      "components": [
+        5
+      ]
+    },
+    {
+      "number": 6,
+      "page": 0,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "860e7e88492b0e8e6a40e0a5701bde50ecccaa65dba6abe69f8e3e0c02ed5595",
+      "portrait_rgba_sha256": "4fce1e0d8bd3f6048bd7595828a5c8a1f67f78549e0933b0926107136262773e",
+      "art_status": "procedural_art_study",
+      "components": [
+        6
+      ]
+    },
+    {
+      "number": 7,
+      "page": 0,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "b3cf2cb77a7740f04d77c0b05df03c98d8f39c39d7d9632566ee83d9e6ae17ab",
+      "portrait_rgba_sha256": "bae221bb5a9aba51e603534feae74725475273c455b4bbca6b52e37e893e01a6",
+      "art_status": "procedural_art_study",
+      "components": [
+        7
+      ]
+    },
+    {
+      "number": 8,
+      "page": 0,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "de4d3f7612f9c3176021510645ebd8ad71bc9fa3b4f196bfd4b4deafa46db78e",
+      "portrait_rgba_sha256": "378dbc9ba6462a3581f887ba5df3aca13a315b4255baa5251ba68b848d0b78e0",
+      "art_status": "procedural_art_study",
+      "components": [
+        8
+      ]
+    },
+    {
+      "number": 9,
+      "page": 0,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "339e10b5586710cd1b027ae56dc7cf5dc3f78b9015b9d5777def8d99c560d261",
+      "portrait_rgba_sha256": "67c6c5a67a36c7e17330550c4cfb66c469da468339ee197e79704a5615069628",
+      "art_status": "procedural_art_study",
+      "components": [
+        9
+      ]
+    },
+    {
+      "number": 10,
+      "page": 0,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "d0c4bb0596bd84d3ae235738bd035fc81c373e5ba24ded0907826d217e29d61c",
+      "portrait_rgba_sha256": "ca8d43eebc8f53924d5223523df965e4409448c5dcc43337bc1f4810a5b100bd",
+      "art_status": "procedural_art_study",
+      "components": [
+        10
+      ]
+    },
+    {
+      "number": 11,
+      "page": 0,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "5e6459a82afe7c6bee289225dab980a308e12d401da8ddc511480055ed81797c",
+      "portrait_rgba_sha256": "cdd7a3d88c7f9fe28c102a9f3b6518bdf848b27aba572c0b90961281a200abd1",
+      "art_status": "procedural_art_study",
+      "components": [
+        11
+      ]
+    },
+    {
+      "number": 12,
+      "page": 0,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "b1806dcffdf6615d839e0a1f6812108e6fb0ba6ab28c4b6beb902adbe8f411c9",
+      "portrait_rgba_sha256": "09c1a60b343c9d76b9c0b8e5db5139e24fb9dc804594826acbcb7620463af3e2",
+      "art_status": "procedural_art_study",
+      "components": [
+        12
+      ]
+    },
+    {
+      "number": 13,
+      "page": 0,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "fdbe095fb6150fa24eb3b2e1c869a7529b1bcf5f8bf309a38a68393c402a845f",
+      "portrait_rgba_sha256": "1e3c72e9b2e8cb4a8937f22ace209671a78443045e6083b0b15410cf66fcceb4",
+      "art_status": "procedural_art_study",
+      "components": [
+        13
+      ]
+    },
+    {
+      "number": 14,
+      "page": 0,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "3504ed87ff82f249e89d303962fe8c16c966b509f860c2d4f51a67329e62c322",
+      "portrait_rgba_sha256": "93d412a956526b38fcd175e2fd00ac6c447a0ba1c12e5e54bf24427607b6a547",
+      "art_status": "procedural_art_study",
+      "components": [
+        14
+      ]
+    },
+    {
+      "number": 15,
+      "page": 0,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "3ca3f513af4a2a9d424d889c159b30babdda1fe5fcbd59c7987c3e5c07af5954",
+      "portrait_rgba_sha256": "faf7584ca3742cf0a0b3c8e80c94a23387b4d5fe1814d5be528c64518227212c",
+      "art_status": "procedural_art_study",
+      "components": [
+        15
+      ]
+    },
+    {
+      "number": 16,
+      "page": 0,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "cba5b469c768cd6b88c3d10ee56fd62190e3f3b7b2679beba48dffc41ed1f17d",
+      "portrait_rgba_sha256": "e2cdf91833de9d37bc1b22c23ac1043cba650d5e72a81f8d494e1b4dedf2ed41",
+      "art_status": "procedural_art_study",
+      "components": [
+        16
+      ]
+    },
+    {
+      "number": 17,
+      "page": 1,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "632552a71a755f1a5f8403f1903c94500835a4aa005705f3bf5f6f1b1072c020",
+      "portrait_rgba_sha256": "cf7b4d681cb5831098016509d4d48a1bc16e5e0e50ade60404380b4ef07c83aa",
+      "art_status": "procedural_art_study",
+      "components": [
+        17
+      ]
+    },
+    {
+      "number": 18,
+      "page": 1,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "901ecfb4e5e4f14cc1591ec1c5a3cf50c72763fe7914a3ce6a4a60a6e1c542c2",
+      "portrait_rgba_sha256": "7b088af18ad3ccd045c931d80d45073183112883796c8156502693fb479e8035",
+      "art_status": "procedural_art_study",
+      "components": [
+        18
+      ]
+    },
+    {
+      "number": 19,
+      "page": 1,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "7862bff4e1056f6142d38b0477c97526186564797f4634c8bdd02507065d8a24",
+      "portrait_rgba_sha256": "b5d602d32d44d58ec608c05a1407eca3e3d097fc998a6e7c415369b0b2541f94",
+      "art_status": "procedural_art_study",
+      "components": [
+        19
+      ]
+    },
+    {
+      "number": 20,
+      "page": 1,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "19251069f59605926fc82b2ab289a873456bff571991302921ce5366311f6c56",
+      "portrait_rgba_sha256": "f1888e30a90b9ffafb622dda9b9d9c138ec533e89e2f2dc7bd96d07837355d58",
+      "art_status": "procedural_art_study",
+      "components": [
+        20
+      ]
+    },
+    {
+      "number": 21,
+      "page": 1,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "9e82a0f57338b73e38f54422e99088c947d65fb81325a88cfaffafc3b9bbea37",
+      "portrait_rgba_sha256": "df2a71a67cda84138a128f6cd65ea6a3d2425557eae3167a97b93efe57607aba",
+      "art_status": "procedural_art_study",
+      "components": [
+        21
+      ]
+    },
+    {
+      "number": 22,
+      "page": 1,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "59d91604d2f921660bcd6d620d590182487e69dd46f13f13b7d44751c83e48a1",
+      "portrait_rgba_sha256": "057595a245dcf6bce7b7ee5770b0820f3479e6c68918298f6a801d8d3272b64b",
+      "art_status": "procedural_art_study",
+      "components": [
+        22
+      ]
+    },
+    {
+      "number": 23,
+      "page": 1,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "ca5ecd669fde2b183c3de3939373031d6283ac1381ce13e085afa5a8ff10b0cc",
+      "portrait_rgba_sha256": "6eda357ffa746c0ca07c0c9a0a50d0f1f488c03c85723acf9f88c7c6462a4740",
+      "art_status": "procedural_art_study",
+      "components": [
+        23
+      ]
+    },
+    {
+      "number": 24,
+      "page": 1,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "df53f33cec7c2d7b441e4d69a2feda13f6a4c3b46b8b2ad704c70d026758b14c",
+      "portrait_rgba_sha256": "bed69ebd2dc75364ba145c6e5a744feb469a66ae0a6ccc3dbc4728090d1caec7",
+      "art_status": "procedural_art_study",
+      "components": [
+        24
+      ]
+    },
+    {
+      "number": 25,
+      "page": 1,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "1492169473bfcc65b30d1eaec523b472080b654273d214ff2e647f42a10a41fa",
+      "portrait_rgba_sha256": "3c93d0395a4cfbbb422659cb712bd644867e98324c0fa0608d364dea3d7f69e6",
+      "art_status": "procedural_art_study",
+      "components": [
+        25
+      ]
+    },
+    {
+      "number": 26,
+      "page": 1,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "5c03560856b9e55f60d09e8b5e946d78be3f02be287c299382daa293be52af44",
+      "portrait_rgba_sha256": "a08954b034f8c93fad37c0cf1146df1f203ce85f6c489a5a15bef2395357ddde",
+      "art_status": "procedural_art_study",
+      "components": [
+        26
+      ]
+    },
+    {
+      "number": 27,
+      "page": 1,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "cc5a41ea87f3e3461ad9266de6063a776e421e8a40a5a68148bb7569fb08535e",
+      "portrait_rgba_sha256": "a5e8ba1af56a5fba125df20ddfbeeb42525c14257dd3379ef085c2ee8f941965",
+      "art_status": "procedural_art_study",
+      "components": [
+        27
+      ]
+    },
+    {
+      "number": 28,
+      "page": 1,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "f412dbce15473002f0edc02d404d9121e50bec1cdb5fbdf22ebd2b1de6a5717d",
+      "portrait_rgba_sha256": "dc6e8a0eda04c68430d521a60f6a16f99ea2ec4def598dcd9a54a681f1097184",
+      "art_status": "procedural_art_study",
+      "components": [
+        28
+      ]
+    },
+    {
+      "number": 29,
+      "page": 1,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "ac11494a5aa0e2ccb5880bcdf27126b7259da71153829ea8cb8f61e44cbe6b97",
+      "portrait_rgba_sha256": "76cfbe94d6bfd4ff323ac2275ab9a6b97a52091f264bd44e57ddaf34dcfcff2f",
+      "art_status": "procedural_art_study",
+      "components": [
+        29
+      ]
+    },
+    {
+      "number": 30,
+      "page": 1,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "b1b4766a998284849294656de2652a515545dc86b9c1b98b36ae00313bf812f0",
+      "portrait_rgba_sha256": "1dcf4c4a523047091f8b856757e8a677bb21e4b050433f2e20b3d4f20691d708",
+      "art_status": "procedural_art_study",
+      "components": [
+        30
+      ]
+    },
+    {
+      "number": 31,
+      "page": 1,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "6b61d7ed97798e6fcc6c8afe80ac05ce6e322bda4bdaf4b1edf2f1d4bfd2f384",
+      "portrait_rgba_sha256": "eee622d261af852a6546cb8748ad57d9fb0243d21b7ab11681820dace02617e1",
+      "art_status": "procedural_art_study",
+      "components": [
+        31
+      ]
+    },
+    {
+      "number": 32,
+      "page": 1,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "be1043d5ce9c41c06757bd035e70d76ee3044cc29b522ea93e568d3fc28dd5df",
+      "portrait_rgba_sha256": "ca3d8ec15c69cd6e2f7d3a907019dd29daf7a740726931af19cea3175d8aecbc",
+      "art_status": "procedural_art_study",
+      "components": [
+        32
+      ]
+    },
+    {
+      "number": 33,
+      "page": 2,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "46cb0dcaadd493f21006e77b4bf886c06c66de5238f4ae0654646d5ccc83489d",
+      "portrait_rgba_sha256": "380d57beb53ed184873ea3e2826c59f245ed25c25cdabc8045b7922b018a4d1b",
+      "art_status": "procedural_art_study",
+      "components": [
+        33
+      ]
+    },
+    {
+      "number": 34,
+      "page": 2,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "7076f83b9109f17fc2295a8d12b96bf42eb9394275f6214d32f32141479d590d",
+      "portrait_rgba_sha256": "f661beffa9c578cd86007d212526ba645b27e75808fe9fbcd606081b0624f7eb",
+      "art_status": "procedural_art_study",
+      "components": [
+        34
+      ]
+    },
+    {
+      "number": 35,
+      "page": 2,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "1a450ddd5e9c623c7973990b1f806edf4ced83fcbdfb08efe4bd973a1f6342de",
+      "portrait_rgba_sha256": "852f0dad195dc54c064e180fc1729101458bd552dbe846f66ed17b0aa7ac71d3",
+      "art_status": "procedural_art_study",
+      "components": [
+        35
+      ]
+    },
+    {
+      "number": 36,
+      "page": 2,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "9ce4c64cc6ce848996b8721eeac32fc303c5dfb63d3d1577a2824a28c1174196",
+      "portrait_rgba_sha256": "e087787018b363d2721ff1dbfe624cfe3eca6b23652f5b4e0f07839604841554",
+      "art_status": "procedural_art_study",
+      "components": [
+        36
+      ]
+    },
+    {
+      "number": 37,
+      "page": 2,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "a9555e1b15853d8a6f118364fdc81fa675f397cbc61cb4155aa4b942e6d37702",
+      "portrait_rgba_sha256": "29d76127116bbf6767484c87d28a06911d991cf4b76789941a1c571d15135471",
+      "art_status": "procedural_art_study",
+      "components": [
+        37
+      ]
+    },
+    {
+      "number": 38,
+      "page": 2,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "ad0808831506f41bd7198130381e82cbbdd5887efff92094274852dab46500d8",
+      "portrait_rgba_sha256": "201b915072ba7e58f72b6ff18f308d88eeb41bff06e2773f256323388fed86be",
+      "art_status": "procedural_art_study",
+      "components": [
+        38
+      ]
+    },
+    {
+      "number": 39,
+      "page": 2,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "f5277f4f50173b8a62463de2caa6234e80decc3b60e25aeffd2b50cc491a46f4",
+      "portrait_rgba_sha256": "ae469f70cd0fe72716a97685f3aefdf5723a08f2b434aa05bdd6eb45e1a3838c",
+      "art_status": "procedural_art_study",
+      "components": [
+        39
+      ]
+    },
+    {
+      "number": 40,
+      "page": 2,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "650454cd826d654eb4c4043b026315e4f43d7ccdfafed6dcacbbab5f1586005b",
+      "portrait_rgba_sha256": "47cabf5dde2dbeece3e7b04bcbc518b075a6963227fbb083e0a047ca03194a66",
+      "art_status": "procedural_art_study",
+      "components": [
+        40
+      ]
+    },
+    {
+      "number": 41,
+      "page": 2,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "69d52a86a9cf3cb034530e647cd8efbb70d74656ce88ab427f4767623873bc87",
+      "portrait_rgba_sha256": "0a8ae125b92a936f067b29421407d36312257194e06be242dd49d2c29ec904a7",
+      "art_status": "procedural_art_study",
+      "components": [
+        41
+      ]
+    },
+    {
+      "number": 42,
+      "page": 2,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "53ea7647b72972af19635e5f22c3c97d4f62fe70e7c29545c590a5ca90cc8751",
+      "portrait_rgba_sha256": "d46591ffce5ff11bfa8572ba74fc3194dee47496d4c4c9b970b09f87aa990e2c",
+      "art_status": "procedural_art_study",
+      "components": [
+        42
+      ]
+    },
+    {
+      "number": 43,
+      "page": 2,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "fb1260af24c07bb86389bc3b69fdfd20396ac2153936a0ee92337f81e611825f",
+      "portrait_rgba_sha256": "591247e2b7551fa123fbc1ce98ee41c58503a016a45dd615c621c04687173022",
+      "art_status": "procedural_art_study",
+      "components": [
+        43
+      ]
+    },
+    {
+      "number": 44,
+      "page": 2,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "ad53aa9a25bffaceb70616b558b76c98af9441abd18a09bc31d862660b3a768b",
+      "portrait_rgba_sha256": "2af13298f6d0679964d144cd3d87fd160171a2cd1890b281f92de3d5e6d338b7",
+      "art_status": "procedural_art_study",
+      "components": [
+        44
+      ]
+    },
+    {
+      "number": 45,
+      "page": 2,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "39766bae4e16d786b13c2fa22b6db4e1d3ca73ae1478fcfa9d5b01306ad092bd",
+      "portrait_rgba_sha256": "2fa42a2e8308e3e1890d6892fbd90a008f2ecb0db4a27da5e2af0de03fe368aa",
+      "art_status": "procedural_art_study",
+      "components": [
+        45
+      ]
+    },
+    {
+      "number": 46,
+      "page": 2,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "7d6a1925ccab930f1e079254e4f005725bda0318007f7b60f7ac8993e4eac262",
+      "portrait_rgba_sha256": "b53cb8febdc48f0a117aecb0b5132df83be4911f8c204b4a71cf566f8ed02004",
+      "art_status": "procedural_art_study",
+      "components": [
+        46
+      ]
+    },
+    {
+      "number": 47,
+      "page": 2,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "78e9c18c1a51d75834d6318e57a9d791e698ae1f93a001c8c818ea01698d5049",
+      "portrait_rgba_sha256": "b219b2b518323a6cc068df331676c123ce2ba3d5dcae74ead69eea896543d800",
+      "art_status": "procedural_art_study",
+      "components": [
+        47
+      ]
+    },
+    {
+      "number": 48,
+      "page": 2,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "4582c5922904ec8f5dd9ecc4640cfa658b3cc02f713122af794d59d263cda1ca",
+      "portrait_rgba_sha256": "f7c81f8da8d5a8c8ebd653590d624f7cef8cc033e038b60b08a35af4f58ddeeb",
+      "art_status": "procedural_art_study",
+      "components": [
+        48
+      ]
+    },
+    {
+      "number": 49,
+      "page": 3,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "578e511c1717819ad1c843971913ad953d455c755bd70b06fc19459bc7e9f08d",
+      "portrait_rgba_sha256": "66240e717cd7c38c98c3aee7a3d793c1a608d6531d0ec7fa727636786c5c39ca",
+      "art_status": "procedural_art_study",
+      "components": [
+        49
+      ]
+    },
+    {
+      "number": 50,
+      "page": 3,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "e2889b7562ca30a74aca1371907b957b1c0de3c91899dc0bc77d795b51f31288",
+      "portrait_rgba_sha256": "cc2db5daba294d21b242b70af9a882a156bcbcb00f7fb5e26d1f18f5f4149990",
+      "art_status": "procedural_art_study",
+      "components": [
+        50
+      ]
+    },
+    {
+      "number": 51,
+      "page": 3,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "00067de389c2e14e6ec6bde1511b98aea31f6bb9b04a407815498cd70e51b46a",
+      "portrait_rgba_sha256": "f9b971eb532337294f2a0e6ced2765b8d495c42b05e936fe44207789f8b5a069",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        1
+      ]
+    },
+    {
+      "number": 52,
+      "page": 3,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "c3fbc17a2054d5bbcab142da95527165163198c80741dbe3bef4cce1babd14d9",
+      "portrait_rgba_sha256": "2d9a5685f5add804f9219cbb2413ecc5dcac465dba06408a6cc31f802895d1a9",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        2
+      ]
+    },
+    {
+      "number": 53,
+      "page": 3,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "f1d7a0aeeb43fd1d134515dd18458c873d597e3782da5a3045f2f9c73161b499",
+      "portrait_rgba_sha256": "dca238f65107e386cac0bfc7f904b664380f6292c89a67bb296d158e841258d3",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        3
+      ]
+    },
+    {
+      "number": 54,
+      "page": 3,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "63baa8d509c99b50d874a119c9e01367974223f2abbe8b5ea8220b930e0cf784",
+      "portrait_rgba_sha256": "94c523e7c2de61d5aef26d1b4eab392aac8a992d276f5763f47c262abd83032f",
+      "art_status": "procedural_art_study",
+      "components": [
+        54
+      ]
+    },
+    {
+      "number": 55,
+      "page": 3,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "c80a78d9d5e241649a02175d4095480d3bbf0887893fdf440e74d952e816d9e7",
+      "portrait_rgba_sha256": "dec538ae981cc30222dd16904e3c331413dc9ad0748e9d393512a10547bc322a",
+      "art_status": "procedural_art_study",
+      "components": [
+        55
+      ]
+    },
+    {
+      "number": 56,
+      "page": 3,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "4414688888c90bbd4e08df9e348e5a63a968cb22b8fd765ad490911ff638cb91",
+      "portrait_rgba_sha256": "46a88f20f8b0e9cff09866f2129d9708522e341a981a4d2126bafc4f8c60a4ea",
+      "art_status": "procedural_art_study",
+      "components": [
+        56
+      ]
+    },
+    {
+      "number": 57,
+      "page": 3,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "ce6f59ef5d27e17fc66d85666884b5f0487c9683aa8535f7a9444f6706e1ed43",
+      "portrait_rgba_sha256": "49c653dca290ff88951b2eaf2b59a23dd45050c5b9e4f0e70603c69121d33038",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        7
+      ]
+    },
+    {
+      "number": 58,
+      "page": 3,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "bfcebcaddba70c47be4fe670ba7cd8c5efe6ebeebfc599b1490c044e824458c4",
+      "portrait_rgba_sha256": "d473ed09540121ce6f626773ef4281ee3caf582f010827ba1130de00515f4157",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        8
+      ]
+    },
+    {
+      "number": 59,
+      "page": 3,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "571bb6c340022ead7ee0f875f01fbc443a07f12bb108673308efc2d7c524c795",
+      "portrait_rgba_sha256": "c40ceea18413b587cfc39028cf7d64b898eac277355e141100c26ff95deb3503",
+      "art_status": "procedural_art_study",
+      "components": [
+        50,
+        9
+      ]
+    },
+    {
+      "number": 60,
+      "page": 3,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "0caff21e201033e2c2c9190943feb9e831d7db8272a6e5d658f7617106105296",
+      "portrait_rgba_sha256": "fe359f6c79afc019263e413f483d7b3ca496ed434a3ce211ff97dbeb40a22b74",
+      "art_status": "procedural_art_study",
+      "components": [
+        60
+      ]
+    },
+    {
+      "number": 61,
+      "page": 3,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "e0bbee0404152136ce70f2d910d9e948bc0af49fcf6132761e77b203d1f3ea7d",
+      "portrait_rgba_sha256": "7cbbdf878ed10e7d201b4372772d7c7f5e13eed5364510fc491dfc54a9162af5",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        1
+      ]
+    },
+    {
+      "number": 62,
+      "page": 3,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "34c148eaf7db08bc579b66e3b06e28478b877522af327e05851af0f371424dbf",
+      "portrait_rgba_sha256": "eba2c085ccb06f12b65e16234797f18e0c4fb524c3f395835ab2e5da34c25890",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        2
+      ]
+    },
+    {
+      "number": 63,
+      "page": 3,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "2c5ecd77eaba3e4cc959fe23fc8c073d41fa64e7630dccee9c7f7ff343a03cf1",
+      "portrait_rgba_sha256": "db3034ac1758e4d22ddf3fdcadf2f2b9d64c075989d9de3c37647cdb4e426eef",
+      "art_status": "procedural_art_study",
+      "components": [
+        63
+      ]
+    },
+    {
+      "number": 64,
+      "page": 3,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "ff0e5bc8c2398acdb7e0bce48c9384acd15c031e32b02ddfc8de9e04aeb92f0e",
+      "portrait_rgba_sha256": "009a86ee11e0144110fde29e6ceeff102e50979701709fac1ffe8b45cca3788f",
+      "art_status": "procedural_art_study",
+      "components": [
+        64
+      ]
+    },
+    {
+      "number": 65,
+      "page": 4,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "3fa2ad5584a63a29ae1751a8935f1bca67d538097352e6e8a2ab4a0974584c45",
+      "portrait_rgba_sha256": "bffd9dfbd74b2535c02ebeab180bbd171cbd4001b8a20f28f320f74dbdc844db",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        5
+      ]
+    },
+    {
+      "number": 66,
+      "page": 4,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "2430abfe84720586fdab963a70460e2bf34b6d1bd48393f3ac6482df633bbd28",
+      "portrait_rgba_sha256": "fe2af4e4a4fdf0cb22c040313dfabcf8ed0bfef2c96baf1515d0e5cd820a050e",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        6
+      ]
+    },
+    {
+      "number": 67,
+      "page": 4,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "7f2127f8ab1b0dff5b8711dab429eba49efabcb80f8cb71da93629837cd9cefc",
+      "portrait_rgba_sha256": "11fb7a25bf5243ce111f8816cc2fca8060ae3296b07a430fb4788987794f6067",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        7
+      ]
+    },
+    {
+      "number": 68,
+      "page": 4,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "6855b6dd05c8cbbf12056c48cda0aec88fac946cd888693cae165b1300ebe4ca",
+      "portrait_rgba_sha256": "042d4dad6b2e8913508ca5cbe9f0ca6c8ef42e3bf9313416ac0a2249931738d8",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        8
+      ]
+    },
+    {
+      "number": 69,
+      "page": 4,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "ccd20f9ee1ee3bb66fa3ef97006a0450669faa6efe3dd9648ef40957739620a0",
+      "portrait_rgba_sha256": "c2f957530dc379a6580ce75a4d66585ba2059906a5680f855a33c8027c443713",
+      "art_status": "procedural_art_study",
+      "components": [
+        60,
+        9
+      ]
+    },
+    {
+      "number": 70,
+      "page": 4,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "5af3a7ed10b963a4d3e1682ad57fa6c645d9ab070194fdce7bc01fbc0b14da93",
+      "portrait_rgba_sha256": "47ca350ce57d5d6e1f1a99e24ead34b91e5825cb7f77a672baefd45aa6ee6ad6",
+      "art_status": "procedural_art_study",
+      "components": [
+        70
+      ]
+    },
+    {
+      "number": 71,
+      "page": 4,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "97fa0a8561d041c492202cf4f27980e6ccac79b5a457c242eae54696992db6fb",
+      "portrait_rgba_sha256": "a4c24f53d6138b33b21feb9e0aefeb1e30ac4b46d5e301b71bb3a1b588641023",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        1
+      ]
+    },
+    {
+      "number": 72,
+      "page": 4,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "e5de43c889f04d030211ceb2f556dc50c35544e765e2c11a8bf3e5ba8648bad4",
+      "portrait_rgba_sha256": "5a7aef96c2c1b61f3371b2427e77e6f4714919f1052c55486bf03b7633c574d0",
+      "art_status": "procedural_art_study",
+      "components": [
+        72
+      ]
+    },
+    {
+      "number": 73,
+      "page": 4,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "e1cbfb5b80df9a0a0a0cecd8e2d92f52b199f91b7eb555dedc28a1cb29c18c34",
+      "portrait_rgba_sha256": "b932dca8bd4661a15ab42e118f9aadff3f796edae2c7d341538c594e7a27092f",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        3
+      ]
+    },
+    {
+      "number": 74,
+      "page": 4,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "cbd99bd47324eca39fa6034452f836108d3fab801527107f290fce7e9e06a5f6",
+      "portrait_rgba_sha256": "893d15285e90e7cbeaa8734fbf91e1e3d2f9b73ab907480e8aa9d1fe20f35640",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        4
+      ]
+    },
+    {
+      "number": 75,
+      "page": 4,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "56bc5821f42195e3459bfd55dd3b5cbd5036cad5b03c5d04af39a47fd098a325",
+      "portrait_rgba_sha256": "370e944e9ef6eec76e33862f2e458eb05363c5241c5ac35a7531c334890b155e",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        5
+      ]
+    },
+    {
+      "number": 76,
+      "page": 4,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "99398b6b08b15086b233852b0cff580702eab59b123ea0c2816480e32b511bfa",
+      "portrait_rgba_sha256": "441b9c743981bd91768058c2440e9f1956dceb611a452e6965548fcc5a706e08",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        6
+      ]
+    },
+    {
+      "number": 77,
+      "page": 4,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "771f32514a78fe2d5f5f0d6105e2be6a136674238d98a9c84b9c781890e4d8fb",
+      "portrait_rgba_sha256": "ce1a402beb930dd4093d1b5cd4d3aea1e1db063796bb50bb5fe2fcfa21eacfd8",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        7
+      ]
+    },
+    {
+      "number": 78,
+      "page": 4,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "ce054c487cc91eaedd23dac244f8d999efb289cdec44396feed7bcac79558288",
+      "portrait_rgba_sha256": "5c0c9305a6a0f02cc627d4bfc6f627b2de5d50e84a136d27158a851a669777f2",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        8
+      ]
+    },
+    {
+      "number": 79,
+      "page": 4,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "27e39a0a6557d7cc7f1d75bb9fd74da32bc50a7a221a4ff635ab903da3835980",
+      "portrait_rgba_sha256": "527511c5cfb959b106e3d03cc2c9f6bb2530b6c52d61b7726273bc6447139c7b",
+      "art_status": "procedural_art_study",
+      "components": [
+        70,
+        9
+      ]
+    },
+    {
+      "number": 80,
+      "page": 4,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "731d6d69ae77caed4fac57d238de7e86f2f26639b301faaa8fb6b9ce26cf28fc",
+      "portrait_rgba_sha256": "c59069c9811235d1c67c78c7500a966ee2d7fda1a218037a0a155946426e10a4",
+      "art_status": "procedural_art_study",
+      "components": [
+        80
+      ]
+    },
+    {
+      "number": 81,
+      "page": 5,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "e24f8aa829bbf139c657c0a250aad5025fc0c240b67de355023b6425727b0a33",
+      "portrait_rgba_sha256": "d4369d2bab39058f3389a236ce91b4872880e5d61c19f920371203d71cab0765",
+      "art_status": "procedural_art_study",
+      "components": [
+        81
+      ]
+    },
+    {
+      "number": 82,
+      "page": 5,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "fd85a6c83e8ed1c4a5874872fef4d72299fcc4d816b791a8acaf2471b6b7fc84",
+      "portrait_rgba_sha256": "502d535841787a9bc224d24e51ab13e2f07a94017ea48549a8b02e8438b5c465",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        2
+      ]
+    },
+    {
+      "number": 83,
+      "page": 5,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "190112924161f4d55a6bfde0ebef81bbe54f28b02092ea1352fc492d65040893",
+      "portrait_rgba_sha256": "f9c3c2e17d09e09a211ca0322dc514f0eae6ed6f2e0db439e2cd91de16bd7042",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        3
+      ]
+    },
+    {
+      "number": 84,
+      "page": 5,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "713cca904311959bb89aef536d7b1f265d0e09cf301b3d0a9be79c50036d4921",
+      "portrait_rgba_sha256": "d6afe3630103fec22e3f893d36523b3e2bb7a2e18016d75175a6936c63dff937",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        4
+      ]
+    },
+    {
+      "number": 85,
+      "page": 5,
+      "rect": [
+        4,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.25390625,
+        0.24609375,
+        0.49609375
+      ],
+      "source_png_sha256": "a08a9dfebc72d669993548aba45bb8f888b0a68a9a28e4518032eb45d00133ad",
+      "portrait_rgba_sha256": "74204ec5bd2a9e1373d26783ae27e99a76df795492e596ea8f03212f8a5d927b",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        5
+      ]
+    },
+    {
+      "number": 86,
+      "page": 5,
+      "rect": [
+        260,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.25390625,
+        0.49609375,
+        0.49609375
+      ],
+      "source_png_sha256": "5a4a354c09e939e01043658ae322a64560357fbc6811c648aaf790946235f10b",
+      "portrait_rgba_sha256": "aa911728734f44a0f83a101c7b83472a3d070025f69f2000da9f1395f4bc49dd",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        6
+      ]
+    },
+    {
+      "number": 87,
+      "page": 5,
+      "rect": [
+        516,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.25390625,
+        0.74609375,
+        0.49609375
+      ],
+      "source_png_sha256": "df359b460a3ddcd6a9dfcc5228cd1e38760d7ada7e0d3b490c1423e980a56e2a",
+      "portrait_rgba_sha256": "dfe4e3d113bb4cc65ee857c584e6880277b085a0c158def15ef4560bfb214967",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        7
+      ]
+    },
+    {
+      "number": 88,
+      "page": 5,
+      "rect": [
+        772,
+        260,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.25390625,
+        0.99609375,
+        0.49609375
+      ],
+      "source_png_sha256": "5c6716b05ed05cdabda9e916b8e41144ff44e791ff74792ba5df28d92f2fef44",
+      "portrait_rgba_sha256": "5998acc98d1a258e8ba80b1503ff1e1f63c6b0b6df1d763cd3ba082e6becfc1b",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        8
+      ]
+    },
+    {
+      "number": 89,
+      "page": 5,
+      "rect": [
+        4,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.50390625,
+        0.24609375,
+        0.74609375
+      ],
+      "source_png_sha256": "cf6e83a25dce0e200229c564622e4acef52dfb956bf1d7c4e2706064e8d4d612",
+      "portrait_rgba_sha256": "33252a473f6c95e0f7ee5f15f38eda693f303bfda80bcb38e0d1d14c4794be01",
+      "art_status": "procedural_art_study",
+      "components": [
+        80,
+        9
+      ]
+    },
+    {
+      "number": 90,
+      "page": 5,
+      "rect": [
+        260,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.50390625,
+        0.49609375,
+        0.74609375
+      ],
+      "source_png_sha256": "cbd913c5241e632dde175beff271ac780c037356b1930a5f68f9ac30da2e9245",
+      "portrait_rgba_sha256": "7cec0bcd6de3b3e26eec86dceb65611852c711e6d039d6bb9e5773fb3bbc2bf2",
+      "art_status": "procedural_art_study",
+      "components": [
+        90
+      ]
+    },
+    {
+      "number": 91,
+      "page": 5,
+      "rect": [
+        516,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.50390625,
+        0.74609375,
+        0.74609375
+      ],
+      "source_png_sha256": "bf528d127e9bfabcc0b6a549741c74f4e597e3d1d92c681e57b008ef7e78821f",
+      "portrait_rgba_sha256": "e4dfd673974c4d390aa04a91d1d0d13c1dafbf7aa1ab1a4fb29d459b958db65b",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        1
+      ]
+    },
+    {
+      "number": 92,
+      "page": 5,
+      "rect": [
+        772,
+        516,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.50390625,
+        0.99609375,
+        0.74609375
+      ],
+      "source_png_sha256": "b6f943be2ea374ad10dbfd76feaae696d2e40a3029e9c65288d21a2f3d633d7e",
+      "portrait_rgba_sha256": "9405643acb3ccd0610649c1cc32c16a7a4ae4d1dae71dd67db53c2d090e61e95",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        2
+      ]
+    },
+    {
+      "number": 93,
+      "page": 5,
+      "rect": [
+        4,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.75390625,
+        0.24609375,
+        0.99609375
+      ],
+      "source_png_sha256": "92dea250a7c94d34e7ab44954e95d4b9854168ecea29b58be7d53ecf2cf0f11b",
+      "portrait_rgba_sha256": "9963df0f5ba33f5b0c56cc1b7cc36fb02a2b439ddbe6ece9ebeb9c08bb630217",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        3
+      ]
+    },
+    {
+      "number": 94,
+      "page": 5,
+      "rect": [
+        260,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.75390625,
+        0.49609375,
+        0.99609375
+      ],
+      "source_png_sha256": "7287474644999852331ccf788bf9e9fb2385647644d6f40eb77dd99d72c3781b",
+      "portrait_rgba_sha256": "904d9b75c32f3e0c570c2fd0aa2739350e2644a983f93b9d7ca545d5395032cd",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        4
+      ]
+    },
+    {
+      "number": 95,
+      "page": 5,
+      "rect": [
+        516,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.75390625,
+        0.74609375,
+        0.99609375
+      ],
+      "source_png_sha256": "3d1c423b2309f0bcead3c320a4c4bdce6f45ee83e46715439b655060ba2a9757",
+      "portrait_rgba_sha256": "caf6b28ea0c7dc60650a45ab5d9b9d6d1ac6a79c8eb315b39ea88603c94a81d8",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        5
+      ]
+    },
+    {
+      "number": 96,
+      "page": 5,
+      "rect": [
+        772,
+        772,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.75390625,
+        0.99609375,
+        0.99609375
+      ],
+      "source_png_sha256": "cccd8b59ace0273a33d3970b45c27c1eea6aaac3624d93a5a5457a5d64693834",
+      "portrait_rgba_sha256": "e76811ce6d6ba6315d137373ad25f8f3029e909f09a21037784d212b28e44847",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        6
+      ]
+    },
+    {
+      "number": 97,
+      "page": 6,
+      "rect": [
+        4,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.00390625,
+        0.00390625,
+        0.24609375,
+        0.24609375
+      ],
+      "source_png_sha256": "6c71b3a3557ba2fcc5d1d218ed914e9a41d7af8a526c6b95e7a3f86700b84ec8",
+      "portrait_rgba_sha256": "39d6c715b75dbee5ea0d36ee95c71426b5fb74c8f74c644e9f0fe582e34b8ac9",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        7
+      ]
+    },
+    {
+      "number": 98,
+      "page": 6,
+      "rect": [
+        260,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.25390625,
+        0.00390625,
+        0.49609375,
+        0.24609375
+      ],
+      "source_png_sha256": "8c7b311d6287687d787beb11c22db857bdd808929d6dc9e40d1d61f98753a439",
+      "portrait_rgba_sha256": "654055368a462508b89cbefe19c0632d544bdaa61b982281238dd8f7efe80c4d",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        8
+      ]
+    },
+    {
+      "number": 99,
+      "page": 6,
+      "rect": [
+        516,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.50390625,
+        0.00390625,
+        0.74609375,
+        0.24609375
+      ],
+      "source_png_sha256": "3f7d688db7e0fd500a5d7cdaab4bb491dcf962d799add3090960ad18568c6d6e",
+      "portrait_rgba_sha256": "d93efb1f6a42cf881c1d7c1718b3b8bd900472003a5408f5bcc3ab06784b4258",
+      "art_status": "procedural_art_study",
+      "components": [
+        90,
+        9
+      ]
+    },
+    {
+      "number": 100,
+      "page": 6,
+      "rect": [
+        772,
+        4,
+        248,
+        248
+      ],
+      "uv": [
+        0.75390625,
+        0.00390625,
+        0.99609375,
+        0.24609375
+      ],
+      "source_png_sha256": "45e47bdd3d0dd9e4c12ffbf2ccb6b3f16e9defb5c31cb0a8e087ca9d303d8186",
+      "portrait_rgba_sha256": "3c4014c3967270f0807b2b035c28d6047a352b38b63f4f97cb60c424267eda01",
+      "art_status": "procedural_art_study",
+      "components": [
+        100
+      ]
+    }
+  ]
+}

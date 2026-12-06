@@ -1,0 +1,230 @@
+#include "CoastRoleSession.h"
+
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "CoastExplorerComponent.h"
+#include "CoastGameMode.h"
+#include "Components/InputComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/PoseableMeshComponent.h"
+#include "Components/DynamicMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Framework/Commands/InputChord.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+bool ACoastRoleSession::PoseWithRecorder(UCoastExplorerComponent& Performer, const FVector& ScreenRight)
+{
+    // The imported two-segment arm ends at the palm. Work on a separate portrait pose;
+    // the playable mesh and its distance-driven gait retain their original bone transforms.
+    const FName Arms[] = {TEXT("Arm_L"),TEXT("Arm_R")};
+    const FName Forearms[] = {TEXT("Forearm_L"),TEXT("Forearm_R")};
+    for (int I=0;I<2;++I)
+        if (Performer.GetBoneIndex(Arms[I])==INDEX_NONE || Performer.GetBoneIndex(Forearms[I])==INDEX_NONE) return false;
+    if (!ListeningPose)
+    {
+        ListeningPose=NewObject<UPoseableMeshComponent>(this);
+        ListeningPose->SetupAttachment(GetRootComponent());
+        ListeningPose->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        ListeningPose->SetCanEverAffectNavigation(false);
+        ListeningPose->SetLightingChannels(false,true,false);
+        ListeningPose->RegisterComponent();
+    }
+    ListeningPose->SetWorldTransform(Performer.GetComponentTransform());
+    ListeningPose->SetSkinnedAssetAndUpdate(Performer.GetSkeletalMeshAsset());
+    Performer.RefreshBoneTransforms();
+    ListeningPose->CopyPoseFromSkeletalComponent(&Performer);
+    ListeningPose->RefreshBoneTransforms();
+    const auto Space=EBoneSpaces::ComponentSpace;
+    const FVector First=ListeningPose->GetBoneLocationByName(Arms[0],EBoneSpaces::WorldSpace);
+    const FVector Second=ListeningPose->GetBoneLocationByName(Arms[1],EBoneSpaces::WorldSpace);
+    const int Side=FVector::DotProduct(First-Second,ScreenRight)<0. ? 0 : 1;
+    const FName Arm=Arms[Side], Lower=Forearms[Side];
+    const FVector Shoulder=ListeningPose->GetBoneLocationByName(Arm,Space);
+    const FVector Elbow=ListeningPose->GetBoneLocationByName(Lower,Space);
+    if (FVector::Distance(Shoulder,Elbow)<8.) { ListeningPose->SetVisibility(false); return false; }
+    const double Out=FMath::Sign(Shoulder.X);
+    const FVector UpperLine=FVector(Out*.32,.48,-.82).GetSafeNormal();
+    const FVector LowerLine=FVector(-Out*.10,.35,.93).GetSafeNormal();
+    const FQuat UpperTurn=FQuat::FindBetweenNormals((Elbow-Shoulder).GetSafeNormal(),UpperLine);
+    auto TurnBone=[&](FName Bone,const FQuat& Change)
+    {
+        FTransform T=ListeningPose->GetBoneTransformByName(Bone,Space);
+        T.SetRotation((Change*T.GetRotation()).GetNormalized());
+        ListeningPose->SetBoneTransformByName(Bone,T,Space);
+        ListeningPose->RefreshBoneTransforms();
+    };
+    TurnBone(Arm,UpperTurn);
+    const FVector RestForearm=FVector(Out*.02,.07,-1).GetSafeNormal();
+    TurnBone(Lower,FQuat::FindBetweenNormals(UpperTurn.RotateVector(RestForearm),LowerLine));
+    // Roll the wrist toward the outside rail. The fingers cradle the case's metal edge;
+    // the front panel faces out so its meter and transport key stay legible.
+    TurnBone(Lower,FQuat(LowerLine,FMath::DegreesToRadians(Out*51.)));
+    const FVector PosedElbow=ListeningPose->GetBoneLocationByName(Lower,Space);
+    const double UpperLength=FVector::Distance(Shoulder,Elbow);
+    const FVector Grip=PosedElbow+LowerLine*(UpperLength*1.08)+FVector(-Out*3.15,4.8,0);
+    const FTransform Body=ListeningPose->GetComponentTransform();
+    const FVector Microphones=Body.TransformVectorNoScale(FVector(Out*.19,-.12,.97).GetSafeNormal());
+    const FVector Display=Body.TransformVectorNoScale(FVector(-Out*.21,.978,0).GetSafeNormal());
+    Handset->SetWorldLocationAndRotation(Body.TransformPosition(Grip),FRotationMatrix::MakeFromYZ(Microphones,Display).Rotator());
+    Handset->SetLightingChannels(false,true,false);
+    ListeningPose->SetVisibility(true);
+    Performer.SetVisibility(false);
+    return true;
+}
+
+void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, double ReturnBy)
+{
+    if (!Driver.IsValid() || !Player.IsValid() || !UCoastExplorerComponent::IsRequested() ||
+        DuringCut() || HandoffLeft > 0.f) return;
+    if (InPortrait()) FinishPortrait();
+    if (!Driver->GetViewTarget()) return;
+    PortraitStarted = FPlatformTime::Seconds();
+    if (!HoldForReview && PortraitStarted >= ReturnBy) return;
+
+    const bool AtOpening = HoldForReview || !HasMetSibling();
+    const bool AtBench = Role == ECoastSibling::Explorer;
+    UCoastExplorerComponent* Subject = nullptr;
+    FVector ToCamera;
+    if (AtOpening)
+    {
+        if (!StagedPerformer)
+        {
+            StagedPerformer = NewObject<UCoastExplorerComponent>(this);
+            StagedPerformer->SetupAttachment(GetRootComponent());
+            StagedPerformer->RegisterComponent();
+        }
+        if (!StagedPerformer->LoadRole(RoleKey(Role))) return;
+        Subject = StagedPerformer;
+        // Marks on the aisle side of the slatted bench and the shore side of the chart desk.
+        const FVector Mark = AtBench ? FVector(561, -1477, 0) : FVector(442, -237, 0);
+        ToCamera = (AtBench ? FVector(.04, -1., 0) : FVector(-.12, -1., 0)).GetSafeNormal();
+        const float Eyeline = AtBench ? 18.f : -10.f;
+        Subject->SetWorldLocationAndRotation(Mark, FRotator(0, ToCamera.Rotation().Yaw + Eyeline - 90., 0));
+        Subject->SetLightingChannels(false, true, false);
+        Subject->SetVisibility(true);
+        Subject->SetComponentTickEnabled(true);
+    }
+    else
+    {
+        // After meeting, a reply comes from the partner's real position along the pier.
+        Subject = Role == Story.Lead ? Player->FindComponentByClass<UCoastExplorerComponent>() : Companion.Get();
+        if (!Subject || !Subject->HasRole() || !Subject->IsVisible()) return;
+        const FVector Facing = Subject->GetComponentQuat().GetAxisY();
+        ToCamera = Facing.RotateAngleAxis(AtBench ? -19.f : 21.f, FVector::UpVector).GetSafeNormal2D();
+    }
+
+    PortraitView = Driver->GetViewTarget();
+    PreviousLens = Lens->GetComponentTransform();
+    PreviousFOV = Lens->FieldOfView;
+    PreviousBoat = Boat->GetComponentTransform();
+    bStagedPortrait = AtOpening;
+    if (AtOpening && AtBench)
+        Boat->SetWorldLocationAndRotation(FVector(613, -1459, 46.3), FRotator(0, 13, 0));
+    PortraitRole = Role;
+    bPortraitHeld = HoldForReview;
+    PortraitDeadline = ReturnBy;
+
+    // Imported roles share a grounded pivot and +Y forward. Frame each at its own eye level.
+    const double Height = FMath::Clamp(Subject->GetSkeletalMeshAsset()->GetBounds().GetBox().Max.Z *
+        Subject->GetComponentScale().Z, 80., 210.);
+    const FVector Feet = Subject->GetComponentLocation();
+    const FVector ScreenRight = FVector::CrossProduct(FVector::UpVector, -ToCamera);
+    const bool HoldingRecorder = AtOpening && !AtBench && PoseWithRecorder(*Subject,ScreenRight);
+    const double Distance = AtBench ? (AtOpening ? 1.36 : 1.30) : .80;
+    const double Framing = AtBench ? .68 : .825;
+    PortraitForward = -ToCamera * (Height * .022);
+    PortraitEye = Feet + ToCamera * (Height * Distance) + FVector::UpVector * (Height * (AtBench ? .83 : .93));
+    PortraitAim = Feet + FVector::UpVector * (Height * Framing) - ScreenRight * (Height * (AtBench ? .115 : .065));
+    if (AtOpening && !AtBench && !HoldingRecorder)
+    {
+        // A replacement rig may have different arm bones. Include its recorder on the desk.
+        PortraitEye -= PortraitForward * 8.;
+        PortraitAim.Z -= Height * .10;
+    }
+    if (!PortraitBounce)
+    {
+        PortraitBounce = NewObject<UPointLightComponent>(this);
+        PortraitBounce->SetupAttachment(GetRootComponent());
+        PortraitBounce->SetMobility(EComponentMobility::Movable);
+        PortraitBounce->SetCastShadows(false);
+        PortraitBounce->IntensityUnits = ELightUnits::Lumens;
+        PortraitBounce->SetAttenuationRadius(218.f);
+        PortraitBounce->SetSourceRadius(23.f);
+        PortraitBounce->SetLightColor(FLinearColor(FColor(247, 239, 231)));
+        PortraitBounce->SetSpecularScale(.025f);
+        PortraitBounce->RegisterComponent();
+    }
+    // The staged face maps already carry the approved key and catchlights. A near-axis diffuse
+    // bounce carries their colour without doubling the hard directional key or adding glare.
+    PortraitBounce->SetLightingChannels(!AtOpening, AtOpening, false);
+    PortraitBounce->SetIntensity(AtOpening ? (AtBench ? 39.f : 53.f) : 18.f);
+    PortraitBounce->SetWorldLocation(Feet + FVector::UpVector * (Height * 1.01) +
+        ToCamera * 92. - ScreenRight * 9.);
+    PortraitBounce->SetVisibility(true);
+    Lens->SetFieldOfView(52.f);
+    Driver->SetViewTarget(this);
+    UpdatePortrait();
+    if (Driver->PlayerCameraManager) Driver->PlayerCameraManager->SetGameCameraCutThisFrame();
+}
+
+void ACoastRoleSession::UpdatePortrait()
+{
+    double Alpha = 1.;
+    if (!bPortraitHeld)
+    {
+        const double Now = FPlatformTime::Seconds();
+        if (Now >= PortraitDeadline) { FinishPortrait(); return; }
+        Alpha = (Now-PortraitStarted)/(PortraitDeadline-PortraitStarted);
+    }
+    const double Approach = FMath::SmoothStep(0., 1., Alpha);
+    const FVector Eye = PortraitEye + Approach * PortraitForward;
+    Lens->SetWorldLocationAndRotation(Eye, (PortraitAim - Eye).Rotation());
+}
+
+void ACoastRoleSession::FinishPortrait()
+{
+    if (!InPortrait()) return;
+    if (bStagedPortrait && StagedPerformer)
+    {
+        StagedPerformer->SetVisibility(false);
+        StagedPerformer->SetComponentTickEnabled(false);
+        Boat->SetWorldTransform(PreviousBoat);
+        if (ListeningPose) ListeningPose->SetVisibility(false);
+        Handset->SetRelativeLocationAndRotation(FVector(16, -4, 72.55), FRotator(0, -14, 0));
+        Handset->SetLightingChannels(true, false, false);
+    }
+    if (PortraitBounce) PortraitBounce->SetVisibility(false);
+    Lens->SetWorldTransform(PreviousLens);
+    Lens->SetFieldOfView(PreviousFOV);
+    if (Driver.IsValid())
+    {
+        Driver->SetViewTarget(PortraitView.Get());
+        if (Driver->PlayerCameraManager) Driver->PlayerCameraManager->SetGameCameraCutThisFrame();
+    }
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (!bPortraitHeld && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastPortraitReview")))
+        UE_LOG(LogTemp, Display, TEXT("Live role view restored %.3f wall seconds after input"),
+            FPlatformTime::Seconds() - (PortraitDeadline - RadioInsertSeconds));
+#endif
+    PortraitView.Reset();
+    bPortraitHeld = false;
+    bStagedPortrait = false;
+}
+
+void ACoastRoleSession::BindPortraitReview()
+{
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (!UCoastExplorerComponent::IsRequested() ||
+        !FParse::Param(FCommandLine::Get(), TEXT("LoreCoastPortraitReview"))) return;
+    for (const auto Role : {ECoastSibling::Explorer, ECoastSibling::Navigator})
+    {
+        const FKey Key = Role == ECoastSibling::Explorer ? EKeys::LeftBracket : EKeys::RightBracket;
+        FInputKeyBinding Binding(FInputChord(Key), IE_Pressed);
+        Binding.KeyDelegate.GetDelegateForManualSet().BindUObject(this, &ACoastRoleSession::BeginPortrait, Role, true, 0.);
+        InputComponent->KeyBindings.Add(MoveTemp(Binding));
+    }
+#endif
+}

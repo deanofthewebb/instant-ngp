@@ -1,6 +1,6 @@
 # Lore Coast · ferry terminal
 
-The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. Dean selected [One’s revised face](../../docs/art-reviews/007-one-face/README.md) for gameplay review. She appears near the seaward exit and on each loose cell in the lantern encounter. Two, Three and the temporary reach arm are mechanics prototypes. Character likeness in motion, materials and iPad performance await gameplay review.
+The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. Dean selected [One’s revised face](../../docs/art-reviews/007-one-face/README.md) for gameplay review. She appears near the seaward exit and on each loose cell in the lantern encounter. Two and Three use their own authored faces, costumes and shoes. Three’s arm operates the lever. A recorded Mac playthrough and both level-reload checks are available in the [first Unreal review](../../docs/art-reviews/010-mac-lantern/README.md). Character performance and iPad presentation await owner review.
 
 ## Start the Mac game window
 
@@ -24,7 +24,47 @@ The script builds `LoreCoastEditor`, imports the source textures and palm mesh, 
 | Choose between Two and One | Q | Tap Switch |
 | Move the selected group to its station | E | Tap Place |
 
-Start on the forecourt, pass beneath the timber-lined canopy and walk out to the two shore stations. Three persistent 80 cm cells begin on the dry deck. Choose which neighbor joins the middle One to make Two. Join again and use Three to pull the raised lever. Choose where One lands, split, then place either group first. Switch and place the other group to clear the signal. Split and join remain reversible. Free group movement and a saved keepsake are outstanding.
+Start on the forecourt, pass beneath the timber-lined canopy and walk out to the two shore stations. Three persistent 80 cm cells begin on the dry deck. Choose which neighbor joins the middle One to make Two. Join again and use Three to pull the raised lever. Choose where One lands, split, then place either group first. Switch and place the other group to clear the signal. Split and join remain reversible. The lantern saves settled compositions and occupied stations. Welcoming Five at the boarding dock unlocks free sibling switching.
+
+## Play either sibling’s opening
+
+Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)
+
+For repeated desktop input tests add `-LoreCoastPlaytest=first-chapter`. The development game keeps the sibling, lantern and crew saves together under that test name and restores them when it is reused. A different test name starts fresh.
+
+### Record a sibling opening on the Mac
+
+With both local role rigs prepared, start a fresh interactive playtest:
+
+```bash
+bash Tools/play-mac.sh -LoreCoastExplorer -LoreCoastStoryRecord "-LoreCoastPlaytest=story-$(uuidgen)"
+```
+
+Choose either lead with **1**, **2**, or their on-screen button. That first choice starts 24 seconds of the live Metal viewport, controls and game audio. Continue playing the opening and responding to the sibling. The recording log names its private take folder under `Saved/PrivateStoryRecordings`. After `COMPLETE.txt` appears, encode the take beside its original frames:
+
+```bash
+python3 Tools/encode-play-recording.py "Saved/PrivateStoryRecordings/<take-folder>"
+```
+
+Replace `<take-folder>` with the folder name from the log. The MP4 stays in the ignored private recordings directory.
+
+### Record the public Five and workshop film
+
+Run `bash Tools/play-mac.sh -LoreCoastCrewFilm` for the standalone Mac Development replay. The game earns the shore crew through the lantern actions in a fresh review save. Recording starts at the dock with Two and Three ready to board. The script boards both, welcomes Five, takes the paper ferry apart into 2 and 3, then splits the last three again to make the sound postcard’s 2, 2 and 1. Both kept arrangements play through the game mixer.
+
+The game logs a take directory under `Saved/LoreCoastCrewFilms`. After `COMPLETE.txt` appears, run `python3 Tools/encode-play-recording.py "Saved/LoreCoastCrewFilms/<take-folder>"`. The result is approximately 22 seconds of scripted Mac Metal gameplay. The take keeps the measured frame times, action and pulse times, and original master WAV. The encoder checks both performances and the audible ferry reply, and labels the MP4 with its scripted input source.
+
+### Open and review the crew album
+
+Use **Crew album** or **I** in ordinary gameplay after choosing a lead. The album shows a portrait and story for each number from 1 to 100. The shore lantern adds One, Two and Three to the crew. Four becomes a dock formation, and welcoming Five adds Five to the crew. A bookmark remembers the selected story for the next visit. Use **Back** or **Escape** to resume.
+
+To capture the album in the standalone Mac Development game, run:
+
+```bash
+bash Tools/play-mac.sh -LoreCoastAlbumReview -culture=en
+```
+
+The review plays the opening, solves the lantern, welcomes Five and reloads the level in an isolated local save. It writes four full album views and corresponding detail crops under `Saved/LoreCoastAlbumReviews/<run>`. These show One before recruitment, Three after the lantern, Five after reload and One Hundred on the final page. It checks that Three’s bookmark survives, verifies the displayed crew count, and closes each page through Escape. A final frame shows the restored player view. The report checks the lead, player position, camera transform, FOV and move/look input after every close. Public album portraits retain the approval status of their underlying cast studies.
 
 ## Capture for review
 
@@ -58,15 +98,17 @@ From `unreal/LoreCoast`, run this Mac Development review independently of the el
 bash Tools/play-mac.sh -LoreCoastCrewReview "-LoreCoastRevision=$(git rev-parse HEAD)"
 ```
 
-The game starts with a locked dock, earns the shore crew by landing both signal groups, then opens the boarding camera. The run chooses the single passenger from the split 2 + 2 + 1 formation, reloads the game level, combines the remaining Twos into Four, boards Four and welcomes Five. A second level reload opens the finished roster. Each reload creates a fresh dock and reads the same isolated `LoreCoastCrewQA_<guid>` slot via the normal save system. The run keeps that slot for inspection.
+The game starts with a locked dock, earns the shore crew by landing both signal groups, then opens the boarding camera. Two and Three wait upright. On boarding, their original cells unfold across the lit berth discs. Their features travel with the corresponding cells and their feet fold forward. The first run boards Two, boards Three and welcomes Five, then replays with Three going first. The run then chooses the single passenger from the split 2 + 2 + 1 formation, reloads the game level, combines the remaining Twos into Four, boards Four and welcomes Five. A second level reload opens the finished roster. Each reload creates a fresh dock and reads the same isolated `LoreCoastCrewQA_<guid>` slot via the normal save system. The run keeps that slot for inspection.
 
-`Saved/LoreCoastCrewReviews/<run>/` contains nine live Metal viewport PNGs and either `COMPLETE.txt` or `FAILED.txt`. Frames 01–04 show the unlock, initial grouping, split and singleton boarding. Frame 05 shows the restored partial formation. Frames 06–09 show Four, the five occupied places, the welcomed roster and the roster after reopening. The report records the QA slot, passenger IDs aboard and each save comparison. The driver uses the same actions as the keyboard and touch buttons. It waits for passenger animations, the active boarding camera and visible Slate controls before reading the viewport. Physical iPad touch and performance require their own run.
+`Saved/LoreCoastCrewReviews/<run>/` contains fifteen live Metal viewport PNGs and either `COMPLETE.txt` or `FAILED.txt`. Frames 01–04 show the unlock, initial group, split and singleton boarding. Frames 02a–02f cover both direct boarding orders, Five’s welcome and the retained roster during replay. Frame 05 shows the restored partial formation. Frames 06–09 show Four, the five occupied places, the welcomed roster and the roster after reopening. The report records the QA slot, passenger IDs aboard and each save comparison. The driver uses the same actions as the keyboard and touch buttons. It waits for passenger animations, the active boarding camera and visible Slate controls before reading the viewport. Physical iPad touch and performance require their own run.
+
+Add `-LoreCoastQuayReview` to that command to continue from the restored Five into the workshop. Frames 10–15 show her invitation, the kept paper 2 | 3, the kept sound 2 | 2 | 1, an edited 2 | 1 | 2, the third pulse of the original kept postcard and both recipes after a third level reopen. This variant writes into `Saved/LoreCoastQuayReviews/<run>/`. Its report checks the five physical passenger components, their order and spacing, the visible controls and both saved recipes. These are scripted Mac gameplay frames.
 
 ## The ferry answers
 
 When the last required pad settles, the player’s own view stays on the two groups for 0.55 seconds. The camera cuts to the actual loose One and the shore lantern. One turns 14° toward the light about her inside foot. At 2.20 seconds the lens cuts to the waiting catamaran from just above the water. The light over its boarding door comes on and the wheelhouse sounds one [original two-reed horn](SourceArt/Audio/S_FerryAnswer.wav). The hull stays moored. At 4.40 seconds the exact preceding camera transform and field of view return. Tap **Skip** or press **Space** to return early. Movement or a valid arithmetic command can interrupt the shot. Replay of the arithmetic keeps the response from retriggering in the same encounter.
 
-The two shots use the live gameplay meshes. Face 03 has been selected for the gameplay review. The performance uses a rigid planted turn, and the group characters retain their mechanics materials. The first Unreal review should check the eye catchlight, the practical at the waterline, the horn level, and the transition back to touch controls.
+The two shots use the live gameplay meshes. Face 03 has been selected for the gameplay review. The first Mac run captured the planted turn, ferry light and return to play. Compare eye catchlights, the horn, hand contact and iPad touch during subsequent reviews.
 
 ## Standalone mechanics check
 
@@ -83,3 +125,7 @@ The test checks both initial pairs, both split sides, both station orders, inval
 On a Mac development build, place a self-contained rigged `Explorer.glb` in `Saved/PrivateExplorer/Source/`. The optional second role takes `Sibling.glb` in the same folder. Each file needs one skeletal mesh and one compatible animation with “Walk” in its name. The meshes face glTF +Z with +Y up, use metres, and stand on the origin plane. Set the full walk-cycle travel in centimetres in an optional sibling `.stride` file (default 39). Centre both passing poses at cycles 0 and 0.5.
 
 Run `bash Tools/play-mac.sh -LoreCoastExplorer` for the third-person preview. The development module mounts generated role packages from `Saved/PrivateExplorer/Content/`. Keep the character sources, packages and any review captures in the local ignored folders.
+
+Selecting a role or calling a sibling gives a 0.90-second glimpse of the character. The first handoff includes the lantern in that same interval. Tap **Skip** or press **F** to return earlier. For a local art review, launch with `-LoreCoastExplorer -LoreCoastPortraitReview`. Press **[** for the bench or **]** for the quay to hold that composition with the HUD hidden. **F9** takes an Unreal screenshot and **F** resumes the current chapter. The held views work at the choice screen and on an existing save. During an ordinary call, this review mode logs the elapsed time from input to camera return.
+
+To build a locally signed iPad Development copy with both private roles, prepare `Explorer.glb` and `Sibling.glb` as above and run `python3 Tools/package-ipad.py --private-local-roles`. Optional UTF-8 display labels live in `Saved/PrivateExplorer/Explorer.display` and `Sibling.display`. The command selects an installed Development profile with a matching keychain identity and uses manual signing in the private copy. It prepares both role meshes on the Mac, then creates an isolated project under `Saved/iPadDevelopment` with a content-only plugin for the two active revisions. Unreal cooks the meshes, animation and materials for iOS and stages the runtime mappings inside the app. Verification reads the signed app's IoStore and pak to check both role mappings against their cooked assets. Use `--private-local-roles --verify /path/to/LoreCoast.app` to repeat that check. The regular packaging command uses the base project.

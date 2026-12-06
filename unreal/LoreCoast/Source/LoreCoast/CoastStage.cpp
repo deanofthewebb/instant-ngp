@@ -64,7 +64,7 @@ const FSurface Palette[] = {{FColor(141, 146, 141), .23f, 0, 0, TEXT("M_CoastTer
                             {FColor(177, 122, 64), .31f, .77f, 0, TEXT("M_CoastFinish")},
                             {FColor(183, 78, 58), .36f, .14f, 0, TEXT("M_CoastFinish")},
                             {FColor(32, 51, 57), .52f, .24f, 0, TEXT("M_CoastFinish")},
-                            {FColor(116, 85, 65), .64f, 0, 0, TEXT("M_CoastFinish")},
+                            {FColor(116, 85, 65), .64f, 0, 0, TEXT("M_CoastTimber")},
                             {FColor(43, 95, 104), .20f, .15f, 0, TEXT("M_CoastWater")},
                             {FColor(255, 203, 133), .33f, .03f, 2.8f, TEXT("M_CoastFinish")},
                             {FColor(77, 100, 98), .48f, .18f, 0, TEXT("M_CoastFinish")},
@@ -304,7 +304,7 @@ void BuildArcade(FStageGeometry &G)
 
 void BuildTideTower(FStageGeometry &G)
 {
-    const float X = -385, Y = 526;
+    const float X = -533, Y = 526;
     G.Box(F::Stucco, {X, Y, 335}, {135, 109, 185}, true);
     G.Box(F::Sandstone, {X, Y, 431}, {141, 114, 10});
     G.Box(F::Stucco, {X, Y + 3, 455}, {106, 89, 42});
@@ -342,15 +342,24 @@ void BuildHarbor(FStageGeometry &G)
         G.Drum(F::Sandstone, Center + FVector(0, 0, 12), {100, 100, 24});
         G.Drum(F::Timber, Center + FVector(0, 0, 24), {85, 85, 3});
     }
-    G.Box(F::Water, {35, 640, -54}, {11500, 10540, 4});
+    // At pier eye height (about 2 m above water), the former 53 m edge left
+    // a visible strip below the sky horizon. A 10 km radius ends within a
+    // pixel of the horizon in the landscape iPad framing.
+    G.Box(F::Water, {35, 640, -54}, {2000000, 2000000, 4});
     for (float Y : {325.f, 690.f})
     {
         G.Box(F::Timber, {785, Y, -15}, {498, 55, 12});
         for (int32 K = 0; K < 5; ++K)
         {
             const float X = 561 + K * 108.f;
-            G.Drum(F::Timber, {X, Y + 25, -28}, {13, 13, 77});
-            G.Drum(F::RailPaint, {X, Y + 25, 7}, {17, 17, 7});
+            // The workshop rests on the middle piling. Keep its head flush with the deck.
+            if (Y == 325.f && K == 2)
+                G.Drum(F::Timber, {X, Y + 25, -37}, {13, 13, 56});
+            else
+            {
+                G.Drum(F::Timber, {X, Y + 25, -28}, {13, 13, 77});
+                G.Drum(F::RailPaint, {X, Y + 25, 7}, {17, 17, 7});
+            }
         }
     }
     // Low working launch: stepped chine, a rub rail, wheelhouse, windshield and roof.
@@ -475,8 +484,8 @@ void BuildHarbor(FStageGeometry &G)
             G.Drum(F::Grille, {X + Offset, 1844, 43}, {13, 13, 23});
         G.Box(F::RailPaint, {X, 1844, 56}, {43, 15, 5});
     }
-    // The two-sided sky samples the same directional environment as the skylight.
-    G.Box(F::Sky, {0, 0, 0}, {40000, 40000, 40000});
+    // The sky shell and water share the sharp upper-hemisphere panorama.
+    G.Box(F::Sky, {0, 0, 0}, {2400000, 2400000, 2400000});
 }
 } // namespace
 
@@ -509,6 +518,8 @@ ACoastStage::ACoastStage()
     Sky->SetupAttachment(Scene);
     Sky->SetMobility(EComponentMobility::Movable);
     Sky->SourceType = SLS_SpecifiedCubemap;
+    // Keep the established soft terminal and character fill. The sky shell
+    // supplies the visible cloud bank independently of this low-frequency probe.
     Sky->SetLowerHemisphereColor(FLinearColor(.12f, .105f, .095f));
     Sky->SetIntensity(.14f);
     Sky->SetCastShadows(false);

@@ -1,4 +1,4 @@
-"""Compare the actual dock imports with the complete authored Two and Three GLBs."""
+"""Compare the actual dock imports with the complete authored character GLBs."""
 
 from collections import Counter
 from pathlib import Path
@@ -34,15 +34,21 @@ for study, (_, count, _) in STUDIES.items():
         PROJECT / "SourceArt" / "Characters" / f"SM_Coast{study}_Study01.glb"
     ).read_bytes()
     pieces = split_study(original, study)
+    if study == "Five":
+        hand_materials = {"Five_DeepBlueGlove", "Five_PalmStar"}
+        assert pieces["RaisedGlove"][2] == hand_materials
+        assert not pieces["StationaryFeatures"][2] & hand_materials
+        assert pieces["RaisedGlove"][3][0] < 350 < pieces["RaisedGlove"][3][1]
     restored = Counter()
     original_materials = {m["name"]: m for m in unpack_source(original)[0]["materials"]}
     for role, (_, payload, materials, bounds) in pieces.items():
         for part_material in unpack_source(payload)[0]["materials"]:
             assert original_materials[part_material["name"]] == part_material
         if role == "Cell":
-            assert abs(bounds[0] - 42) < 0.001 and abs(bounds[1] - 122) < 0.001
+            bottom = -40 if study == "Five" else 42
+            assert abs(bounds[0] - bottom) < .001 and abs(bounds[1] - bottom - 80) < .001
             for rank in range(count):
-                restored.update(triangles(payload, rank * 0.8))
+                restored.update(triangles(payload, rank * 0.8 + (.78 if study == "Five" else 0.0)))
         else:
             restored.update(triangles(payload))
     expected = triangles(original)

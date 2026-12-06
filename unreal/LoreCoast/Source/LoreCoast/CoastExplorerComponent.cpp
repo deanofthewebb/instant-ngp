@@ -1,8 +1,10 @@
 #include "CoastExplorerComponent.h"
+#include "CoastCrewFilm.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "HAL/FileManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DefaultValueHelper.h"
 #include "Misc/FileHelper.h"
@@ -16,13 +18,25 @@ UCoastExplorerComponent::UCoastExplorerComponent()
     SetVisibility(false);
 }
 
+FString UCoastExplorerComponent::RoleDataDirectory()
+{
+#if PLATFORM_IOS
+    return FPaths::ProjectContentDir() / TEXT("PrivateRoleData");
+#else
+    return FPaths::ProjectSavedDir() / TEXT("PrivateExplorer");
+#endif
+}
+
 bool UCoastExplorerComponent::IsRequested()
 {
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
     const TCHAR* Cmd = FCommandLine::Get();
-    return FParse::Param(Cmd, TEXT("LoreCoastExplorer")) &&
+    return !LoreCoastCrewFilm::IsRequested() && FParse::Param(Cmd, TEXT("LoreCoastExplorer")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
-        !FParse::Param(Cmd, TEXT("LoreCoastCrewReview"));
+        !FParse::Param(Cmd, TEXT("LoreCoastCrewReview")) && !FParse::Param(Cmd, TEXT("LoreCoastAlbumReview"));
+#elif PLATFORM_IOS && UE_BUILD_DEVELOPMENT
+    // Only the isolated local package includes this UFS marker and content plugin.
+    return IFileManager::Get().FileExists(*(RoleDataDirectory() / TEXT("roles-v1.txt")));
 #else
     return false;
 #endif
@@ -44,7 +58,7 @@ bool UCoastExplorerComponent::LoadRole(FName RoleKey)
     else if (RoleKey == FName(TEXT("Sibling"))) Role = TEXT("Sibling");
     else return false;
 
-    const FString File = FPaths::ProjectSavedDir() / TEXT("PrivateExplorer") / (Role + TEXT(".txt"));
+    const FString File = RoleDataDirectory() / (Role + TEXT(".txt"));
     TArray<FString> Paths;
     const FString Root = TEXT("/LocalExplorer/") + Role + TEXT("/");
     if (!FFileHelper::LoadFileToStringArray(Paths, *File) || Paths.Num() != 3 ||

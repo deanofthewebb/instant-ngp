@@ -48,6 +48,7 @@ private:
     void LoadProgress();
     void SaveProgress() const;
     bool bSaveProgress = false;
+    FString SaveSlot;
     void LoadReviewedOne();
     void LoadGroupStudies();
     void PoseStudy(float Progress);
@@ -70,12 +71,15 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> TwoFeatures;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreeFeatures;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreeLeverArm;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreePupils;
     bool bHasReviewedOne = false;
     FRotator AisleFacing = FRotator::ZeroRotator;
     FVector LookOffset = FVector::ZeroVector;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> DoubleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SingleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Lantern;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> LampHousing;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> LampBezel;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SignalArm;
     UPROPERTY() TObjectPtr<USceneComponent> LeverPivot;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> LeverGrip;

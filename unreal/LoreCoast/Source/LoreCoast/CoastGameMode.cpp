@@ -11,6 +11,7 @@
 #include "CoastNumberEncounter.h"
 #include "CoastPlayerController.h"
 #include "CoastReviewCapture.h"
+#include "CoastAlbumReview.h"
 #include "CoastStage.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
@@ -40,6 +41,7 @@ void ACoastGameMode::StartPlay()
     if (ACoastRoleSession::ShouldStart(*GetWorld())) GetWorld()->SpawnActor<ACoastRoleSession>();
     Super::StartPlay();
     LoreCoastReview::StartIfRequested(*GetWorld());
+    LoreCoastAlbumReview::StartIfRequested(*GetWorld());
 }
 
 ACoastViewPawn::ACoastViewPawn()
