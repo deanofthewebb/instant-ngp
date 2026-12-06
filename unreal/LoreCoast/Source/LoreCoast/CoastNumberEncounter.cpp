@@ -264,7 +264,9 @@ void ACoastNumberEncounter::PoseStudy(float Progress)
     for (int32 Id = 0; Id < Units.Num(); ++Id)
     {
         const auto Pose = Puzzle.VisualPose(Previous, Id, Blend.Motion);
-        PoseUnit(Id, Pose, bShow && !Group.IsLooseOne(Id) ? Cell : nullptr, Blend.Weight, SoleHeight);
+        const int Height = Blend.CellHeight(Group.StackRank(Id));
+        auto* Body = Height == 2 ? TwoCell.Get() : Height == 3 ? ThreeCell.Get() : nullptr;
+        PoseUnit(Id, Pose, Body, Blend.Weight, SoleHeight);
     }
     TwoFeatures->SetVisibility(bShow && Group.StackHeight == 2);
     ThreeFeatures->SetVisibility(bShow && Group.StackHeight == 3);

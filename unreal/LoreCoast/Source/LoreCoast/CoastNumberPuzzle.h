@@ -129,18 +129,23 @@ struct FCoastNumberPuzzle
         float Motion;
         float Weight;
         bool FromPrevious;
+        int BodyHeight;
+
+        int CellHeight(int Rank) const { return Rank < BodyHeight ? BodyHeight : 1; }
     };
 
     // Pack away the outgoing group's shoes, face and headwear while its cells
     // are stationary. Raise the new group only after the original unit path ends.
     FStudyBlend StudyBlend(const FCoastNumberPuzzle& Before, float Progress) const
     {
-        if (StackHeight == Before.StackHeight) return {Progress, 1.f, false};
+        if (StackHeight == Before.StackHeight) return {Progress, 1.f, false, StackHeight};
         constexpr float Settle = .16f;
-        if (Progress < Settle) return {0.f, 1.f - Ease(Progress / Settle), true};
+        if (Progress < Settle) return {0.f, 1.f - Ease(Progress / Settle), true, Before.StackHeight};
         if (Progress > 1.f - Settle)
-            return {1.f, Ease((Progress - 1.f + Settle) / Settle), false};
-        return {(Progress - Settle) / (1.f - 2.f * Settle), 0.f, false};
+            return {1.f, Ease((Progress - 1.f + Settle) / Settle), false, StackHeight};
+        // The smaller group keeps its colored cells while the loose red One travels.
+        const int SmallerHeight = StackHeight < Before.StackHeight ? StackHeight : Before.StackHeight;
+        return {(Progress - Settle) / (1.f - 2.f * Settle), 0.f, false, SmallerHeight};
     }
 
     FVisualPose VisualPose(const FCoastNumberPuzzle& Before, int Id, float Progress) const

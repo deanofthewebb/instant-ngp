@@ -84,11 +84,18 @@ void VerifyTransition(const Puzzle& Before, const Puzzle& After)
         for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
         {
             const auto Pose = After.VisualPose(Before, Id, Blend.Motion);
+            const int Height = Blend.CellHeight(Source.StackRank(Id));
+            if (Blend.Weight > 0.f)
+                assert(Height == (Source.IsLooseOne(Id) ? 1 : Source.StackHeight));
+            else if (Before.StackHeight == 3 || After.StackHeight == 3)
+                assert(Height == (Id == 0 || Id == After.PartnerId ? 2 : 1));
+            else
+                assert(Height == 1);
             Cells[Id] = Pose.Cell;
-            if (!Source.IsLooseOne(Id))
+            if (Height > 1)
             {
                 // Two's shoe sole is 3 mm above its import pivot. Three's is 2 mm.
-                const float Sole = Source.StackHeight == 2 ? .3f : .2f;
+                const float Sole = Height == 2 ? .3f : .2f;
                 Cells[Id].Z += (42.f - Sole) * Blend.Weight;
                 const auto Base = After.VisualPose(Before, 0, Blend.Motion).Cell;
                 assert(std::abs(Pose.Cell.Z - Base.Z - Source.StackRank(Id)*80.f) < Tolerance || Blend.Weight == 0);

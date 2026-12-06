@@ -46,6 +46,8 @@ The six separately posed dock arms and the revised 6,012-triangle glove are pres
 
 The [hull-waterline revision](art-reviews/017-hull-waterline/README.md) also cooked with zero errors and warnings. Apple’s mobile cook contains all 17,689 authored water positions and 34,848 triangles. Its distance field shares the ferry mesh’s twin waterlines and occupies 22,563 bytes in ASTC 6×6. The harbor grid uses 2,308,663 cooked bytes. The final cook updated five packages, reused 556, and skipped 43 by platform. Its Metal archives contain 1,826 global and 1,029 project programs. The current development target compiled and linked for arm64 iOS. Apple’s load command reports SDK 26.5 and minimum OS 15.0.
 
+The lantern’s 2↔3 transition now keeps the two receiving cells orange during travel. Both pair choices, split directions and station orders ran through the ferry response using the mobile Metal path on the Mac. The updated game compiled and linked for arm64 iOS with SDK 26.5 and minimum 15.0. The generated target specifies iPad device family 2, full-screen landscape, arm64 and Metal. CoreDevice reported no connected iPad. None of the locally installed team profiles covered the game bundle ID. The installed Unreal libraries target device iOS, while the installed simulator runtime requires a separately built simulator target. Signing, physical touch and on-device frame times remain open.
+
 ## PrintPilot release workflow
 
 The local reference is the PrintPilot checkout under the Mac's Development folder. Its `ios/project.yml` and `scripts/release-ios.sh` define the targets and release procedure. A saved App Store Connect receipt records PrintPilot 1.2.4 build 24 as `VALID`. A separate iPad UI run recorded three passing tests.

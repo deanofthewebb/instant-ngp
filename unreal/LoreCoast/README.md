@@ -52,6 +52,12 @@ For a repeatable private camera comparison, run a separate Mac Development game 
 
 The private camera recorder samples up to 30 times per second. The exported movie keeps the timestamps from the original frame requests. The local encoder accepts private films in `Saved/PrivateStoryRecordings` or outside the checkout.
 
+### Film both lantern solutions
+
+Run `bash Tools/play-mac.sh -LoreCoastLanternFilm` for the default opening pair. Add `-LoreCoastOtherBank` in a new game to choose the opposite pair and fill the two signal stations in reverse order. Add `-FeatureLevelES31 -mobilepreview` for the mobile renderer on the Mac.
+
+Each run starts a fresh isolated save and frames the signal from the player’s camera. The game records the two joins, lever pull, split, station placements, ferry horn and return to play. The raw scene frames, master audio, timestamps and scripted actions are under `Saved/LoreCoastLanternFilms`. Encode the take with `python3 Tools/encode-play-recording.py <take-directory>`.
+
 ### Record the public Five and workshop film
 
 Run `bash Tools/play-mac.sh -LoreCoastCrewFilm` for the standalone Mac Development replay. The game earns the shore crew through the lantern actions in a fresh review save. Recording starts at the dock with Two and Three ready to board. The script boards both, welcomes Five, takes the paper ferry apart into 2 and 3, then splits the last three again to make the sound postcard’s 2, 2 and 1. Both kept arrangements play through the game mixer.

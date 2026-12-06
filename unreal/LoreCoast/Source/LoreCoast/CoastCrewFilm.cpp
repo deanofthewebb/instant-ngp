@@ -34,7 +34,7 @@ struct FCoastCrewFilm
         if (FilmStart > 0.)
         {
             LoreCoastPlayRecording::ScriptedAction(Reason);
-            LoreCoastPlayRecording::FinishCrewFilm(false);
+            LoreCoastPlayRecording::FinishPublicFilm(false);
         }
         return false;
     }
@@ -159,7 +159,7 @@ struct FCoastCrewFilm
                 Quay.Kept[0].Ids != Quay.Kept[1].Ids || Actor->bWriteFailed || Actor->bQuayWriteFailed)
                 return Fail(TEXT("Saved phrase groupings or five-cell conservation failed"));
             LoreCoastPlayRecording::ScriptedAction(TEXT("two kept performances complete"));
-            LoreCoastPlayRecording::FinishCrewFilm(true);
+            LoreCoastPlayRecording::FinishPublicFilm(true);
             return false;
         }
         return true;

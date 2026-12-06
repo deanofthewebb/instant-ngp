@@ -1,5 +1,6 @@
 #include "CoastRoleSession.h"
 #include "CoastCrewFilm.h"
+#include "CoastLanternFilm.h"
 #include "CoastCameraReview.h"
 #include "CoastSaveSlot.h"
 
@@ -119,7 +120,7 @@ ACoastRoleSession::ACoastRoleSession()
 bool ACoastRoleSession::ShouldStart(const UWorld& World)
 {
     const TCHAR* Cmd = FCommandLine::Get();
-    return World.GetNetMode() != NM_DedicatedServer && !LoreCoastCrewFilm::IsRequested() &&
+    return World.GetNetMode() != NM_DedicatedServer && !LoreCoastCrewFilm::IsRequested() && !LoreCoastLanternFilm::IsRequested() &&
         !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastCrewReview")) && !FParse::Param(Cmd, TEXT("LoreCoastRecord"));
 }
