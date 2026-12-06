@@ -12,6 +12,10 @@ The Explorer folds a paper ferry with two windows. The Navigator records the qua
 
 Each main or side encounter proposes a returning crew entry or partner formation and a change the player can revisit. The island grows from a working ferry terminal into a little harbor show. At the homecoming, Ninety and Ten can make One Hundred. The same hundred units can become two Fifties. Five hosts, the Explorer steers the paper shadow, and the Navigator chooses the pause for the ferry's reply. Side stories stay available after homecoming. The route, rewards and roles are original to this project.
 
+## In the game
+
+The native Unreal Crew album reads who joined at the dock and gives each of the 100 entries a picture, a mission title and a clue. A bookmark keeps the player’s place across visits. It is under Mac build review. In the live workshop, Five’s paper ferry and sound postcard retain two different arrangements of the same five cells. [Native album candidate](https://github.com/deanofthewebb/instant-ngp/tree/codex/ipad-crew-album/unreal/LoreCoast) · [Watch the workshop on Mac](https://github.com/deanofthewebb/instant-ngp/blob/35cfd78/docs/art-reviews/012-five-at-the-quay/five-and-the-postcards.mp4)
+
 ## How to read the art
 
 One, Two, Three and Five use the Mac's individually authored studio models. Five’s open glove and star-shaped eye surround come from its new high-five study. [Five studio review](https://github.com/deanofthewebb/instant-ngp/tree/5a32aab/docs/art-reviews/011-five-study) The other entries are art-direction studies. The reference ledger identifies 62 individual designs, three published partner illustrations and 35 totals with arithmetic evidence. For the latter group the atlas proposes visible partners to represent the number. An individual source reference establishes that a design exists. The accuracy of the rendered likeness and its performance on iPad require separate review. [Art methods and reproducibility](ART.md) · [Reference evidence per number](REFERENCES.md)
