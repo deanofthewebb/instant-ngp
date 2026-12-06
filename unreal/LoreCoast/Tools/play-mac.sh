@@ -20,4 +20,4 @@ if ! grep -Fq 'Lore Coast terminal assets ready' "$prepare_log"; then
     printf 'Unreal did not confirm material preparation. See %s\n' "$prepare_log" >&2
     exit 1
 fi
-exec "$editor" "$project" -game -windowed -ResX=1280 -ResY=960 -log
+exec "$editor" "$project" -game -windowed -ResX=1280 -ResY=960 -log "$@"

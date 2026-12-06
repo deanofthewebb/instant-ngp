@@ -1,0 +1,282 @@
+#include "CoastReviewCapture.h"
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+
+#include "CoastGameMode.h"
+#include "CoastNumberEncounter.h"
+#include "Components/StaticMeshComponent.h"
+#include "Containers/Ticker.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
+#include "ImageUtils.h"
+#include "Layout/Children.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
+#include "Misc/DateTime.h"
+#include "Misc/EngineVersion.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "Widgets/SViewport.h"
+#include "Widgets/SWindow.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCoastReview, Log, All);
+
+namespace
+{
+enum class EBeat { Approach, Concourse, Ones, Two, Three, Reach, Split, Stations, Count };
+const TCHAR* const Names[] = {
+    TEXT("01-approach"), TEXT("02-concourse"), TEXT("03-three-ones"), TEXT("04-two-and-one"),
+    TEXT("05-three"), TEXT("06-hand-on-lever"), TEXT("07-split"), TEXT("08-both-stations")};
+static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(EBeat::Count));
+
+bool HasVisibleHUD(const TSharedRef<SWidget>& Widget)
+{
+    if (!Widget->GetVisibility().IsVisible()) return false;
+    if (Widget->GetType() == TEXT("SSafeZone") && Widget->GetCachedGeometry().GetLocalSize().X > 0)
+        return true;
+    FChildren* Children = Widget->GetChildren();
+    for (int32 I = 0; Children && I < Children->Num(); ++I)
+        if (HasVisibleHUD(Children->GetChildAt(I))) return true;
+    return false;
+}
+
+struct FReview
+{
+    TWeakObjectPtr<UWorld> World;
+    TWeakObjectPtr<ACoastNumberEncounter> Encounter;
+    FString Directory;
+    FString Notes;
+    EBeat Beat = EBeat::Approach;
+    double Deadline = 0.0;
+    double ReadySince = 0.0;
+    int32 ReadyFrames = 0;
+    bool bIssued = false;
+    bool bSecondPlacement = false;
+    bool bHoldingContact = false;
+    FVector SignalCamera = FVector::ZeroVector;
+    uint32 PreviousCRC = 0;
+
+    const TCHAR* Name() const { return Names[static_cast<int32>(Beat)]; }
+
+    bool Finish(bool bSuccess, const FString& Reason)
+    {
+        if (auto* Actor = Encounter.Get(); Actor && bHoldingContact)
+        {
+            Actor->CustomTimeDilation = 1.0f;
+            Actor->SetActorTickEnabled(true);
+        }
+        Notes += Reason + LINE_TERMINATOR;
+        const FString Result = Directory / (bSuccess ? TEXT("COMPLETE.txt") : TEXT("FAILED.txt"));
+        if (!FFileHelper::SaveStringToFile(Notes, *Result)) bSuccess = false;
+        if (bSuccess) UE_LOG(LogCoastReview, Display, TEXT("%s | %s"), *Reason, *Directory);
+        else UE_LOG(LogCoastReview, Error, TEXT("%s | %s"), *Reason, *Directory);
+        FPlatformMisc::RequestExitWithStatus(false, bSuccess ? 0 : 1, TEXT("LoreCoastReview"));
+        return false;
+    }
+
+    UStaticMeshComponent* Part(FName PartName) const
+    {
+        return Cast<UStaticMeshComponent>(Encounter->GetDefaultSubobjectByName(PartName));
+    }
+
+    bool InContact()
+    {
+        auto* Hand = Part(TEXT("ReachHand"));
+        auto* Grip = Part(TEXT("LeverGrip"));
+        if (!Hand || !Grip || !Grip->GetAttachParent() || !Hand->IsVisible()) return false;
+        const bool bPulled = Grip->GetAttachParent()->GetRelativeRotation().Pitch > 4.0f;
+        return bPulled && Hand->GetComponentLocation().Equals(Grip->GetComponentLocation(), 0.5f);
+    }
+
+    bool BothOnStations() const
+    {
+        const auto* TwoBase = Part(TEXT("Unit1"));
+        const auto* One = Part(TEXT("Unit3"));
+        const auto* Double = Part(TEXT("DoubleContact"));
+        const auto* Single = Part(TEXT("SingleContact"));
+        return TwoBase && One && Double && Single &&
+            FVector::DistSquared2D(TwoBase->GetComponentLocation(), Double->GetComponentLocation()) < 1.0 &&
+            FVector::DistSquared2D(One->GetComponentLocation(), Single->GetComponentLocation()) < 1.0;
+    }
+
+    // All movements use the player pawn and encounter's normal gameplay functions.
+    bool Stage(ACoastViewPawn& Pawn)
+    {
+        auto& Actor = *Encounter.Get();
+        if (!bIssued)
+        {
+            switch (Beat)
+            {
+            case EBeat::Approach: break;
+            case EBeat::Concourse: Pawn.Travel(0, 1080); break;
+            case EBeat::Ones:
+                Pawn.ReturnToSignal();
+                SignalCamera = Pawn.GetActorLocation();
+                break;
+            case EBeat::Two: case EBeat::Three:
+                if (!Actor.CanJoin()) return false;
+                Actor.Join();
+                break;
+            case EBeat::Reach:
+                if (!Actor.CanReach()) return false;
+                Actor.CustomTimeDilation = 0.25f;
+                Actor.Reach();
+                break;
+            case EBeat::Split:
+                if (!Actor.CanSplit()) return false;
+                Actor.Split();
+                break;
+            case EBeat::Stations:
+                if (!Actor.CanPlace()) return false;
+                Actor.Place();
+                break;
+            default: return false;
+            }
+            bIssued = true;
+        }
+
+        switch (Beat)
+        {
+        case EBeat::Approach: case EBeat::Concourse: return !Pawn.IsAtSignal();
+        case EBeat::Ones: return Pawn.IsAtSignal() && Actor.CanJoin() && !Actor.CanSplit();
+        case EBeat::Two: return Actor.CanJoin() && Actor.CanSplit();
+        case EBeat::Three: return Actor.CanReach();
+        case EBeat::Reach:
+            if (!bHoldingContact && InContact())
+            {
+                // Hold the actual animated contact while Slate presents the frame.
+                Actor.SetActorTickEnabled(false);
+                bHoldingContact = true;
+            }
+            return bHoldingContact;
+        case EBeat::Split: return Actor.CanPlace() && Actor.CanSwitchGroup();
+        case EBeat::Stations:
+            if (!bSecondPlacement && Actor.CanSwitchGroup() && !Actor.CanPlace())
+            {
+                Actor.SwitchGroup();
+                if (!Actor.CanPlace()) return false;
+                Actor.Place();
+                bSecondPlacement = true;
+            }
+            return bSecondPlacement && !Actor.IsActorTickEnabled() && BothOnStations();
+        default: return false;
+        }
+    }
+
+    FString WriteFrame(const TSharedRef<SViewport>& Viewport)
+    {
+        // Slate reads the live window clipped to the game widget, including its HUD.
+        TArray<FColor> Pixels;
+        FIntVector Size(0, 0, 0);
+        if (!FSlateApplication::Get().TakeScreenshot(Viewport, Pixels, Size) ||
+            Size.X < 320 || Size.Y < 240 || int64(Size.X) * Size.Y != Pixels.Num())
+            return TEXT("Slate could not read a full game viewport.");
+
+        // Check the play area above the HUD so a black renderer with live UI fails.
+        int32 Minimum = 765, Maximum = 0;
+        for (int32 Y = Size.Y / 6; Y < Size.Y * 2 / 3; Y += 8)
+        {
+            for (int32 X = Size.X / 6; X < Size.X * 5 / 6; X += 8)
+            {
+                const FColor P = Pixels[Y * Size.X + X];
+                const int32 RGB = int32(P.R) + P.G + P.B;
+                Minimum = FMath::Min(Minimum, RGB);
+                Maximum = FMath::Max(Maximum, RGB);
+            }
+        }
+        if (Maximum - Minimum < 24) return TEXT("The viewport readback was blank or nearly uniform.");
+
+        for (FColor& P : Pixels) P.A = 255;
+        const uint32 CRC = FCrc::MemCrc32(Pixels.GetData(), Pixels.Num() * sizeof(FColor));
+        if (Beat != EBeat::Approach && PreviousCRC == CRC) return TEXT("Readback repeated the previous frame.");
+        PreviousCRC = CRC;
+
+        TArray64<uint8> PNG;
+        FImageUtils::PNGCompressImageArray(Size.X, Size.Y, TArrayView64<const FColor>(Pixels.GetData(), Pixels.Num()), PNG);
+        const FString Path = Directory / (FString(Name()) + TEXT(".png"));
+        if (PNG.Num() < 33 || !FFileHelper::SaveArrayToFile(PNG, *Path, &IFileManager::Get(), FILEWRITE_NoReplaceExisting) ||
+            IFileManager::Get().FileSize(*Path) != PNG.Num()) return TEXT("Could not write a fresh PNG.");
+        Notes += FString::Printf(TEXT("%s.png | %d x %d | RGB CRC %08x\n"), Name(), Size.X, Size.Y, CRC);
+        UE_LOG(LogCoastReview, Display, TEXT("Captured %s (%d x %d)"), *Path, Size.X, Size.Y);
+        return {};
+    }
+
+    bool Tick()
+    {
+        const double Now = FPlatformTime::Seconds();
+        if (!World.IsValid()) return Finish(false, TEXT("Review world was closed."));
+        if (Now > Deadline) return Finish(false, FString::Printf(TEXT("Timed out waiting for %s."), Name()));
+
+        UGameViewportClient* Client = World->GetGameViewport();
+        auto* PC = World->GetFirstPlayerController();
+        auto* Pawn = PC ? Cast<ACoastViewPawn>(PC->GetPawn()) : nullptr;
+        if (!Pawn || !Client || !Client->GetWindow().IsValid() || !Client->GetGameViewportWidget().IsValid())
+            return true;
+        if (!Encounter.IsValid())
+        {
+            TActorIterator<ACoastNumberEncounter> Actor(World.Get());
+            if (!Actor) return true;
+            Encounter = *Actor;
+        }
+        if (!Stage(*Pawn)) return true;
+        if (Beat >= EBeat::Ones && !Pawn->GetActorLocation().Equals(SignalCamera, 0.01))
+            return Finish(false, TEXT("Gameplay camera moved during the fixed-angle sequence."));
+        if (ReadyFrames++ == 0) ReadySince = Now;
+        const double Settle = Beat == EBeat::Approach ? 3.0 : 0.5;
+        if (ReadyFrames < 4 || Now - ReadySince < Settle || !HasVisibleHUD(Client->GetWindow().ToSharedRef()))
+            return true;
+
+        const FString Error = WriteFrame(Client->GetGameViewportWidget().ToSharedRef());
+        if (!Error.IsEmpty()) return Finish(false, FString(Name()) + TEXT(" — ") + Error);
+        if (bHoldingContact)
+        {
+            Encounter->CustomTimeDilation = 1.0f;
+            Encounter->SetActorTickEnabled(true);
+            bHoldingContact = false;
+        }
+        Beat = static_cast<EBeat>(static_cast<int32>(Beat) + 1);
+        if (Beat == EBeat::Count) return Finish(true, TEXT("All eight real-time game frames saved."));
+        bIssued = false;
+        ReadyFrames = 0;
+        Deadline = Now + 45.0;
+        return true;
+    }
+};
+}
+
+void LoreCoastReview::StartIfRequested(UWorld& World)
+{
+    if (!FParse::Param(FCommandLine::Get(), TEXT("LoreCoastReview")) || World.WorldType != EWorldType::Game)
+        return;
+    auto Run = MakeShared<FReview>();
+    Run->World = &World;
+    Run->Directory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("LoreCoastReviews") /
+        (FDateTime::UtcNow().ToString(TEXT("%Y%m%d-%H%M%S")) + TEXT("-") + FGuid::NewGuid().ToString()));
+    if (!IFileManager::Get().MakeDirectory(*Run->Directory, true))
+    {
+        Run->Finish(false, TEXT("Could not create a new review directory."));
+        return;
+    }
+    const FString Renderer = FApp::GetGraphicsRHI();
+    FString Revision;
+    if (!FParse::Value(FCommandLine::Get(), TEXT("LoreCoastRevision="), Revision)) Revision = TEXT("unspecified");
+    Run->Notes = FString::Printf(TEXT("Scripted Mac standalone game capture, live Slate HUD\nEngine %s | RHI %s | revision %s\n"),
+        *FEngineVersion::Current().ToString(), *Renderer, *Revision);
+    UE_LOG(LogCoastReview, Display, TEXT("Writing gameplay review to %s"), *Run->Directory);
+    if (!FApp::CanEverRender() || !Renderer.Contains(TEXT("Metal")) || !FSlateApplication::IsInitialized())
+    {
+        Run->Finish(false, TEXT("A running Metal game viewport with Slate is required."));
+        return;
+    }
+    Run->Deadline = FPlatformTime::Seconds() + 180.0;
+    FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Run](float) { return Run->Tick(); }));
+}
+
+#endif

@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "CoastNumberEncounter.h"
 #include "CoastPlayerController.h"
+#include "CoastReviewCapture.h"
 #include "CoastStage.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
@@ -28,6 +29,7 @@ void ACoastGameMode::StartPlay()
     GetWorld()->SpawnActor<ACoastStage>();
     GetWorld()->SpawnActor<ACoastNumberEncounter>();
     Super::StartPlay();
+    LoreCoastReview::StartIfRequested(*GetWorld());
 }
 
 ACoastViewPawn::ACoastViewPawn()

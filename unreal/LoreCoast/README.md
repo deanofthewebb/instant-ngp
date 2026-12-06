@@ -27,6 +27,14 @@ Start on the forecourt, pass beneath the timber-lined canopy and walk out to the
 
 ## Capture for review
 
+The Mac Development build also has a scripted stills pass. Run it from a clean checkout of the revision being reviewed:
+
+```bash
+bash Tools/play-mac.sh -LoreCoastReview "-LoreCoastRevision=$(git rev-parse HEAD)"
+```
+
+It opens a live Metal window, walks the camera to the concourse, and uses the gameplay actions to exercise the lantern. Each run writes eight numbered PNGs with the HUD and a completion or failure report under `Saved/LoreCoastReviews`. The contact frame slows and holds the hand on the lever. Label these as scripted Mac gameplay stills. Record the uncut motion sequence at normal speed in a separate interactive run.
+
 1. Capture the opening view and another frame underneath the canopy with the game HUD visible. The walking camera uses a 65° horizontal field of view at 4:3 and maintains vertical framing on wider displays.
 2. At the lantern, record the continuous sequence of joining, reaching, splitting, placing and switching groups. Hold the same camera angle through the transforms. Capture a still showing the hand and lever at contact and one showing both occupied stations.
 3. Use macOS Screenshot on the live game window or iPad screen recording on the physical device. Record the Git revision, actual device, resolution, renderer and input. Inspect the signal against the harbor, all three cell boundaries, the landing of each group and whether the HUD covers a foot or station. Record the owner's decision with the game frames.
