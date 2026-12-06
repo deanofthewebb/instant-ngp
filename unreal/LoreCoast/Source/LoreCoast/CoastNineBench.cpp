@@ -36,6 +36,10 @@ ACoastNineBench::ACoastNineBench()
     Voice->SetupAttachment(GetRootComponent());
     Voice->bAutoActivate=false;
     Voice->SetVolumeMultiplier(.78f);
+    Cue=CreateDefaultSubobject<UAudioComponent>(TEXT("Bench feedback"));
+    Cue->SetupAttachment(GetRootComponent());
+    Cue->bAutoActivate=false;
+    Cue->SetVolumeMultiplier(.62f);
 }
 
 bool ACoastNineBench::Enter(ACoastMapRoom& Room)
@@ -123,6 +127,7 @@ void ACoastNineBench::Use(Action A)
     Puzzle.Use(A,true);
     if (A==Action::Listen) Play(Puzzle.Draft,false);
     else if (A==Action::Regroup && WasSplit && Puzzle.HasKept) Play(Puzzle.Draft,true);
+    else Preview(A);
     Write();Draw(0.f);
     UE_LOG(LogTemp,Display,TEXT("Nine bench action=%d split=%d tray=%d wheel=%d cursor=%d draft=%d%d%d%d%d kept=%d"),
         int(A),int(Puzzle.Split),int(Puzzle.FiveOnTray),int(Puzzle.FourOnWheel),Puzzle.Cursor,

@@ -14,8 +14,12 @@ Four leaves as the upper square: Nine's cells 4, 5, 7 and 8, counted left to rig
 
 ![Nine at the bench, the split, Five on the tray, sounds placed, the count-in and Nine playing the kept phrase](nine-bench-frames.jpg)
 
-[Watch the bench with the game's sound](nine-at-the-listening-bench.mp4). The pulse strip on the bench front has four green lamps for Four's count-in and one lamp per slot, colored by its sound. Four's wheel turns a quarter for each counted pulse. The sounds are synthesized in the game: a pawl click for each spoke, rope on timber, a short slap of water with a low thump, and a one-beat version of the ferry's twin-reed reply. Nine closes the full phrase with a two-note chime.
+[Watch the bench with the game's sound](nine-at-the-listening-bench.mp4). The pulse strip on the bench front has four green lamps for Four's count-in and one lamp per slot, colored by its sound. Four's wheel turns a quarter for each counted pulse. The sounds are synthesized in the game: a pawl click for each spoke, rope on timber, a short slap of water with a low thump, and a one-beat version of the ferry's twin-reed reply. Nine closes the full phrase with a two-note chime. Every choice answers at once: placing a token plays its sound, moving between slots ticks, Four taking the wheel clicks twice and Five lying down settles with a soft clasp. The film above predates these feedback sounds.
 
 The public review (`-LoreCoastCabReview -LoreCoastEightReview -LoreCoastNineReview`) continues from Eight's courtyard. It splits Nine, sends Four to the wheel before Five reaches the tray, and checks that the tray refuses a sound before Five lies on it. It then places knock, rest, slap, rest, reply and checks that the phrase cannot be kept unheard. After it listens, keeps, rejoins and hears Nine play, it reopens the bench from the save with the phrase on the tray. All eleven beats and the reopen passed on desktop Metal in a fresh save.
 
-**Open for review:** Nine's face and proportions; whether the three large listening horns over-dress the booth; the wall slats' contrast. The mobile renderer, touch on a physical iPad and audio-to-picture sync on device have not been measured.
+![The same beats on the mobile renderer](mobile-bench-frames.jpg)
+
+The same public review passed on the Mac mobile renderer (`-FeatureLevelES31 -mobilepreview`, METAL_ES3_1). Materials, lamps and faces read the same as on desktop.
+
+**Open for review:** Nine's face and proportions; whether the three large listening horns over-dress the booth; the wall slats' contrast. Touch on a physical iPad, device frame times and audio-to-picture sync on device have not been measured.

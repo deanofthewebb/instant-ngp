@@ -46,6 +46,8 @@ private:
     void Write();
     void Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine);
     void StopPlaying();
+    // A short sound for each choice at the bench, so the tray answers a tap at once.
+    void Preview(FCoastNinePuzzle::EAction Action);
     FText Hint() const;
     static bool Restore(const FString& Name,FCoastNinePuzzle& Destination);
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
@@ -62,6 +64,7 @@ private:
     TWeakObjectPtr<APlayerController> Player;
     UPROPERTY() TObjectPtr<UCameraComponent> Lens;
     UPROPERTY() TObjectPtr<UAudioComponent> Voice;
+    UPROPERTY() TObjectPtr<UAudioComponent> Cue;
     TWeakObjectPtr<USceneComponent> Units[9], Wheel;
     TWeakObjectPtr<UStaticMeshComponent> NineSkin[9], SplitSkin[9];
     TWeakObjectPtr<UStaticMeshComponent> NineFace, FiveStanding[2], FiveLying, FourFace;

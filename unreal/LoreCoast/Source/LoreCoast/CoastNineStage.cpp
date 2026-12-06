@@ -283,34 +283,49 @@ int ACoastNineBench::SoundingBeat() const
 void ACoastNineBench::StopPlaying()
 {
     if (Voice) Voice->Stop();
+    if (Cue) Cue->Stop();
     PlayClock=-1.f;bNinePlaying=false;
 }
 
-void ACoastNineBench::Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine)
+namespace
 {
-    constexpr int Rate=24000;
-    const float Tail=WithNine ? 1.4f : .7f;
-    const int Total=FMath::CeilToInt(Rate*(Beat*Nine::Beats+Tail));
-    TArray<float> Mix,Low;Mix.SetNumZeroed(Total);Low.SetNumUninitialized(Total);
-    FRandomStream Noise(91);
-    float Filtered=0.f;
-    for (int I=0;I<Total;++I) {Filtered+=.18f*(Noise.FRandRange(-1.f,1.f)-Filtered);Low[I]=Filtered;}
-    auto Add=[&](float Start,float Length,auto&& Synth)
+// The bench's sounds, synthesized at 24 kHz into one mono buffer.
+struct FBenchSynth
+{
+    static constexpr int Rate=24000;
+    TArray<float> Mix,Low;
+    explicit FBenchSynth(float Seconds)
+    {
+        const int Total=FMath::CeilToInt(Rate*Seconds);
+        Mix.SetNumZeroed(Total);Low.SetNumUninitialized(Total);
+        FRandomStream Noise(91);float Filtered=0.f;
+        for (int I=0;I<Total;++I) {Filtered+=.18f*(Noise.FRandRange(-1.f,1.f)-Filtered);Low[I]=Filtered;}
+    }
+    template<class F> void Add(float Start,float Length,F&& Synth)
     {
         const int First=FMath::RoundToInt(Start*Rate),Count=FMath::RoundToInt(Length*Rate);
-        for (int I=0;I<Count && First+I<Total;++I) Mix[First+I]+=Synth(float(I)/Rate,First+I);
-    };
-    for (int B=0;B<Nine::CountIn;++B)
-        Add(B*Beat,.09f,[&](float T,int At)
-        {
-            // A wooden pawl clicks over each spoke.
-            return .5f*FMath::Exp(-T*85.f)*(.55f*FMath::Sin(2*PI*1750*T)+.3f*FMath::Sin(2*PI*2630*T))+
-                1.2f*Low[At]*FMath::Exp(-T*260.f);
-        });
-    for (int K=0;K<5;++K)
+        for (int I=0;I<Count && First+I<Mix.Num();++I) Mix[First+I]+=Synth(float(I)/Rate,First+I);
+    }
+    // A wooden pawl clicks over a spoke.
+    void Tick(float Start,float Gain=1.f)
     {
-        const float Start=(Nine::CountIn+K)*Beat;
-        switch (Phrase[K])
+        Add(Start,.09f,[&](float T,int At)
+        {
+            return Gain*(.5f*FMath::Exp(-T*85.f)*(.55f*FMath::Sin(2*PI*1750*T)+.3f*FMath::Sin(2*PI*2630*T))+
+                1.2f*Low[At]*FMath::Exp(-T*260.f));
+        });
+    }
+    // A felt pad settles: the sound of choosing a rest, or a friend taking a station.
+    void Clasp(float Start,float Pitch)
+    {
+        Add(Start,.18f,[&](float T,int At)
+        {
+            return FMath::Exp(-T*34.f)*(.26f*FMath::Sin(2*PI*Pitch*T)+.8f*Low[At]*FMath::Exp(-T*60.f));
+        });
+    }
+    void Note(float Start,ENote Kind)
+    {
+        switch (Kind)
         {
         case ENote::Knock:
             Add(Start,.32f,[&](float T,int At)
@@ -347,20 +362,52 @@ void ACoastNineBench::Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine
             });
             break;
         }
-        default: break;
+        default: Clasp(Start,96.f); break;
         }
     }
-    if (WithNine)
-        Add(Nine::Beats*Beat,1.3f,[&](float T,int)
+    // Nine closes the phrase with a soft two-note chime.
+    void Chime(float Start)
+    {
+        Add(Start,1.3f,[&](float T,int)
         {
-            // Nine closes the phrase with a soft two-note chime.
             return .16f*FMath::Exp(-T*3.2f)*(FMath::Sin(2*PI*523.25f*T)+.7f*FMath::Sin(2*PI*783.99f*T));
         });
-    TArray<int16> PCM;PCM.SetNumUninitialized(Total);
-    for (int I=0;I<Total;++I) PCM[I]=int16(FMath::Clamp(Mix[I],-.95f,.95f)*30000.f);
-    auto* Wave=NewObject<USoundWaveProcedural>(this);
-    Wave->SetSampleRate(Rate);Wave->NumChannels=1;Wave->Duration=float(Total)/Rate;
-    Wave->QueueAudio(reinterpret_cast<const uint8*>(PCM.GetData()),PCM.Num()*sizeof(int16));
-    Voice->Stop();Voice->SetSound(Wave);Voice->Play();
+    }
+    USoundWaveProcedural* Wave(UObject* Outer) const
+    {
+        TArray<int16> PCM;PCM.SetNumUninitialized(Mix.Num());
+        for (int I=0;I<Mix.Num();++I) PCM[I]=int16(FMath::Clamp(Mix[I],-.95f,.95f)*30000.f);
+        auto* Sound=NewObject<USoundWaveProcedural>(Outer);
+        Sound->SetSampleRate(Rate);Sound->NumChannels=1;Sound->Duration=float(Mix.Num())/Rate;
+        Sound->QueueAudio(reinterpret_cast<const uint8*>(PCM.GetData()),PCM.Num()*sizeof(int16));
+        return Sound;
+    }
+};
+}
+
+void ACoastNineBench::Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine)
+{
+    FBenchSynth Synth(Beat*Nine::Beats+(WithNine ? 1.4f : .7f));
+    for (int B=0;B<Nine::CountIn;++B) Synth.Tick(B*Beat);
+    for (int K=0;K<5;++K)
+        if (Phrase[K]!=ENote::Rest) Synth.Note((Nine::CountIn+K)*Beat,Phrase[K]);
+    if (WithNine) Synth.Chime(Nine::Beats*Beat);
+    Cue->Stop();Voice->Stop();Voice->SetSound(Synth.Wave(this));Voice->Play();
     Sounding=Phrase;PlayClock=0.f;PlayLength=Beat*Nine::Beats+.35f;bNinePlaying=WithNine;
+}
+
+void ACoastNineBench::Preview(FCoastNinePuzzle::EAction Action)
+{
+    using A=FCoastNinePuzzle::EAction;
+    FBenchSynth Synth(.5f);
+    switch (Action)
+    {
+    case A::Knock: case A::Slap: case A::Reply: case A::Rest: Synth.Note(0.f,FCoastNinePuzzle::SoundFor(Action)); break;
+    case A::Previous: case A::Next: Synth.Tick(0.f,.55f); break;
+    case A::FourToWheel: Synth.Tick(0.f); Synth.Tick(.11f,.7f); break;
+    case A::FiveToTray: case A::Regroup: Synth.Clasp(0.f,Action==A::Regroup ? 330.f : 262.f); break;
+    case A::Keep: Synth.Clasp(0.f,392.f); Synth.Clasp(.12f,523.f); break;
+    default: return;
+    }
+    Cue->Stop();Cue->SetSound(Synth.Wave(this));Cue->Play();
 }
