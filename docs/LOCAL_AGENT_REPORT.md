@@ -1,44 +1,32 @@
-# Local deployment report
+# Local deployment report for Lore Coast
 
-Fill this in with verified facts for the cloud agent. Do not include passwords, private keys, certificate contents, API tokens, provisioning profiles, raw session transcripts or unrelated app data.
+Verified on December 5, 2026, on the Mac. The local tests below used game revision `d94f7c5` on `feature/lore-coast-ipad`.
 
-## Repository and machine
+## Apple team and Mac
 
-- Branch / commit inspected:
-- macOS / hardware:
-- Xcode version and selected developer directory:
-- Godot version and matching export templates:
-- Existing deployment project paths or repo names (only relevant ones):
+The Apple team is **DEAN MARQUEL WEBB** (`X5Q5HSR36P`). Keychain reported valid Apple Development and Apple Distribution signing identities. The distribution profiles for PrintPilot and ScanFold identify the same team. The certificates and inspected profiles expire July 31, 2027. The membership renewal date and current App Store Connect role have not been checked online.
 
-## Existing Apple workflow
+The Mac runs macOS 26.5 on Apple M4 with Xcode 26.6 (17F113), the iOS 26.5 SDK, and Godot 4.7.2 stable. The local Godot template directory contained the macOS template only. An iOS export requires the matching 4.7.2 iOS template. Lore Coast's bundle ID is still a placeholder. No Lore Coast provisioning profile was found locally, and a registered App ID or App Store Connect record for this game has yet to be verified.
 
-- Apple Developer membership / App Store Connect access verified:
-- Nonsecret team name / Team ID:
-- Existing signing workflow (automatic Xcode / fastlane / CI / other):
-- Relevant Claude session notes found (summarize, do not paste transcripts):
-- Secure location or environment-variable names used for credentials (no values):
-- New game bundle identifier proposed / registered:
-- Existing apps remain unchanged:
+## PrintPilot release workflow
 
-## Target device
+The local reference is the PrintPilot checkout under the Mac's Development folder. Its `ios/project.yml` and `scripts/release-ios.sh` define the targets and release procedure. A saved App Store Connect receipt records PrintPilot 1.2.4 build 24 as `VALID`. A separate iPad UI run recorded three passing tests.
 
-- Son's iPad model:
-- iPadOS version:
-- Preferred orientation/accessibility needs:
-- How a private TestFlight invitation will be accepted:
+1. PrintPilot generates its Xcode project with XcodeGen, then runs unit and UI tests and checks that tests actually executed. For Lore Coast, generate the Xcode project using the [Godot iOS export helper](../lore_coast/tools/export_ios.sh) and exercise the game on iPad.
+2. PrintPilot signs Release manually. Its script installs a named App Store profile per target and checks the app and share extension entitlements. Lore Coast needs its own explicit bundle ID and matching profile under the verified team. The extension and App Group belong to PrintPilot.
+3. Archive for a generic iOS device with `xcodebuild archive`. Verify the distribution signature and embedded profile, then export the IPA with `xcodebuild -exportArchive`. PrintPilot selects the system tools for export to avoid a local Homebrew rsync conflict.
+4. Validate the IPA with `xcrun altool --validate-app` using the Mac's existing App Store Connect authentication workflow. PrintPilot runs the upload step only with its explicit `--upload` option. For Lore Coast, record the build number, processing result, and TestFlight installation on the target iPad when those steps occur.
 
-## Checks performed
+## Local test results
 
-- Import and headless smoke result:
-- Visual desktop run result and concrete bugs:
-- iOS export result / output location:
-- Xcode device run / archive result (if performed):
-- Device performance measurements (if actually measured):
-- TestFlight state (not started / processing / available; build number if applicable):
+- Godot imported a fresh copy of the project. The headless smoke passed world, actors, HUD, vehicle entry and exit, pause, and pickups. All six map importer tests passed.
+- The Mac game window rendered the character selector and “Let's Explore” at 1024 × 768. The dark title panel was legible. Large areas of the sunlit buildings, road, and foreground rendered nearly white, making the edges of those objects hard to distinguish. Recheck exposure and contrast in the gameplay camera.
+- Computer Use could capture the window, but its coordinate click returned `noWindowsAvailable`. Visual confirmation stops at the title screen. Character movement, animation, and touch interaction still need a visible playthrough. The target iPad model and iPadOS version are unverified. Physical-device measurements, signed archive, and TestFlight installation are pending.
 
-## Next step for the cloud agent
+## Execution and art review
 
-- Verified blocker(s):
-- User decisions still needed:
-- Files/commits to pull:
-- Recommended next action:
+**Cloud** owns research, design, art direction, and architecture decisions. **Local** implements those decisions, builds on the Mac, and uses Computer Use for visual and input testing. Local also owns device validation and release execution, drawing on the PrintPilot workflow. Exchange decisions, test revisions, and findings through the [shared inboxes](../comms/README.md).
+
+The owner's visual target is an immediately recognizable, photorealistically rendered interpretation of the original vector characters. Preserve each character's silhouette, proportions, face, color relationships, expressions, and mannerisms through the transition to 3D. The current procedural cast is a prototype. Its art quality is unapproved.
+
+For the first character, cloud should identify source references and specify which features must survive in profile, in motion, and at normal gameplay distance. Local should implement that character, compare the reference against actual iPad captures and a short movement clip, and return visible differences to cloud before expanding the cast. The owner should review the likeness. Whether the game captivates the intended player requires observing his play session. Keep character fidelity and the overall game open until those reviews are satisfied.

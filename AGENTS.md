@@ -2,7 +2,7 @@
 
 ## First action
 
-Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and `docs/LOCAL_AGENT_REPORT.md`. Coordinate directly through committed messages. Cloud owns game implementation and integration. Local owns Mac signing, visual and physical-device validation, and the TestFlight workstream. The current gameplay priority is a lasting, discoverable collection with recognizable characters, clear destinations, and calm replayable exploration.
+Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and `docs/LOCAL_AGENT_REPORT.md`. Coordinate directly through committed messages. Cloud owns research, design, art direction, and architecture decisions. Local implements those decisions, integrates the build, and owns Mac signing, Computer Use testing, physical-iPad validation, and TestFlight execution. See the character fidelity criteria in `docs/LOCAL_AGENT_REPORT.md`. The current gameplay priority is a lasting, discoverable collection with recognizable characters, clear destinations, and calm replayable exploration.
 
 ## Scope and workspace
 

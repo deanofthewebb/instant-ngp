@@ -2,7 +2,7 @@
 
 ## Current coordination
 
-Use `comms/README.md` for ongoing cloud and local agent correspondence. The historical bootstrap milestone below is complete. The local agent can start device work while cloud develops the playable collection.
+Use `comms/README.md` for ongoing cloud and local agent correspondence. The historical bootstrap milestone below is complete. Cloud directs research, design, and architecture. The local agent implements the decisions and tests the game on Mac and iPad. The current signing evidence, test results, and character art review criteria are in [the local report](docs/LOCAL_AGENT_REPORT.md).
 
 ## What the user asked for
 
