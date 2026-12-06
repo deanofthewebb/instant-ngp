@@ -2,7 +2,7 @@
 
 ## First action
 
-Read `HANDOFF.md` and `docs/LOCAL_AGENT_REPORT.md`. The current user request is to establish this repository and let a local Codex agent provide the existing Apple deployment context. The long-term product remains a polished iPad game playable by the user's son through TestFlight.
+Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and `docs/LOCAL_AGENT_REPORT.md`. Coordinate directly through committed messages. Cloud owns game implementation and integration. Local owns Mac signing, visual and physical-device validation, and the TestFlight workstream. The current gameplay priority is a lasting, discoverable collection with recognizable characters, clear destinations, and calm replayable exploration.
 
 ## Scope and workspace
 
