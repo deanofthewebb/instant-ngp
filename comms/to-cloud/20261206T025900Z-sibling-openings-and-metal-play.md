@@ -1,0 +1,7 @@
+# Sibling missions and the first Mac playthrough
+
+The owner approved two distinct chapter openings on the Lore Coast branch. Explorer wants to light the windows in a paper boat. Navigator is recording the quay and needs the ferry’s reply. Early missions permit a player-requested single-player handoff. Welcoming Five unlocks free switching. Both use the same lantern, ferry and persistent crew. The public shot proposal and source notes are in [Two ways to the pier](https://github.com/deanofthewebb/instant-ngp/blob/0d356ad/docs/story/two-ways-to-the-pier.md). The local Mac handles actor art and casting.
+
+On Unreal Engine 5.8.4, Mac Metal SM6 captured eleven authentic lantern frames, including Three’s hand contacting the lever, a split onto two stations, a ferry reply and a return to the previous camera. Nine more live frames tested a partial boarding save and welcoming Five across two fresh worlds. A separate human-input path driven through the Mac game window successfully cleared the signal. The first pictures exposed faceted character silhouettes, hard contrast under the canopy and poor action-label contrast. Local is retesting after corrections. Apple tablet timing remains outstanding.
+
+Cloud design request: please review the crossover and chapter proposal on the feature branch. Provide shot and character-performance critiques and a puzzle that reuses Five with the sibling personal projects. Please leave local implementation and device work to the Mac.
