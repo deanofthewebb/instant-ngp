@@ -4,4 +4,5 @@
 #include "CoastThirtyCanopy.h"
 #include "CoastThirtySixFloor.h"
 #include "CoastTwentyFivePanel.h"
+#include "CoastTwentyFourTrolley.h"
 #include "CoastTwentySevenModel.h"

@@ -8,7 +8,7 @@ walks the lookout, opens the map room, plays Seven's rail and then each later ch
 OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-only` first
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
-    python3 Tools/review-journey.py OUT [--through twenty-one] [--mobile]
+    python3 Tools/review-journey.py OUT [--through twenty-one | --through 50] [--mobile]
 
 A later chapter can be reviewed on its own. The film still starts at the dock, then every
 earlier chapter is played to its end through its own rules and saved (no hand-made saves),
@@ -84,7 +84,9 @@ def chapter_flags(first, last):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out', type=Path)
-    parser.add_argument('--through', choices=CHAPTERS, default='twenty-one')
+    parser.add_argument('--through', default='twenty-one',
+                        help='the last chapter of the journey from the dock: ' + ', '.join(CHAPTERS) +
+                             ', or a later main mission number such as 50')
     parser.add_argument('--mobile', action='store_true', help='use the Mac mobile renderer (ES3.1)')
     parser.add_argument('--chapter', type=int, help='begin at this later chapter, with every earlier one saved complete')
     parser.add_argument('--to', type=int, help='with --chapter: continue through this chapter')
@@ -98,8 +100,15 @@ def main():
         flags, marker = chapter_flags(args.chapter, args.to or args.chapter)
     elif args.to:
         raise SystemExit('--to needs --chapter')
-    else:
+    elif args.through in CHAPTERS:
         flags, marker = CHAPTERS[args.through]
+    else:
+        # The journey from the dock, played on through the later chapters as each unlocks the next.
+        later = [row for row in STORY if row[0] > 21 and args.through.isdigit() and row[0] <= int(args.through)]
+        if not later or later[-1][0] != int(args.through):
+            raise SystemExit('--through takes ' + ', '.join(CHAPTERS) + ' or a later main mission number: ' +
+                             ', '.join(str(row[0]) for row in STORY if row[0] > 21))
+        flags, marker = CHAPTERS['twenty-one'][0] + ['-' + flag for _, flag, _ in later], later[-1][2]
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     if not (PROJECT/'Binaries/Mac/libUnrealEditor-LoreCoast.dylib').is_file():
