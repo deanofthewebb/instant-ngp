@@ -14,6 +14,10 @@ A later 15-frame Mac run recorded the moving hand when Five joined, her 2 + 3 pa
 
 A later 21-frame dock run kept Two's glasses and Three's crown through boarding in both orders. Five's folded paper ferry projected its hull and windows onto the theatre cloth. The four earned crew members, Three's bookmark and One Hundred's locked story were checked in the native album. All 100 portraits are available to browse. The Mac recording is a scripted performance. Visual approval, the spacing of the seated characters and physical touch review remain open. [Revised Mac film](art-reviews/012-five-at-the-quay/boarding-and-shadow-ferry.mp4) · [Native crew album](art-reviews/014-native-crew-album/README.md)
 
+The follow-up dock test used both boarding orders on the five marked seats and reopened both saved keepsakes after material compilation. The rounded Five glove now clears her cheek during the wave. The synchronized full-length edit contains a visible frame hitch and adjusts silent intervals between the original game sounds. [Wave comparison, full film and restoration](art-reviews/012-five-at-the-quay/README.md)
+
+The first harbor material revision runs on the Mac Metal mobile preview. Its moving surface uses crossed wave scales, the ferry profile and colored reflections from the coast. All eleven preview frames captured after shader warmup. The iOS cook refreshed 35 packages, reused 524 and skipped 43, with zero errors and warnings. A comparison of the native iOS vertex data against all 19 dock mesh sources distinguished the new glove from the previous sculpt. GPU time and touch response on a physical iPad still require a device run.
+
 Epic’s iOS platform component is installed for Unreal 5.8.4. Xcode Metal Toolchain 17F109 compiled an iOS shader and linked its metallib. The owner chose Mac testing for this review. Physical iPad timings and native touch verification are pending.
 
 Once the signed iPad development build exists, Epic's 5.8 workflow can launch that build on a registered Apple Silicon Mac through **Designed for iPad**. Use that run for layout, input and mobile rendering review. Use the physical iPad for frame times, touch ergonomics and thermal behavior. [Epic's Designed for iPad workflow](https://dev.epicgames.com/documentation/unreal-engine/test-on-mac-with-designed-for-ipad-in-unreal-engine?application_version=5.8)
@@ -35,6 +39,10 @@ Both unsigned public iOS cooks finished with zero errors and zero warnings. The 
 Three album pages briefly reported empty mips while the editor prepared the art. Each of the seven cooked 1024 × 1024 pages contained a full ASTC 6 × 6 image. Decoding those images and comparing the 100 cropped portraits with the authored PNGs gave a lowest foreground RGB PSNR of 29.87 dB. The final native iOS arm64 link included the album UI, bookmark and review changes. The linker warned about duplicate Vorbis libraries. Physical iPad rendering, touch input and thermal performance still need device measurements.
 
 The opt-in private Development packaging path staged 43 selected Unreal asset packages and the two role mappings into an isolated project. The source portraits and source models stayed outside the package. The private path requires a compatible installed Development profile. Signed cooking, container inspection on the real app, and physical playback still require that profile. [Local packaging instructions](../unreal/LoreCoast/README.md)
+
+The subsequent harbor-water and ferry-bench cook finished with zero errors and warnings. Unreal cooked 35 packages, reused 524 and skipped 43 by platform. The water material binds the graded sky, a wave field and four silhouettes baked from the ferry. The two new textures occupy 477,204 bytes in the loose iOS cook with ASTC 6×6 compression. The Metal archives contain 1,826 global and 1,025 project programs.
+
+The six separately posed dock arms and the revised 6,012-triangle glove are present in the iOS build content. A comparison of vertex positions decoded from all 19 cooked dock and Five meshes against the selected GLB geometry found a maximum two-way difference under 0.000017 cm. The new glove differs from the previous contour by up to 13.76 cm. All 100 crew portrait crops still matched their source art, with a minimum foreground PSNR of 29.87 dB.
 
 ## PrintPilot release workflow
 
