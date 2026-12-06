@@ -7,6 +7,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/PackageName.h"
 #include "UObject/ConstructorHelpers.h"
 
 #define LOCTEXT_NAMESPACE "CoastNumberEncounter"
@@ -16,6 +17,7 @@ namespace
     constexpr float UnitSize = FCoastNumberPuzzle::CellSize;
     constexpr float PadX = FCoastNumberPuzzle::ContactX;
     constexpr float PadY = FCoastNumberPuzzle::ContactY;
+    constexpr float PostX = FCoastNumberPuzzle::SignalPostX;
     const FVector LeverAnchor(102, -88, 231);
     const FVector Shoulder(36, -88, 201);
     FVector EnginePosition(FCoastCellPosition P) { return FVector(P.X, P.Y, P.Z); }
@@ -55,6 +57,14 @@ ACoastNumberEncounter::ACoastNumberEncounter()
         Units.Add(MakePart(*FString::Printf(TEXT("Unit%d"), Index + 1), Cube.Object,
             GetUnitPosition(Index), FVector(UnitSize)));
 
+        Bodies.Add(MakePart(*FString::Printf(TEXT("OneBody%d"), Index + 1), nullptr,
+            FVector::ZeroVector, FVector(100)));
+        Features.Add(MakePart(*FString::Printf(TEXT("OneFeatures%d"), Index + 1), nullptr,
+            FVector::ZeroVector, FVector(100)));
+
+        Bodies.Last()->SetMobility(EComponentMobility::Movable);
+        Features.Last()->SetMobility(EComponentMobility::Movable);
+
         // A narrow inset on the front of each cell keeps a stacked body countable.
         auto* Seam = CreateDefaultSubobject<UStaticMeshComponent>(
             *FString::Printf(TEXT("CellSeam%d"), Index + 1));
@@ -63,6 +73,8 @@ ACoastNumberEncounter::ACoastNumberEncounter()
         Seam->SetRelativeLocation(FVector(0, -50.1f, -47));
         Seam->SetRelativeScale3D(FVector(0.86f, 0.008f, 0.016f));
         Seam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        Seams.Add(Seam);
 
         auto* Numeral = CreateDefaultSubobject<UTextRenderComponent>(
             *FString::Printf(TEXT("Numberling%d"), Index + 1));
@@ -85,12 +97,13 @@ ACoastNumberEncounter::ACoastNumberEncounter()
             FVector(X, PadY - 51, 6.2), FVector(14, 14, 0.4)));
     }
 
-    MakePart(TEXT("SignalPost"), Cube.Object, FVector(210, 80, 132), FVector(9, 9, 264));
-    MakePart(TEXT("SignalJib"), Cube.Object, FVector(156, 80, 260), FVector(116, 8, 8));
+    // Leave room for One’s hand at the edge of the circular landing.
+    MakePart(TEXT("SignalPost"), Cube.Object, FVector(PostX, 80, 132), FVector(9, 9, 264));
+    MakePart(TEXT("SignalJib"), Cube.Object, FVector(165, 80, 260), FVector(134, 8, 8));
     MakePart(TEXT("SignalReturn"), Cube.Object, FVector(102, -4, 260), FVector(8, 176, 8));
     MakePart(TEXT("LeverHousing"), Cube.Object, LeverAnchor + FVector(0, 0, 14), FVector(12, 10, 29));
     Lantern = MakePart(TEXT("Lantern"), Sphere.Object, LeverAnchor + FVector(0, 0, 19), FVector(27));
-    SignalArm = MakePart(TEXT("SemaphoreBlade"), Cube.Object, FVector(210, 80, 273), FVector(12, 12, 90));
+    SignalArm = MakePart(TEXT("SemaphoreBlade"), Cube.Object, FVector(PostX, 80, 273), FVector(12, 12, 90));
 
     LeverPivot = CreateDefaultSubobject<USceneComponent>(TEXT("LeverPivot"));
     LeverPivot->SetupAttachment(GetRootComponent());
@@ -115,7 +128,83 @@ ACoastNumberEncounter::ACoastNumberEncounter()
 void ACoastNumberEncounter::BeginPlay()
 {
     Super::BeginPlay();
+    LoadReviewedOne();
     ShowResult();
+}
+
+void ACoastNumberEncounter::LoadReviewedOne()
+{
+    auto LoadPart = [](const TCHAR* Suffix) -> UStaticMesh*
+    {
+        const FString Name = FString(TEXT("SM_CoastOne_Face03_")) + Suffix;
+        const FString Package = FString(TEXT("/Game/Coast/Characters/One/")) + Name;
+        return FPackageName::DoesPackageExist(Package)
+            ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name)) : nullptr;
+    };
+    auto* Body = LoadPart(TEXT("Body"));
+    auto* Detail = LoadPart(TEXT("Features"));
+    bHasReviewedOne = Body && Detail;
+    if (!bHasReviewedOne) return;
+
+    const FVector Front = Detail->GetBoundingBox().GetCenter();
+    const double ImportYaw = FMath::RadiansToDegrees(FMath::Atan2(Front.Y, Front.X));
+    const FRotator FacingAisle(0, -90.0 - ImportYaw, 0);
+    for (int32 Id = 0; Id < Units.Num(); ++Id)
+    {
+        // Unit remains the logical anchor sampled by the puzzle and capture.
+        // The same authored 80 cm body is drawn throughout the transformation.
+        Units[Id]->SetStaticMesh(nullptr);
+        Bodies[Id]->SetStaticMesh(Body);
+        Features[Id]->SetStaticMesh(Detail);
+        Bodies[Id]->SetRelativeRotation(FacingAisle);
+        Features[Id]->SetRelativeRotation(FacingAisle);
+    }
+}
+
+void ACoastNumberEncounter::PoseUnit(int32 Id, FCoastNumberPuzzle::FVisualPose Pose)
+{
+    FVector Floor = EnginePosition(Pose.Cell);
+    Units[Id]->SetRelativeLocation(Floor);
+    if (!bHasReviewedOne) return;
+    Floor.Z -= UnitSize / 2.0f;
+    // Both imports retain the original sole pivot. Scale only the features;
+    // their feet stay on the support while the 80 cm body settles over them.
+    const float Weight = Pose.OneWeight;
+    Bodies[Id]->SetRelativeLocation(Floor - FVector(0, 0, FCoastNumberPuzzle::OneBodyBase * (1.0f - Weight)));
+    Features[Id]->SetRelativeLocation(Floor);
+    Features[Id]->SetRelativeScale3D(FVector(Weight));
+    Features[Id]->SetVisibility(Weight > 0.0f);
+    Seams[Id]->SetVisibility(Weight == 0.0f);
+    if (Weight > 0.0f && Bodies[Id]->GetMaterial(0) != Bodies[Id]->GetStaticMesh()->GetMaterial(0))
+        Bodies[Id]->SetMaterial(0, nullptr);
+}
+
+bool ACoastNumberEncounter::HasReviewedOnePose(int32 ExpectedLooseOnes) const
+{
+    if (!bHasReviewedOne) return false;
+    int32 Count = 0;
+    for (int32 Id = 0; Id < Units.Num(); ++Id)
+    {
+        if (Units[Id]->GetStaticMesh() || !Bodies[Id]->IsVisible() || !Bodies[Id]->GetStaticMesh()) return false;
+        if (Features[Id]->IsVisible())
+        {
+            const FVector Sole = Units[Id]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.0f);
+            if (!Puzzle.IsLooseOne(Id) || !Features[Id]->GetStaticMesh() ||
+                !Features[Id]->GetRelativeScale3D().Equals(FVector::OneVector, 0.001) ||
+                !Features[Id]->GetRelativeLocation().Equals(Sole, 0.01) ||
+                !Bodies[Id]->GetRelativeLocation().Equals(Sole, 0.01) ||
+                Numberlings[Id]->IsVisible() || Seams[Id]->IsVisible()) return false;
+            ++Count;
+        }
+        else
+        {
+            const FVector GroundedCell = Units[Id]->GetRelativeLocation() -
+                FVector(0, 0, UnitSize / 2.0f + FCoastNumberPuzzle::OneBodyBase);
+            if (Puzzle.IsLooseOne(Id) || !Seams[Id]->IsVisible() ||
+                !Bodies[Id]->GetRelativeLocation().Equals(GroundedCell, 0.01)) return false;
+        }
+    }
+    return Count == ExpectedLooseOnes;
 }
 
 FVector ACoastNumberEncounter::GetUnitPosition(int32 Index) const
@@ -259,7 +348,7 @@ void ACoastNumberEncounter::Tick(float DeltaSeconds)
     {
         for (int32 Index = 0; Index < Units.Num(); ++Index)
         {
-            Units[Index]->SetRelativeLocation(EnginePosition(Puzzle.MovingCell(Previous, Index, MoveProgress)));
+            PoseUnit(Index, Puzzle.VisualPose(Previous, Index, MoveProgress));
         }
     }
     if (MoveProgress >= 1.0f)
@@ -291,11 +380,14 @@ void ACoastNumberEncounter::ShowResult()
     {
         const int Rank = Puzzle.StackRank(Index);
         const bool bInStack = Rank < Puzzle.StackHeight;
-        SetColor(Units[Index], bInStack ? StackColor : Red);
+        const bool bOne = Puzzle.IsLooseOne(Index);
+        PoseUnit(Index, {Puzzle.GetCell(Index), bOne ? 1.0f : 0.0f});
+        if (!bHasReviewedOne || !bOne)
+            SetColor(bHasReviewedOne ? Bodies[Index].Get() : Units[Index].Get(), bInStack ? StackColor : Red);
         UTextRenderComponent* Numeral = Numberlings[Index];
         Numeral->SetRelativeLocation(GetUnitPosition(Index) + FVector(0, -41, UnitSize * 0.5f + 19));
         Numeral->SetText(FText::AsNumber(bInStack ? Puzzle.StackHeight : 1));
-        Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1);
+        Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1 && !(bHasReviewedOne && bOne));
     }
 
     const FLinearColor LampColor = Puzzle.bFerryCalled ? SeaGreen :

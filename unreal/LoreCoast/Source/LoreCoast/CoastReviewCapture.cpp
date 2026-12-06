@@ -238,6 +238,13 @@ struct FReview
             Encounter = *Actor;
         }
         if (!Stage(*Pawn)) return true;
+        if (Beat >= EBeat::Ones)
+        {
+            const int32 Count = Beat == EBeat::Ones ? 3 :
+                (Beat == EBeat::Two || Beat == EBeat::Split || Beat == EBeat::Stations ? 1 : 0);
+            if (!Encounter->HasReviewedOnePose(Count))
+                return Finish(false, TEXT("The visible gameplay units did not match the grounded Face 03 art and group count."));
+        }
         if (Beat >= EBeat::Ones && !Pawn->GetActorLocation().Equals(SignalCamera, 0.01))
             return Finish(false, TEXT("Gameplay camera moved during the fixed-angle sequence."));
         if (ReadyFrames++ == 0) ReadySince = Now;

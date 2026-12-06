@@ -34,16 +34,23 @@ public:
     bool CanJoin() const;
     bool CanSplit() const;
     FText GetObjective() const;
+    bool HasReviewedOnePose(int32 ExpectedLooseOnes) const;
 
 private:
     FVector GetUnitPosition(int32 Index) const;
     void StartMove();
+    void LoadReviewedOne();
+    void PoseUnit(int32 Index, FCoastNumberPuzzle::FVisualPose Pose);
     void AnimateReach(float Progress);
     void ShowResult();
     void SetColor(UStaticMeshComponent* Mesh, FLinearColor Color);
 
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Units;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Bodies;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Features;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Seams;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Numberlings;
+    bool bHasReviewedOne = false;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> DoubleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SingleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Lantern;

@@ -1,6 +1,6 @@
 # Lore Coast · ferry terminal
 
-The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. A static [One model under review](../../docs/art-reviews/005-one-study/README.md) stands near the seaward exit of the hall. The three colored cells and temporary reach arm at the lantern are mechanics prototypes. Character likeness, material appearance and iPad performance are awaiting visual review.
+The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. Dean selected [One’s revised face](../../docs/art-reviews/007-one-face/README.md) for gameplay review. She appears near the seaward exit and on each loose cell in the lantern encounter. Two, Three and the temporary reach arm are mechanics prototypes. Character likeness in motion, materials and iPad performance await gameplay review.
 
 ## Start the Mac game window
 

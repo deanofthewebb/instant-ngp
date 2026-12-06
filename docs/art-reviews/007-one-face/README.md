@@ -1,6 +1,6 @@
 # One · eye and smile, revision 03
 
-**Awaiting owner review.** On December 5, 2026, Dean’s direction on the preceding still-likeness study was “Keep the proportions and refine the smile and eye profile”. That decision covered the proportions. The revised expression, likeness in motion and iPad presentation each await review.
+**Selected by Dean for gameplay review.** On December 5, 2026, Dean’s direction on the preceding still-likeness study was “Keep the proportions and refine the smile and eye profile”. After seeing the Face 03 comparison, Dean chose “Keep this face for the gameplay review”. This carries the face into the lantern sequence. Its expression and readability in motion, and its physical iPad presentation, await review.
 
 ![Matched front, three-quarter and side close-ups from independent Blender imports of Smile 02 and Face 03](one-face-comparison.jpg)
 
@@ -27,9 +27,15 @@ The following measurements compare pixels in the credited still with both matche
 | Dark mouth | 0.58% | 1.09% | 0.79% |
 | Dark pixels at the centre | 0 | 1 | 0 |
 
+## Lantern gameplay review
+
+The three loose Ones start on the actual lantern apron. The gameplay importer derives the body and the remaining features from the same Face 03 GLB. A Blender re-import reproduced every triangle position and corner normal across all eight material slots and all 6,732 triangles. Each loose One retains the full grounded 163 cm silhouette, including its own numeral. When a group joins, its features contract toward the soles as its persistent 80 cm body settles, then the cells lift and stack. A split reverses that sequence. Two and Three use prototype colours, seams and group numerals. The signal post moved 18 cm outward to clear One’s hand when she reaches the single-dot station.
+
+The Mac capture checks three full-size loose Ones in frame 03, one in frame 04, none while Three is together, and one again after the split and at the stations. It checks grounded placement, whole-body presence and that the generic numeral is hidden on the loose figures. The standalone C++ geometry test sampled all eight combinations of first partner, split side and station order, with 1,001 samples per transition. It checked the character bounds against the other units, stations and lever assembly. The first engine frames still need a visual check of the eyes and smile at playing distance, the disappearing facial details during the fold, and the depth of the contact shadows. The sheets above are studio renders.
+
 ## Asset and reproduction
 
-[Face 03](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Face03.glb) is one texture-free, 6,732-triangle static mesh with eight material slots. Comparing the exported vertex positions and normals confirms exact agreement with [Smile 02](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Smile02.glb) for the body, all four limbs and the numberling. Both have an 80 cm cube and a grounded overall height of 163 cm. The [first study](../005-one-study/README.md) and Smile 02 remain available. The hall review slot selects Face 03. The puzzle has its own persistent unit meshes.
+[Face 03](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Face03.glb) is one texture-free, 6,732-triangle static mesh with eight material slots. Comparing the exported vertex positions and normals confirms exact agreement with [Smile 02](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Smile02.glb) for the body, all four limbs and the numberling. Both have an 80 cm cube and a grounded overall height of 163 cm. The [first study](../005-one-study/README.md) and Smile 02 remain available. The hall review slot selects Face 03. The playable lantern also uses this face for each loose One.
 
 | Asset | SHA-256 |
 | --- | --- |

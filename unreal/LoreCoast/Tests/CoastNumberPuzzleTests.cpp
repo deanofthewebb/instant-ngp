@@ -22,11 +22,59 @@ bool ClearsBox(Cell P, Cell Center, Cell HalfSize)
            std::abs(P.Z - Center.Z) >= Half + HalfSize.Z - Tolerance;
 }
 
+struct Box
+{
+    Cell Low, High;
+};
+
+bool Separate(Box A, Box B)
+{
+    return A.High.X <= B.Low.X + Tolerance || B.High.X <= A.Low.X + Tolerance ||
+           A.High.Y <= B.Low.Y + Tolerance || B.High.Y <= A.Low.Y + Tolerance ||
+           A.High.Z <= B.Low.Z + Tolerance || B.High.Z <= A.Low.Z + Tolerance;
+}
+
+void VerifyArtPose(const Puzzle& Before, const Puzzle& After, float Progress)
+{
+    // Conservative bounds in centimetres from the re-imported Face 03 geometry
+    // with its face pointing down the aisle (-Y) and its pivot between the soles.
+    std::array<std::array<Box, 2>, Puzzle::UnitCount> Units;
+    constexpr Box Fixtures[] = {
+        {{68,-94,210},{108,-82,246}}, {{88,-102,235},{116,-74,265}},
+        {{98,-92,256},{106,84,264}}, {{Puzzle::SignalPostX-4.5f,75.5f,0},{Puzzle::SignalPostX+4.5f,84.5f,264}},
+        {{-227,31,0},{-93,153,6}}, {{86,23,0},{234,161,6}}
+    };
+    for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
+    {
+        const auto Pose = After.VisualPose(Before, Id, Progress);
+        const auto P = Pose.Cell;
+        const auto W = Pose.OneWeight;
+        assert(W >= 0 && W <= 1);
+        const float Floor = P.Z - 40;
+        const float Bottom = Floor + Puzzle::OneBodyBase * W;
+        assert(Floor >= -Tolerance);
+        if (Progress == 0) assert(SamePosition(P, Before.GetCell(Id)) && W == float(Before.IsLooseOne(Id)));
+        if (Progress == 1) assert(SamePosition(P, After.GetCell(Id)) && W == float(After.IsLooseOne(Id)));
+
+        Units[Id] = {{
+            {{P.X - 40, P.Y - 40, Bottom}, {P.X + 40, P.Y + 40, Bottom + 80}},
+            {{P.X - 56.81f*W, P.Y - 48.51f*W, Floor}, {P.X + 56.81f*W, P.Y + 6.31f*W, Floor + 163*W}}
+        }};
+        for (auto Shape : Units[Id])
+        {
+            for (auto Fixture : Fixtures) assert(Separate(Shape, Fixture));
+            for (int Other = 0; Other < Id; ++Other)
+                for (auto Peer : Units[Other]) assert(Separate(Shape, Peer));
+        }
+    }
+}
+
 void VerifyTransition(const Puzzle& Before, const Puzzle& After)
 {
     for (int Frame = 0; Frame <= 1000; ++Frame)
     {
         const float Progress = static_cast<float>(Frame) / 1000.0f;
+        VerifyArtPose(Before, After, Progress);
         std::array<Cell, Puzzle::UnitCount> Cells;
         for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
         {
@@ -37,7 +85,7 @@ void VerifyTransition(const Puzzle& Before, const Puzzle& After)
             assert(ClearsBox(Cells[Id], {88,-88,228}, {20,6,18}));
             assert(ClearsBox(Cells[Id], {102,-88,250}, {14,14,15}));
             assert(ClearsBox(Cells[Id], {102,-4,260}, {4,88,4}));
-            assert(ClearsBox(Cells[Id], {210,80,132}, {4.5f,4.5f,132}));
+            assert(ClearsBox(Cells[Id], {Puzzle::SignalPostX,80,132}, {4.5f,4.5f,132}));
             // Also check the raised stations, including travel after placement.
             assert(ClearsBox(Cells[Id], {-160,92,3}, {67,61,3}));
             assert(ClearsBox(Cells[Id], {160,92,3}, {74,69,3}));

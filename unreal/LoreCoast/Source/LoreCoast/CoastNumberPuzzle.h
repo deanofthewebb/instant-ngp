@@ -16,6 +16,7 @@ struct FCoastNumberPuzzle
     static constexpr float ContactHeight = 6.0f;
     static constexpr float ContactX = 160.0f;
     static constexpr float ContactY = 92.0f;
+    static constexpr float SignalPostX = 228.0f;
     static constexpr float StagingY = -65.0f;
 
     int StackHeight = 1;
@@ -28,6 +29,10 @@ struct FCoastNumberPuzzle
     int ScreenLeftId = 2;
     bool bSplitToLeft = true;
 
+    // Centimetres in the exported Face 03 GLB, whose origin lies between the feet.
+    static constexpr float OneBodyBase = 38.0f;
+
+    bool IsLooseOne(int Id) const { return StackHeight == 1 || StackRank(Id) >= StackHeight; }
     int StackRank(int Id) const { return Id == 0 ? 0 : (Id == PartnerId ? 1 : 2); }
     bool CanChooseSide() const { return StackHeight == 1 || StackHeight == 3; }
     bool IsLeftChoice() const { return StackHeight == 1 ? PartnerId == ScreenLeftId : bSplitToLeft; }
@@ -77,6 +82,34 @@ struct FCoastNumberPuzzle
         const bool InStack = StackRank(Id) < StackHeight;
         if (!(InStack ? bDoublePlaced : bSinglePlaced)) return Staged;
         return {InStack ? -ContactX : ContactX, ContactY, Staged.Z + ContactHeight};
+    }
+
+    struct FVisualPose
+    {
+        FCoastCellPosition Cell;
+        float OneWeight;
+    };
+
+    FVisualPose VisualPose(const FCoastNumberPuzzle& Before, int Id, float Progress) const
+    {
+        // Fold the authored face, limbs and numeral into their own persistent
+        // cell while it is planted. Translate only after folding; reverse on split.
+        constexpr float Fold = 0.28f;
+        float T = Progress;
+        float Weight = IsLooseOne(Id) ? 1.0f : 0.0f;
+        if (StackHeight > Before.StackHeight)
+        {
+            if (Before.IsLooseOne(Id) != IsLooseOne(Id))
+                Weight = 1.0f - Ease(Progress / Fold);
+            T = Progress <= Fold ? 0.0f : (Progress - Fold) / (1.0f - Fold);
+        }
+        else if (StackHeight < Before.StackHeight)
+        {
+            if (Before.IsLooseOne(Id) != IsLooseOne(Id))
+                Weight = Ease((Progress - (1.0f - Fold)) / Fold);
+            T = Progress >= 1.0f - Fold ? 1.0f : Progress / (1.0f - Fold);
+        }
+        return {MovingCell(Before, Id, T), Weight};
     }
 
     FCoastCellPosition MovingCell(const FCoastNumberPuzzle& Before, int Id, float Progress) const

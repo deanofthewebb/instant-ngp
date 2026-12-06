@@ -34,4 +34,4 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [003 · Number magic on the boardwalk](003-number-magic/README.md) — reversible join/split interaction, first storyboard and playable study. Awaiting owner review.
 - [004 · Ferry terminal redesign](004-ferry-terminal/README.md) — new environment target for Unreal. Key art available; Unreal capture and owner approval pending.
 - [005 · One character study](005-one-study/README.md) includes the measured reference, front, three-quarter and profile studio renders, and notes on the eye and smile. Owner review is open.
-- [007 · One eye and smile](007-one-face/README.md) compares the third candidate with Smile 02 from three matched angles. Dean requested the proportions be retained. The revised face awaits owner review.
+- [007 · One eye and smile](007-one-face/README.md) compares the third candidate with Smile 02 from three matched angles. Dean selected the revised face for the lantern gameplay review. In-game and physical iPad review are pending.

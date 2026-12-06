@@ -7,7 +7,6 @@ from pathlib import Path
 
 NAME = "SM_CoastOne_Face03"
 DESTINATION = "/Game/Coast/Characters/One"
-PACKAGE = f"{DESTINATION}/{NAME}"
 
 
 def read_source(data):
@@ -45,6 +44,32 @@ def read_source(data):
     return set(positions), (top_m - floor_m) * 100.
 
 
+def gameplay_part(data, keep_body):
+    """Partition primitives without rewriting vertices, normals, material factors or the grounded pivot."""
+    json_size = struct.unpack_from("<I", data, 12)[0]
+    gltf = json.loads(data[20:20 + json_size])
+    mesh = gltf["meshes"][0]
+    primitives = []
+    materials = []
+    for prim in mesh["primitives"]:
+        mat = gltf["materials"][prim["material"]]
+        if (mat["name"] == "One_Body") == keep_body:
+            prim["material"] = len(materials)
+            materials.append(mat)
+            primitives.append(prim)
+    name = NAME + ("_Body" if keep_body else "_Features")
+    mesh["name"] = gltf["nodes"][0]["name"] = name
+    mesh["primitives"] = primitives
+    gltf["materials"] = materials
+    encoded = json.dumps(gltf, separators=(",", ":")).encode()
+    encoded += b" " * (-len(encoded) % 4)
+    binary = data[20 + json_size:]
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(encoded) + len(binary), len(encoded), b"JSON")
+    positions = [gltf["accessors"][p["attributes"]["POSITION"]] for p in primitives]
+    bounds_cm = (100 * min(a["min"][1] for a in positions), 100 * max(a["max"][1] for a in positions))
+    return name, header + encoded + binary, {m["name"] for m in materials}, bounds_cm
+
+
 def import_one():
     import unreal
 
@@ -52,11 +77,26 @@ def import_one():
     source = project / "SourceArt" / "Characters" / (NAME + ".glb")
     data = source.read_bytes()
     materials, height_cm = read_source(data)
-    digest = hashlib.sha256(data).hexdigest()
+    import_mesh(source, hashlib.sha256(data).hexdigest(), materials, (0., height_cm))
+    generated = project / "Saved" / "CoastCharacterImport"
+    generated.mkdir(parents=True, exist_ok=True)
+    for keep_body in (True, False):
+        name, part, materials, bounds_cm = gameplay_part(data, keep_body)
+        path = generated / (name + ".glb")
+        if not path.exists() or path.read_bytes() != part:
+            path.write_bytes(part)
+        import_mesh(path, hashlib.sha256(part).hexdigest(), materials, bounds_cm)
+
+
+def import_mesh(source, digest, materials, bounds_cm):
+    import unreal
+
+    name = source.stem
+    package = f"{DESTINATION}/{name}"
     assets = unreal.EditorAssetLibrary
-    mesh = assets.load_asset(PACKAGE) if assets.does_asset_exist(PACKAGE) else None
+    mesh = assets.load_asset(package) if assets.does_asset_exist(package) else None
     if mesh is not None and not isinstance(mesh, unreal.StaticMesh):
-        raise TypeError(f"Expected a StaticMesh at {PACKAGE}")
+        raise TypeError(f"Expected a StaticMesh at {package}")
 
     if mesh is None or assets.get_metadata_tag(mesh, "CoastSourceSHA256") != digest:
         pipeline = unreal.InterchangeGenericAssetsPipeline()
@@ -80,8 +120,8 @@ def import_one():
         task.options = options
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
         meshes = [obj for obj in task.get_objects() if isinstance(obj, unreal.StaticMesh)]
-        if len(meshes) != 1 or meshes[0].get_path_name() != f"{PACKAGE}.{NAME}":
-            raise RuntimeError(f"Expected one mesh at {PACKAGE}; got {[obj.get_path_name() for obj in meshes]}")
+        if len(meshes) != 1 or meshes[0].get_path_name() != f"{package}.{name}":
+            raise RuntimeError(f"Expected one mesh at {package}; got {[obj.get_path_name() for obj in meshes]}")
         mesh = meshes[0]
 
     # Check the imported result, including the imported bindings that supply the
@@ -94,9 +134,9 @@ def import_one():
         if not material or not material.get_path_name().startswith(DESTINATION + "/"):
             raise RuntimeError(f"One is missing its authored material for {slot.material_slot_name}")
     bounds = mesh.get_bounding_box()
-    if abs(bounds.min.z) > 1. or abs(bounds.max.z - bounds.min.z - height_cm) > 1.:
-        raise RuntimeError(f"One has incorrect imported scale or pivot; expected a grounded {height_cm:.1f} cm mesh")
+    if abs(bounds.min.z - bounds_cm[0]) > 1. or abs(bounds.max.z - bounds_cm[1]) > 1.:
+        raise RuntimeError(f"One has incorrect imported scale or pivot; expected vertical bounds {bounds_cm} cm")
     assets.set_metadata_tag(mesh, "CoastSourceSHA256", digest)
     if not assets.save_loaded_asset(mesh, only_if_is_dirty=False):
-        raise RuntimeError(f"Could not save {PACKAGE}")
-    unreal.log(f"Lore Coast One mesh ready: {PACKAGE} ({height_cm:.1f} cm, {len(slots)} material slots)")
+        raise RuntimeError(f"Could not save {package}")
+    unreal.log(f"Lore Coast One mesh ready: {package} ({len(slots)} material slots)")
