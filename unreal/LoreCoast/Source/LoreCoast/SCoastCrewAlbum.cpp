@@ -457,7 +457,7 @@ FText SCoastCrewAlbum::StatusText(int32 Number) const
 FText SCoastCrewAlbum::StatusExplanation(int32 Number) const
 {
     if (StateFor(Number) == ECoastAlbumEntryState::InCrew)
-        return LOCTEXT("CrewExplanation", "A friend in your saved crew.");
+        return LOCTEXT("CrewExplanation", "This friend has joined your crew.");
     if (StateFor(Number) == ECoastAlbumEntryState::Formation)
         return LOCTEXT("FormationExplanation", "A useful way to group your passengers at the dock.");
     if (Number == 4)
