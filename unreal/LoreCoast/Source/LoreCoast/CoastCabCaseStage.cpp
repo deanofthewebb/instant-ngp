@@ -205,8 +205,9 @@ void ACoastCabCase::Pose(float Alpha)
         if (!FromLetters[I].Equals(To)) P.Z+=4.*FMath::Sin(PI*Alpha);
         Letters[I]->SetRelativeLocation(P);
     }
-    const FVector Eye=Gathering ? FVector(0,-330,102) : FVector(8,-297,164);
-    const FVector Aim=Gathering ? FVector(0,0,41) : FVector(-5,7,75);
+    // At the table the frame keeps headroom for Five's numeral and raised glove when she stands.
+    const FVector Eye=Gathering ? FVector(0,-330,102) : FVector(8,-312,170);
+    const FVector Aim=Gathering ? FVector(0,0,41) : FVector(-5,7,80);
     Lens->SetRelativeLocationAndRotation(Eye,(Aim-Eye).Rotation());
     if (Gathering) return;
 

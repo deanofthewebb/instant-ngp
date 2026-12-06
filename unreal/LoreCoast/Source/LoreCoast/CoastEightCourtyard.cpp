@@ -21,9 +21,10 @@ ACoastEightCourtyard::ACoastEightCourtyard()
     Lens=CreateDefaultSubobject<UCameraComponent>(TEXT("Courtyard camera"));
     Lens->SetupAttachment(GetRootComponent());
     Lens->SetConstraintAspectRatio(false);
-    Lens->SetRelativeLocation({17,-247,161});
-    Lens->SetRelativeRotation((FVector(0,36,129)-Lens->GetRelativeLocation()).Rotation());
-    Lens->SetFieldOfView(55);
+    // Far enough back that both Fours at their handwheels and the joined Eight stay inside a 4:3 frame.
+    Lens->SetRelativeLocation({17,-322,171});
+    Lens->SetRelativeRotation((FVector(0,36,126)-Lens->GetRelativeLocation()).Rotation());
+    Lens->SetFieldOfView(58);
 }
 bool ACoastEightCourtyard::Enter(ACoastMapRoom& Room)
 {

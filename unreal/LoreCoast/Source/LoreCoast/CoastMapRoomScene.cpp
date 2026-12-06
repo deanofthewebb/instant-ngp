@@ -43,6 +43,10 @@ void ACoastMapRoom::BuildTableau()
     Reader=Shape(*this,Root,TEXT("Scanner"),Package(Art,TEXT("SM_CoastChartReader")),{60,-4,83});
     auto* CurvedLens=Shape(*this,Reader,TEXT("Curved optical glass"),Package(Art,TEXT("SM_CoastScannerGlass")),FVector::ZeroVector);
     CurvedLens->SetCastShadow(false);
+    // The scanner stands beside the projector. It takes the room's fill light only,
+    // so the beam that prints the ferry on the linen cannot wash out its blue enamel.
+    Reader->SetLightingChannels(false,true,false);
+    CurvedLens->SetLightingChannels(false,true,false);
     if (auto* LensMat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Coast/Materials/Props/MapRoom/M_CoastScannerGlass.M_CoastScannerGlass")))
         Sightglass=CurvedLens->CreateDynamicMaterialInstance(0,LensMat);
     auto* Box=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -132,9 +136,10 @@ void ACoastMapRoom::BuildTableau()
         auto* L=RoomPart<UPointLightComponent>(*this,Root,NAME_None);
         L->SetRelativeLocation(P); L->IntensityUnits=ELightUnits::Lumens; L->SetIntensity(Power);
         L->SetAttenuationRadius(Range);L->SetLightColor(FLinearColor(Color));
-        L->SetSourceRadius(Radius); L->SetCastShadows(false); return L;
+        L->SetSourceRadius(Radius); L->SetCastShadows(false); L->SetLightingChannels(true,true,false); return L;
     };
     Lamp=Light({0,-37,104},1.8f,260.f,{255,221,174},5.f);
+    Lamp->SetLightingChannels(true,false,false);
     Light({100,-85,200},15.f,430.f,{255,219,175},28.f);
     Light({-170,60,245},8.f,390.f,{169,216,236},34.f);
     auto* Shadow=RoomPart<UDynamicMeshComponent>(*this,Cloth,TEXT("Cast paper shadow"));
@@ -210,7 +215,8 @@ void ACoastMapRoom::RenderState(float Dt)
         for (const auto& Crew : JoinedCrew) Crew->SetVisibility(false,true);
         for (const auto& Crew : SplitCrew) Crew->SetVisibility(false,true);
         if (SevenStage.Update(SevenProgress,*Fold,*Lamp,Projection,Dt)) WriteSevenSave();
-        Aim({65,-235,174},{0,44,130},54);
+        // Wide enough for Five's raised glove at the rail and for Two's feet above the touch panel.
+        Aim({62,-250,178},{-3,44,124},60);
         return;
     }
     SevenStage.Show(false);

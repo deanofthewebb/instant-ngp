@@ -229,6 +229,59 @@ void ProduceCrate(FStreet& S,FVector P,EFinish Fruit,double Width)
         S.Piece(Fruit,P+FVector(X,Y,22.+3.*std::cos(R+C)),{D,D,D});
     }
 }
+// Five rooflines keep neighbouring shops from reading as one repeated box.
+void ShopRoof(FStreet& S,int32 I,int Bays,double W,double Height,double Depth,EFinish Wall,EFinish Trim)
+{
+    const double L=-W/2.+16., R=W/2.-16., Top=Height+27.;
+    switch ((I*7+3)%5)
+    {
+    case 0: // A stepped gable parapet faces the street, with a round window.
+        for (int K=0;K<3;++K)
+            S.Piece(K%2?Trim:Wall,{0,6,Top+20.+K*40.},{W*(.80-.25*K),28,40});
+        S.Piece(Trim,{0,-9,Top+104.},{W*.26+18,32,10});
+        S.Piece(F::Glass,{0,-9,Top+44.},{38,4,38});
+        break;
+    case 1: // A pitched tile roof, ridge along the street, closed at both ends.
+    {
+        const double Rise=FMath::Min(150.,.42*Depth);
+        for (double Eave:{-14.,Depth+14.})
+            S.Span(F::Terra,{0,Eave,Top-4.},{0,Depth*.5,Top+Rise},W+40,10);
+        for (double Side:{L,R})
+            for (int K=0;K<4;++K)
+                S.Piece(Wall,{Side,Depth*.5,Top+Rise*(K+.5)/4.-6.},{30,Depth*(1.-(K+.5)/4.),Rise/4.});
+        break;
+    }
+    case 2: // A corner clock tower rises above the parapet.
+    {
+        const double X=(I%2?R:L)-(I%2?38.:-38.);
+        S.Piece(Wall,{X,28,Top+90.},{92,92,180});
+        S.Piece(Trim,{X,28,Top+186.},{112,112,14});
+        S.Piece(F::Salt,{X,28,Top+218.},{70,70,50});
+        S.Piece(F::Brass,{X,-19,Top+120.},{46,3,46});
+        S.Piece(F::Timber,{X,-21,Top+120.},{4,2,30});
+        break;
+    }
+    case 3: // A deep balcony with turned posts on the upper floor.
+        if (Height>420.)
+        {
+            S.Piece(F::Timber,{0,-58,Height-150.},{W-30,96,10});
+            S.Span(Trim,{L+4,-102,Height-110.},{R-4,-102,Height-110.},5.,6.);
+            for (int K=0;K<=Bays*4;++K)
+                S.Piece(Trim,{FMath::Lerp(L+4.,R-4.,double(K)/(Bays*4)),-102,Height-128.},{4,4,36});
+        }
+        S.Piece(Trim,{0,-4,Top+8.},{W+60,40,14});
+        break;
+    default: // A cornice with dentils and a timber water tank on the roof.
+        for (int K=0;K<int(W/26.);++K)
+            S.Piece(Trim,{-W/2.+13.+K*26.,-16,Top-14.},{12,14,12});
+        S.Piece(F::Timber,{(I%2?-1.:1.)*W*.22,Depth*.6,Top+86.},{86,86,96});
+        S.Piece(Trim,{(I%2?-1.:1.)*W*.22,Depth*.6,Top+140.},{96,96,12});
+        for (double U:{-34.,34.}) for (double V:{-34.,34.})
+            S.Piece(F::Timber,{(I%2?-1.:1.)*W*.22+U,Depth*.6+V,Top+20.},{8,8,40});
+        break;
+    }
+}
+
 void Shop(FStreet& S,int32 I,int Bays,double Height,double Depth,EFinish Wall,EFinish Trim,const TCHAR* Name)
 {
     const double W=Bays*175.+80., L=-W/2.+16., R=W/2.-16.;
@@ -254,6 +307,7 @@ void Shop(FStreet& S,int32 I,int Bays,double Height,double Depth,EFinish Wall,EF
     S.Sign({0,-24,270},FText::FromString(Name),24.,-90.f);
     S.Piece(F::Salt,{0,Depth*.50,Height+10.},{W+30,Depth+44,20});
     S.Piece(Trim,{0,Depth*.50,Height+23.},{W+42,Depth+54,8});
+    ShopRoof(S,I,Bays,W,Height,Depth,Wall,Trim);
     const int Panels=FMath::CeilToInt(W/44.);
     if (I%3!=1)
     {
@@ -309,8 +363,12 @@ void MarketDistrict(FStreet& S)
     {
         const double X=3060.+I*744.,At=I%4==2 ? 895. : I%4==3 ? 958. : 850.;
         S.Plot=FTransform(FRotator(0,FMath::RadiansToDegrees(std::atan(FCoastCabRoute::Slope(X,Road::Market))),0),RoadPoint(X,Road::Market,At,9.));
-        const double Heights[]={385,506,355,570,429,490};const EFinish Walls[]={F::Apricot,F::Limestone,F::Salt,F::Ochre};const EFinish Trim[]={F::Lagoon,F::Terra,F::Lagoon,F::Timber};
-        Shop(S,I,I%4==0?4:3,Heights[I%6],340.+57.*(I%4),Walls[I%4],Trim[I%4],Names[I]);
+        const double Heights[]={385,506,355,570,429,490};
+        // Box finishes only: Citrus, Melon and Olive render as round produce.
+        const EFinish Walls[]={F::Apricot,F::Limestone,F::Salt,F::Ochre,F::Sand,F::Terra,F::Lagoon};
+        const EFinish Trim[]={F::Lagoon,F::Terra,F::Lagoon,F::Timber,F::Terra,F::Salt,F::Apricot};
+        const int Look=(I*3+1)%7;
+        Shop(S,I,I%4==0?4:3,Heights[(I*5)%6],340.+57.*(I%4),Walls[Look],Trim[Look],Names[I]);
         S.Plot=FTransform::Identity;
     }
     for(int I=0;I<4;++I)

@@ -39,7 +39,7 @@ ACoastCabCase::ACoastCabCase()
     CaseSound->SetVolumeMultiplier(.71f);
     Lens = CreateDefaultSubobject<UCameraComponent>(TEXT("CaseCamera"));
     Lens->SetupAttachment(GetRootComponent());
-    Lens->SetFieldOfView(49.f);
+    Lens->SetFieldOfView(51.f);
     Lens->SetConstraintAspectRatio(false);
     Lens->bOverrideAspectRatioAxisConstraint = true;
     Lens->SetAspectRatioAxisConstraint(AspectRatio_MaintainYFOV);
