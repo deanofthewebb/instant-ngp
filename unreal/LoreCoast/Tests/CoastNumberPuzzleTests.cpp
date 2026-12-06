@@ -200,8 +200,34 @@ void ExerciseSequence(bool OtherPair, bool OtherSplitSide, bool PlaceOneFirst)
     assert(State.StackRank(Loose) == 1 && State.StackRank(Partner) == 2);
 }
 
+void CheckRestoredLantern()
+{
+    Puzzle P;
+    auto RoundTrip = [&P]()
+    {
+        Puzzle Restored;
+        assert(Puzzle::Decode(P.Encode(), Restored));
+        assert(P.Encode() == Restored.Encode());
+        for (int I = 0; I < Puzzle::UnitCount; ++I)
+            assert(SamePosition(P.GetCell(I), Restored.GetCell(I)));
+    };
+    P.ChooseOtherSide();
+    P.Join(); RoundTrip();
+    P.Join(); P.Reach(); P.ChooseOtherSide(); RoundTrip();
+    P.Split(); P.SwitchGroup(); P.Place(); RoundTrip();
+    P.SwitchGroup(); P.Place(); RoundTrip();
+    P.Join(); RoundTrip(); // The ferry remains called after a new composition.
+    auto Damaged = P.Encode();
+    Damaged[4] = 0;
+    assert(!Puzzle::Decode(Damaged, P));
+    Damaged = P.Encode();
+    Damaged[9] = 1;
+    assert(!Puzzle::Decode(Damaged, P));
+}
+
 int main()
 {
+    CheckRestoredLantern();
     for (bool OtherPair : {false, true})
         for (bool OtherSplitSide : {false, true})
             for (bool PlaceOneFirst : {false, true})

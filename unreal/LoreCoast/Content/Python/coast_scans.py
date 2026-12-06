@@ -39,6 +39,16 @@ def import_source_asset(filename, destination, asset_class, expected_digest=None
     return asset
 
 
+def keep_authored_geometry(mesh):
+    # These mobile meshes were simplified by the artists. Keep the full face,
+    # palm silhouette and vessel rails on both conventional and desktop renderers.
+    editor = unreal.get_default_object(unreal.StaticMeshEditorSubsystem)
+    settings = editor.get_nanite_settings(mesh)
+    if settings.enabled:
+        settings.enabled = False
+        editor.set_nanite_settings(mesh, settings, True)
+
+
 def import_surface(material, surface_name, uv=None):
     library = unreal.MaterialEditingLibrary
     props = unreal.MaterialProperty

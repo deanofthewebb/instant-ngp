@@ -91,6 +91,8 @@ def import_one():
 def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
     import unreal
 
+    from coast_scans import keep_authored_geometry
+
     name = source.stem
     package = f"{destination}/{name}"
     assets = unreal.EditorAssetLibrary
@@ -126,6 +128,7 @@ def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
 
     # Check the imported result, including the imported bindings that supply the
     # face, pupil and numeral. Empty/default slots can look plausible at a glance.
+    keep_authored_geometry(mesh)
     slots = mesh.get_editor_property("static_materials")
     if len(slots) != len(materials):
         raise RuntimeError(f"{name} imported with {len(slots)} material slots; expected {len(materials)}")

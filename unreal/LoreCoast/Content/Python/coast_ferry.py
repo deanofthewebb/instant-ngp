@@ -4,7 +4,7 @@ from pathlib import Path
 
 import unreal
 
-from coast_scans import import_source_asset
+from coast_scans import import_source_asset, keep_authored_geometry
 
 
 def import_ferry():
@@ -15,6 +15,7 @@ def import_ferry():
     # The project's existing Materials cook root includes these dynamic assets.
     destination = "/Game/Coast/Materials/Props/Ferry"
     mesh = import_source_asset(source, destination, unreal.StaticMesh)
+    keep_authored_geometry(mesh)
     slots = mesh.get_editor_property("static_materials")
     if len(slots) != 6:
         raise RuntimeError(f"Expected six ferry finishes; imported {len(slots)}.")

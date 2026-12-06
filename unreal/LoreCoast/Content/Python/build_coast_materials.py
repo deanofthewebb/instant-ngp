@@ -11,7 +11,7 @@ from coast_character import import_one
 from coast_group_character import import_group_studies
 from coast_audio import import_ferry_answer
 from coast_ferry import import_ferry
-from coast_scans import import_source_asset, import_surface
+from coast_scans import import_source_asset, import_surface, keep_authored_geometry
 
 
 DIRECTORY = "/Game/Coast/Materials"
@@ -118,11 +118,14 @@ def water(material):
     # and ordinary specular highlights to avoid a second underwater scene pass.
     normal = expression(material, "Crossing harbor ripples", OUTPUT.CMOT_FLOAT3, """
 float2 uv = WorldCm.xy;
-float a = sin(dot(uv,float2(.029,.085)) + T*.93);
-float b = cos(dot(uv,float2(-.072,.026)) - T*1.16);
-float filterWeight = saturate(1.0 - max(length(ddx(uv)),length(ddy(uv))) * .033);
-return normalize(float3((a*.077 + b*.041)*filterWeight,
-                        (a*.119 - b*.064)*filterWeight, 1.));
+float swell = sin(dot(uv, float2(.0035,.012)) + T*.63);
+float across = cos(dot(uv,float2(-.015,.007)) - T*.83);
+float bend = 1.1*sin(uv.x*.007 + uv.y*.002 + T*.18) + .48*across;
+float a = cos(dot(uv,float2(.038,.086)) + bend + T*1.15);
+float b = sin(dot(uv,float2(-.089,.037)) - bend*.64 - T*.91);
+float small = saturate(1. - max(length(ddx(uv)), length(ddy(uv))) * .049);
+return normalize(float3(.035*swell + .041*across + (.018*a - .028*b)*small,
+                        .054*swell - .018*across + (.037*a + .015*b)*small, 1.));
 """, [("WorldCm", pos, ""), ("T", time, "")], -310, -100)
     publish(normal, PROP.MP_NORMAL)
     finish(material)
@@ -130,15 +133,22 @@ return normalize(float3((a*.077 + b*.041)*filterWeight,
 
 def sky(material):
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    pos = terminal_position(material, -750, -140)
-    sky_color = expression(material, "Coastal evening sky", OUTPUT.CMOT_FLOAT3, """
-float up = saturate((WorldCm.z + 75.) / 3000.);
-float west = 1. - smoothstep(0., 1., abs((WorldCm.x-1800.) / 5200.));
-float3 horizon = lerp(float3(.35,.465,.535),float3(.82,.525,.385),west);
-float3 zenith = float3(.055,.119,.217);
-return lerp(horizon, zenith, smoothstep(0., .95, up));
-""", [("WorldCm", pos, "")], -270, -140)
-    publish(sky_color, PROP.MP_EMISSIVE_COLOR)
+    material.set_editor_property("two_sided", True)
+    material.set_editor_property("is_sky", True)
+    project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+    texture = import_source_asset(project / "SourceArt/Sky/HarborDusk.hdr",
+                                  DIRECTORY + "/Sky", unreal.TextureCube,
+                                  "e7163b63ca41ab52f6af9614df238ecf845b21b2a7865e0182b38540f158359a")
+    if not unreal.EditorAssetLibrary.save_loaded_asset(texture, only_if_is_dirty=False):
+        raise RuntimeError("Could not save the harbor environment cubemap")
+    camera = node(material, unreal.MaterialExpressionCameraVectorWS, -700, -180)
+    direction = expression(material, "View into the harbor sky", OUTPUT.CMOT_FLOAT3,
+                           "return -ToCamera;", [("ToCamera", camera, "")], -460, -180)
+    sky_map = node(material, unreal.MaterialExpressionTextureSample, -210, -160,
+                   texture=texture, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    connect(direction, "", sky_map, "UVs")
+    publish(sky_map, PROP.MP_EMISSIVE_COLOR, "RGB")
+
 
 
 def palm(material):
@@ -155,6 +165,7 @@ def import_palm():
     project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
     mesh = import_source_asset(project / "SourceArt" / "Terminal" / (name + ".glb"),
                                destination, unreal.StaticMesh)
+    keep_authored_geometry(mesh)
     # Commandlets do not instantiate the UI subsystem. This read-only query
     # uses only the supplied mesh, so it can also run on the class default.
     mesh_editor = unreal.get_default_object(unreal.StaticMeshEditorSubsystem)

@@ -18,6 +18,8 @@ class LORECOAST_API ACoastCrewDock : public AActor
 
 public:
     ACoastCrewDock();
+    bool HasFive() const { return Crew.HasFive(); }
+    bool HasShoreCrew() const { return Crew.HasShoreCrew(); }
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;

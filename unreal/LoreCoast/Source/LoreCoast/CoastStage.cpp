@@ -7,6 +7,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundWave.h"
 #include "Sound/SoundAttenuation.h"
@@ -382,9 +383,8 @@ void BuildHarbor(FStageGeometry &G)
         G.Bar(F::Horizon, {X, 1850, 22}, {X, 1850, 181}, 8, 8);
         G.Bar(F::Horizon, {X, 1850, 172}, {X + 87, 1850, 94}, 5, 5);
     }
-    // Tall enough to cover the visible frustum at the playable camera angles.
-    // A world-height material makes the warm horizon continuous across pier openings.
-    G.Box(F::Sky, {0, 4450, 2815}, {20000, 8, 5830});
+    // The two-sided sky samples the same directional environment as the skylight.
+    G.Box(F::Sky, {0, 0, 0}, {40000, 40000, 40000});
 }
 } // namespace
 
@@ -408,15 +408,17 @@ ACoastStage::ACoastStage()
     Sun->SetMobility(EComponentMobility::Movable);
     Sun->SetRelativeRotation(FRotator(-28, 49, 0));
     Sun->SetLightColor(FLinearColor(FColor(255, 212, 172)));
-    Sun->SetIntensity(3.3f);
+    Sun->SetIntensity(2.8f);
+    Sun->SetLightSourceAngle(1.4f);
     Sun->DynamicShadowDistanceMovableLight = 1600;
     Sun->DynamicShadowCascades = 1;
 
     auto *Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("HarborSky"));
     Sky->SetupAttachment(Scene);
     Sky->SetMobility(EComponentMobility::Movable);
-    Sky->SetLightColor(FLinearColor(FColor(164, 198, 228)));
-    Sky->SetIntensity(.85f);
+    Sky->SourceType = SLS_SpecifiedCubemap;
+    Sky->SetLowerHemisphereColor(FLinearColor(.12f, .105f, .095f));
+    Sky->SetIntensity(1.1f);
     Sky->SetCastShadows(false);
 
     BoardingLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("FerryBoardingDoorLight"));
@@ -453,6 +455,10 @@ void ACoastStage::OnConstruction(const FTransform &Transform)
 void ACoastStage::BeginPlay()
 {
     Super::BeginPlay();
+    if (auto* Sky = FindComponentByClass<USkyLightComponent>())
+        if (auto* Environment = LoadObject<UTextureCube>(
+                nullptr, TEXT("/Game/Coast/Materials/Sky/HarborDusk.HarborDusk")))
+            Sky->SetCubemap(Environment);
     // A cooked map may omit construction-script instances. Spawned actors generally
     // already have their batches by this point.
     if (GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(), StageTag).IsEmpty())

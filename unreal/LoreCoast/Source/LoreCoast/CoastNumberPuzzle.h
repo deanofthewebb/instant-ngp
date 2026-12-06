@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <cstdint>
+
 struct FCoastCellPosition
 {
     float X;
@@ -28,6 +31,37 @@ struct FCoastNumberPuzzle
     int PartnerId = 1;
     int ScreenLeftId = 2;
     bool bSplitToLeft = true;
+
+    using FRecord = std::array<std::uint8_t, 12>;
+
+    FRecord Encode() const
+    {
+        return {'L', 'N', 1, static_cast<std::uint8_t>(StackHeight),
+                static_cast<std::uint8_t>(PartnerId), static_cast<std::uint8_t>(ScreenLeftId),
+                bLanternReached, bFerryCalled, bSingleActive, bDoublePlaced, bSinglePlaced, bSplitToLeft};
+    }
+
+    static bool Decode(const FRecord& R, FCoastNumberPuzzle& Out)
+    {
+        if (R[0] != 'L' || R[1] != 'N' || R[2] != 1 ||
+            R[3] < 1 || R[3] > UnitCount || R[4] < 1 || R[4] > 2 || R[5] < 1 || R[5] > 2)
+            return false;
+        for (std::size_t I = 6; I < R.size(); ++I)
+            if (R[I] > 1) return false;
+        if ((!R[6] && (R[7] || R[9] || R[10])) ||
+            (R[3] != 2 && (R[8] || R[9] || R[10])) || (R[9] && R[10] && !R[7]))
+            return false;
+        Out.StackHeight = R[3];
+        Out.PartnerId = R[4];
+        Out.ScreenLeftId = R[5];
+        Out.bLanternReached = R[6];
+        Out.bFerryCalled = R[7];
+        Out.bSingleActive = R[8];
+        Out.bDoublePlaced = R[9];
+        Out.bSinglePlaced = R[10];
+        Out.bSplitToLeft = R[11];
+        return true;
+    }
 
     // Centimetres in the exported Face 03 GLB, whose origin lies between the feet.
     static constexpr float OneBodyBase = 38.0f;

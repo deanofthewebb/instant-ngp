@@ -38,3 +38,4 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [008 · Two](008-two-study/README.md) shows the paired spectacles, shoes and closed smile in three studio views. Owner selected the face for its gameplay performance test. Motion and device review are open.
 - [009 · Three](009-three-study/README.md) shows the crown and held stage gesture in three studio views. Owner selected the face for its gameplay performance test. Motion and device review are open.
 - [The ferry wave and Room for Five](../story/the-ferry-wave.md) connects the cinematic storyboard with the arithmetic in both playable encounters.
+- [010 · First Mac lantern playthrough](010-mac-lantern/README.md) includes the live film, Three’s reach, the restored crew, and lighting and HUD critique.

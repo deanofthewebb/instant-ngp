@@ -27,6 +27,8 @@ public:
     virtual void BeginPlay() override;
     void Travel(float RightCm, float ForwardCm);
     void ReturnToSignal();
+    void RestorePierPosition(FVector2D Position);
+    bool SetExplorerRole(FName RoleKey);
     bool IsAtSignal() const;
     void StartFerryAnswer(class ACoastNumberEncounter& Encounter);
     void SkipFerryAnswer();
@@ -51,5 +53,6 @@ private:
     TWeakObjectPtr<class ACoastStage> AnswerStage;
     TWeakObjectPtr<class UAudioComponent> HornAudio;
     UPROPERTY() TObjectPtr<class UCameraComponent> PierCamera;
+    UPROPERTY() TObjectPtr<class UCoastExplorerComponent> Explorer;
     FVector2D FeetXY{110, -2520};
 };

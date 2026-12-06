@@ -29,6 +29,7 @@ public:
     void ChooseOtherSide();
     void Place();
     bool IsSignalSolved() const { return Puzzle.bFerryCalled && MoveProgress >= 1.f; }
+    bool IsChangingShape() const { return MoveProgress < 1.f; }
     bool CanReach() const;
     bool CanSwitchGroup() const;
     bool CanChooseSide() const;
@@ -44,6 +45,9 @@ public:
 private:
     FVector GetUnitPosition(int32 Index) const;
     void StartMove();
+    void LoadProgress();
+    void SaveProgress() const;
+    bool bSaveProgress = false;
     void LoadReviewedOne();
     void LoadGroupStudies();
     void PoseStudy(float Progress);

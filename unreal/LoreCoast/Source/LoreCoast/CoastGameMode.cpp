@@ -1,5 +1,7 @@
 #include "CoastGameMode.h"
 #include "CoastCrewDock.h"
+#include "CoastRoleSession.h"
+#include "CoastExplorerComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -35,6 +37,7 @@ void ACoastGameMode::StartPlay()
     GetWorld()->SpawnActor<ACoastNumberEncounter>();
     // Five berth markers sit on the near timber jetty. Its surface is at Z = -9 cm.
     GetWorld()->SpawnActor<ACoastCrewDock>(FVector(782, 325, -9), FRotator::ZeroRotator);
+    if (ACoastRoleSession::ShouldStart(*GetWorld())) GetWorld()->SpawnActor<ACoastRoleSession>();
     Super::StartPlay();
     LoreCoastReview::StartIfRequested(*GetWorld());
 }
@@ -44,6 +47,9 @@ ACoastViewPawn::ACoastViewPawn()
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.bStartWithTickEnabled = false;
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("ViewRoot")));
+    Explorer = CreateDefaultSubobject<UCoastExplorerComponent>(TEXT("LocalExplorer"));
+    Explorer->SetupAttachment(GetRootComponent());
+    Explorer->SetRelativeRotation(FRotator(0, 180, 0));
     PierCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("PierCamera"));
     PierCamera->SetupAttachment(GetRootComponent());
     PierCamera->SetRelativeLocation(FVector(0, 0, 150));
@@ -57,15 +63,28 @@ ACoastViewPawn::ACoastViewPawn()
 void ACoastViewPawn::BeginPlay()
 {
     Super::BeginPlay();
+    SetExplorerRole(FName(TEXT("Explorer")));
+}
+
+bool ACoastViewPawn::SetExplorerRole(FName RoleKey)
+{
+    const bool Loaded = Explorer->LoadRole(RoleKey);
+    PierCamera->SetRelativeLocation(Loaded ? FVector(64, -238, 143) : FVector(0, 0, 150));
     UpdateView();
+    return Loaded;
 }
 
 void ACoastViewPawn::Travel(float RightCm, float ForwardCm)
 {
     SkipFerryAnswer();
+    const FVector2D Previous = FeetXY;
+    const float SpeedScale = Explorer->HasRole() ? .52f : 1.f;
+    RightCm *= SpeedScale;
+    ForwardCm *= SpeedScale;
     // The camera faces +Y, so moving screen-right decreases world X.
     FeetXY.X = FMath::Clamp(FeetXY.X - RightCm, -230.0, 230.0);
     FeetXY.Y = FMath::Clamp(FeetXY.Y + ForwardCm, -2520.0, -520.0);
+    Explorer->MoveBy(FeetXY - Previous);
     UpdateView();
 }
 
@@ -73,6 +92,13 @@ void ACoastViewPawn::ReturnToSignal()
 {
     SkipFerryAnswer();
     FeetXY = FVector2D(155, -540);
+    UpdateView();
+}
+
+void ACoastViewPawn::RestorePierPosition(FVector2D Position)
+{
+    FeetXY.X = FMath::Clamp(Position.X, -230., 230.);
+    FeetXY.Y = FMath::Clamp(Position.Y, -2520., -520.);
     UpdateView();
 }
 
@@ -87,7 +113,12 @@ void ACoastViewPawn::UpdateView()
     // view settles from its distant horizon onto the signal behind the units.
     SetActorLocationAndRotation(FVector(FeetXY.X, FeetXY.Y, 0), FRotator::ZeroRotator);
     const double Approach = FMath::Clamp((-FeetXY.Y - 700.0) / 1500.0, 0.0, 1.0);
-    const FVector LookAt(0, 0, FMath::Lerp(165.0, 278.0, Approach));
+    FVector LookAt(0, 0, FMath::Lerp(165.0, 278.0, Approach));
+    if (Explorer->HasRole())
+    {
+        const FVector WalkTarget(FeetXY.X, FeetXY.Y + 125, 98);
+        LookAt = FMath::Lerp(WalkTarget, LookAt, FMath::Clamp((FeetXY.Y + 900.) / 360., 0., 1.));
+    }
     PierCamera->SetWorldRotation((LookAt - PierCamera->GetComponentLocation()).Rotation());
 }
 

@@ -77,3 +77,9 @@ rm "$number_test"
 ```
 
 The test checks both initial pairs, both split sides, both station orders, invalid actions and the travel of all three cells across joins, splits and placements. It runs without the engine. Unreal rendering, native touch, physical-device frame times and signing each require their own run.
+
+## Local explorer preview
+
+On a Mac development build, place a self-contained rigged `Explorer.glb` in `Saved/PrivateExplorer/Source/`. The optional second role takes `Sibling.glb` in the same folder. Each file needs one skeletal mesh and one compatible animation with “Walk” in its name. The meshes face glTF +Z with +Y up, use metres, and stand on the origin plane. Set the full walk-cycle travel in centimetres in an optional sibling `.stride` file (default 39). Centre both passing poses at cycles 0 and 0.5.
+
+Run `bash Tools/play-mac.sh -LoreCoastExplorer` for the third-person preview. The development module mounts generated role packages from `Saved/PrivateExplorer/Content/`. Keep the character sources, packages and any review captures in the local ignored folders.

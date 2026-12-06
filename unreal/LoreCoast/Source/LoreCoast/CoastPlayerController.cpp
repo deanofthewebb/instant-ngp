@@ -259,7 +259,7 @@ void ACoastPlayerController::AddPierControls()
                 })
                 [
                     SNew(STextBlock)
-                    .ColorAndOpacity(FLinearColor(0.01f, 0.025f, 0.035f))
+                    .ColorAndOpacity(FLinearColor::White)
                     .Font(FCoreStyle::GetDefaultFontStyle("Bold", 17))
                     .Text(Label)
                 ]

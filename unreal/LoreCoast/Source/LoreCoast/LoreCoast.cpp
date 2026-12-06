@@ -1,3 +1,28 @@
 #include "Modules/ModuleManager.h"
+#include "CoastExplorerComponent.h"
+#include "HAL/FileManager.h"
+#include "Misc/MountPoint.h"
+#include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 
-IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, LoreCoast, "LoreCoast");
+class FLoreCoastModule : public FDefaultGameModuleImpl
+{
+public:
+    virtual void StartupModule() override
+    {
+        if (!UCoastExplorerComponent::IsRequested()) return;
+        const FString Path = FPaths::ConvertRelativePathToFull(
+            FPaths::ProjectSavedDir() / TEXT("PrivateExplorer/Content/"));
+        if (IFileManager::Get().MakeDirectory(*Path, true))
+            LocalMount = FPackageName::RegisterMountPoint(TEXT("/LocalExplorer/"), Path);
+    }
+    virtual void ShutdownModule() override
+    {
+        if (LocalMount) FPackageName::UnRegisterMountPoint(LocalMount);
+        LocalMount.SafeRelease();
+    }
+private:
+    TRefCountPtr<UE::PackageName::IMountPoint> LocalMount;
+};
+
+IMPLEMENT_PRIMARY_GAME_MODULE(FLoreCoastModule, LoreCoast, "LoreCoast");

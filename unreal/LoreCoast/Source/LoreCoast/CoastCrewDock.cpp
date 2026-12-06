@@ -173,7 +173,7 @@ bool ACoastCrewDock::CanAct(EAction Action) const
     if (Action == EAction::Dock)
     {
         const auto* Pawn = Cast<ACoastViewPawn>(Driver->GetPawn());
-        return Pawn && !Pawn->IsFerryAnswerPlaying();
+        return Pawn && (InDock() || Driver->GetViewTarget() == Pawn) && !Pawn->IsFerryAnswerPlaying();
     }
     if (!InDock() || Travel < 1.f) return false;
     switch (Action)

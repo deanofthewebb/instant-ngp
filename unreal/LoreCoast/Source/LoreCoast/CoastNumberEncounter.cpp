@@ -1,6 +1,9 @@
 #include "CoastNumberEncounter.h"
 #include "CoastGameMode.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "GameFramework/PlayerController.h"
 
 #include "Components/PointLightComponent.h"
@@ -136,6 +139,7 @@ ACoastNumberEncounter::ACoastNumberEncounter()
 void ACoastNumberEncounter::BeginPlay()
 {
     Super::BeginPlay();
+    LoadProgress();
     LoadReviewedOne();
     LoadGroupStudies();
     const TCHAR* FinishPath = TEXT("/Game/Coast/Materials/M_CoastFinish");
@@ -145,6 +149,40 @@ void ACoastNumberEncounter::BeginPlay()
         if (Finish) Lantern->CreateDynamicMaterialInstance(0, Finish);
     }
     ShowResult();
+}
+
+void ACoastNumberEncounter::LoadProgress()
+{
+    const TCHAR* Args = FCommandLine::Get();
+    bSaveProgress = !FParse::Param(Args, TEXT("LoreCoastRecord")) &&
+        !FParse::Param(Args, TEXT("LoreCoastCrewReview")) && !FParse::Param(Args, TEXT("LoreCoastReview"));
+    if (!bSaveProgress || !UGameplayStatics::DoesSaveGameExist(TEXT("LoreCoastLantern"), 0)) return;
+    TArray<uint8> Bytes;
+    FCoastNumberPuzzle::FRecord Record{};
+    if (UGameplayStatics::LoadDataFromSlot(Bytes, TEXT("LoreCoastLantern"), 0) &&
+        Bytes.Num() == static_cast<int32>(Record.size()))
+    {
+        FMemory::Memcpy(Record.data(), Bytes.GetData(), Record.size());
+        if (FCoastNumberPuzzle::Decode(Record, Puzzle))
+        {
+            Previous = Puzzle;
+            return;
+        }
+    }
+    bSaveProgress = false;
+    UE_LOG(LogTemp, Warning, TEXT("Preserving unreadable lantern save. Changes are available this visit."));
+}
+
+void ACoastNumberEncounter::SaveProgress() const
+{
+    if (!bSaveProgress) return;
+    auto Record = Puzzle.Encode();
+    TArray<uint8> Bytes;
+    Bytes.Append(Record.data(), Record.size());
+    if (!UGameplayStatics::SaveDataToSlot(Bytes, TEXT("LoreCoastLantern"), 0))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("The lantern state could not be saved."));
+    }
 }
 
 void ACoastNumberEncounter::LoadReviewedOne()
@@ -362,7 +400,7 @@ bool ACoastNumberEncounter::CanChooseSide() const
 
 void ACoastNumberEncounter::ChooseOtherSide()
 {
-    if (CanChooseSide()) Puzzle.ChooseOtherSide();
+    if (CanChooseSide() && Puzzle.ChooseOtherSide()) SaveProgress();
 }
 
 bool ACoastNumberEncounter::CanPlace() const
@@ -415,6 +453,7 @@ void ACoastNumberEncounter::SwitchGroup()
     if (CanSwitchGroup())
     {
         Puzzle.SwitchGroup();
+        SaveProgress();
     }
 }
 
@@ -524,6 +563,7 @@ void ACoastNumberEncounter::Tick(float DeltaSeconds)
     if (MoveProgress >= 1.0f)
     {
         bOperatingLever = false;
+        SaveProgress();
         ShowResult();
         SetActorTickEnabled(false);
         if (Puzzle.bFerryCalled && !Previous.bFerryCalled && Puzzle.bSinglePlaced && Puzzle.bDoublePlaced)

@@ -15,8 +15,12 @@ fi
 mkdir -p "$project_dir/Saved/Logs"
 prepare_dir="$(mktemp -d "$project_dir/Saved/Logs/materials.XXXXXX")"
 prepare_log="$prepare_dir/prepare.log"
+prepare_args=(-AllowCommandletRendering -unattended -nop4 "-abslog=$prepare_log")
+for option in "$@"; do
+    if [[ "$option" == "-LoreCoastExplorer" ]]; then prepare_args+=("$option"); fi
+done
 "$editor" "$project" -run=pythonscript "-script=$project_dir/Content/Python/build_coast_materials.py" \
-    -AllowCommandletRendering -unattended -nop4 "-abslog=$prepare_log"
+    "${prepare_args[@]}"
 if ! grep -Fq 'Lore Coast terminal assets ready' "$prepare_log"; then
     printf 'Unreal did not confirm material preparation. See %s\n' "$prepare_log" >&2
     exit 1

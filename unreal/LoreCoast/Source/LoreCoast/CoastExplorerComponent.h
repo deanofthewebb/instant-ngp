@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Components/SkeletalMeshComponent.h"
+#include "CoastExplorerComponent.generated.h"
+
+class UAnimSequence;
+
+/** A locally supplied, grounded character with a distance-driven walk cycle. */
+UCLASS()
+class LORECOAST_API UCoastExplorerComponent : public USkeletalMeshComponent
+{
+    GENERATED_BODY()
+public:
+    UCoastExplorerComponent();
+    static bool IsRequested();
+    bool LoadRole(FName RoleKey);
+    void MoveBy(const FVector2D& WorldDelta);
+    bool HasRole() const { return Walk != nullptr; }
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
+private:
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> Walk;
+    FName LoadedRole;
+    float StrideCm = 39.f;
+    float Cycle = 0.f;
+    double LastMove = 0.;
+    bool bWalking = false;
+    bool bReportedMovement = false;
+};

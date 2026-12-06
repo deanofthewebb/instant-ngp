@@ -192,11 +192,10 @@ void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
     if (!IFileManager::Get().MakeDirectory(*Run->Directory, true)) return;
     bStarted = true;
     Run->World = &World;
-    const double Scale = FMath::Min(1.0, 960.0 / FMath::Max(Native.X, Native.Y));
-    const FIntPoint Size(FMath::Max(2, FMath::FloorToInt(Native.X * Scale) & ~1),
-                         FMath::Max(2, FMath::FloorToInt(Native.Y * Scale) & ~1));
+    // Slate crops the viewport in back-buffer coordinates. Scaling its RHI
+    // readback surface here leaves clear-color margins on Retina Macs.
     Run->Grabber = MakeUnique<FFrameGrabber>(StaticCastSharedRef<FSceneViewport>(Interface.ToSharedRef()),
-        Size, PF_B8G8R8A8, SurfaceCount);
+        Native, PF_B8G8R8A8, SurfaceCount);
     Run->Grabber->StartCapturingFrames();
     Run->StartTime = FPlatformTime::Seconds();
     if (World.GetAudioDeviceRaw() && !FParse::Param(FCommandLine::Get(), TEXT("nosound")))
