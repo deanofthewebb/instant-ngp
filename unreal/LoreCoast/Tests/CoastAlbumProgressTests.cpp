@@ -9,15 +9,15 @@
 using State = ECoastAlbumEntryState;
 using Crew = FCoastCrewPuzzle;
 
-static std::set<int> ReadAlbum(const Crew& Progress, bool EarnedSix = false, bool AtTheatre = false, bool EarnedSeven = false, bool EarnedEight = false, bool EarnedNine = false, bool EarnedTen = false, bool EarnedTwelve = false)
+static std::set<int> ReadAlbum(const Crew& Progress, bool EarnedSix = false, bool AtTheatre = false, bool EarnedSeven = false, bool EarnedEight = false, bool EarnedNine = false, bool EarnedTen = false, bool EarnedTwelve = false, bool EarnedFifteen = false)
 {
     const auto Before = Progress.Encode();
     std::set<int> Owned;
     for (int Number = 1; Number <= 100; ++Number)
     {
-        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive(), EarnedSix, AtTheatre, EarnedSeven, EarnedEight, EarnedNine, EarnedTen, EarnedTwelve);
+        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive(), EarnedSix, AtTheatre, EarnedSeven, EarnedEight, EarnedNine, EarnedTen, EarnedTwelve, EarnedFifteen);
         if (Entry == State::InCrew) Owned.insert(Number);
-        if ((Number > 10 && Number != 12) || (Number >= 8 && !EarnedSeven) || (Number == 10 && !EarnedNine) || (Number == 12 && !(EarnedNine && EarnedTen)) || (Number == 7 && !AtTheatre)) assert(Entry == State::Story);
+        if ((Number > 10 && Number != 12 && Number != 15) || (Number == 15 && !(EarnedNine && EarnedTen && EarnedTwelve)) || (Number >= 8 && !EarnedSeven) || (Number == 10 && !EarnedNine) || (Number == 12 && !(EarnedNine && EarnedTen)) || (Number == 7 && !AtTheatre)) assert(Entry == State::Story);
         if (Number == 4) assert(Entry != State::InCrew && Entry != State::AtTheFerry);
     }
     assert(Progress.Encode() == Before);
@@ -151,6 +151,11 @@ int main()
     assert(CoastAlbumEntryState(12,true,true,true,true,true,true,true,false,true)==State::Story);
     assert(CoastAlbumEntryState(11,true,true,true,true,true,true,true,true,true)==State::Story);
     assert(ReadAlbum(Reopened,true,true,true,false,true,true,true)==(std::set<int>{1,2,3,5,6,7,9,10,12}));
+    // Fifteen follows Twelve's delivered crates, and joins once the exhibit is confirmed.
+    assert(CoastAlbumEntryState(15,true,true,true,true,true,false,true,true,true,false)==State::AtTheWorkbench);
+    assert(CoastAlbumEntryState(15,true,true,true,true,true,true,true,true,false,true)==State::Story);
+    assert(CoastAlbumEntryState(13,true,true,true,true,true,true,true,true,true,true)==State::Story);
+    assert(ReadAlbum(Reopened,true,true,true,false,true,true,true,true)==(std::set<int>{1,2,3,5,6,7,9,10,12,15}));
     std::set<Crew::FRecord> Seen;
     Explore(Fresh, Seen);
     assert(Seen.size() > 20);

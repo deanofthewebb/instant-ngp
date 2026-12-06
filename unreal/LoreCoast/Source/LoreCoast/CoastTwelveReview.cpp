@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastFifteenHarbor.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // Scripted public review of mission 12 through the same actions as the keys and buttons.
 void ACoastTwelveCrane::Review(float Dt)
@@ -34,7 +37,15 @@ void ACoastTwelveCrane::Review(float Dt)
     {
         UE_LOG(LogTemp,Display,TEXT("Twelve crane review %s beats=%d delivered=%d tried=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,int(Puzzle.Delivered),Puzzle.TriedCount(),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Fifteen's quay workbench.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastFifteenReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastFifteenHarbor::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>9.f) {Finish(false,TEXT("timed out"));return;}
     // Let each move settle, the crane arrive and the beam come to rest before the next choice.

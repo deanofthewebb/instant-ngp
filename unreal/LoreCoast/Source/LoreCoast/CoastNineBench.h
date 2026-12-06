@@ -28,6 +28,8 @@ public:
     ACoastNineBench();
     static bool Enter(ACoastMapRoom& Room);
     static bool HasSavedPhrase();
+    // The kept harbor phrase, read from its own save without changing it.
+    static bool SavedPhrase(FCoastNinePuzzle::FPhrase& Out);
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool IsCurrent() const;

@@ -27,6 +27,8 @@ public:
     ACoastTenWindows();
     static bool Enter(ACoastMapRoom& Room);
     static bool HasSavedDuet();
+    // Both kept verses, read from their own save without changing it.
+    static bool SavedVerses(std::array<FCoastTenPuzzle::FPhrase,2>& Out);
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool IsCurrent() const;

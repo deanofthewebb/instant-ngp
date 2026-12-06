@@ -88,6 +88,14 @@ bool ACoastNineBench::HasSavedPhrase()
     return UGameplayStatics::DoesSaveGameExist(Name,0) && Restore(Name,Saved) && Saved.HasKept;
 }
 
+bool ACoastNineBench::SavedPhrase(FCoastNinePuzzle::FPhrase& Out)
+{
+    FCoastNinePuzzle Saved;
+    if (!UGameplayStatics::DoesSaveGameExist(CoastSaveSlot(BenchSlotName),0) ||
+        !Restore(CoastSaveSlot(BenchSlotName),Saved) || !Saved.HasKept) return false;
+    Out=Saved.Kept;return true;
+}
+
 bool ACoastNineBench::Restore(const FString& Name,FCoastNinePuzzle& Into)
 {
     TArray<uint8> Bytes;FCoastNinePuzzle::FRecord Record{};

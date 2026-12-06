@@ -3,6 +3,7 @@
 #include "CoastNineBench.h"
 #include "CoastTenWindows.h"
 #include "CoastTwelveCrane.h"
+#include "CoastFifteenHarbor.h"
 #include "CoastSaveSlot.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -193,6 +194,9 @@ bool ACoastMapRoom::Available(EAction A) const
     case EAction::Crane:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
             ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet();
+    case EAction::Harbor:
+        return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
+            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates();
     case EAction::DialLeft: case EAction::DialRight: case EAction::Read: return Progress.Stage==EStage::Scan;
     case EAction::Split: return Progress.Stage==EStage::Shutter;
     case EAction::Reach: return Progress.Stage==EStage::Shutter && !Progress.Split;
@@ -214,6 +218,7 @@ void ACoastMapRoom::Use(EAction A)
     case EAction::Bench: ACoastNineBench::Enter(*this); return;
     case EAction::Duet: ACoastTenWindows::Enter(*this); return;
     case EAction::Crane: ACoastTwelveCrane::Enter(*this); return;
+    case EAction::Harbor: ACoastFifteenHarbor::Enter(*this); return;
     case EAction::DialLeft: case EAction::DialRight: Progress.TurnDial(A==EAction::DialLeft ? -1 : 1); SoundInstrument(ESound::Detent); break;
     case EAction::Read:
         if (!Progress.ReadPort())
@@ -319,7 +324,9 @@ FText ACoastMapRoom::Instruction() const
         return ACoastNineBench::HasSavedPhrase() ?
             (ACoastTenWindows::HasSavedDuet() ?
                 (ACoastTwelveCrane::HasSavedCrates() ?
-                    LOCTEXT("HomeYardCrates","Nine keeps your phrase, Ten keeps both verses, and Twelve's crates stand across the loading bay, which stays open.") :
+                    (ACoastFifteenHarbor::HasSavedExhibit() ?
+                        LOCTEXT("HomeYardHarbor","Twelve's crates stand across the loading bay, and Fifteen's portable harbor rides the quay cart. The cart route is open.") :
+                        LOCTEXT("HomeYardCrates","Twelve's crates stand across the loading bay. Fifteen is packing a portable harbor at the quay workbench.")) :
                     LOCTEXT("HomeYardDuet","Nine keeps your harbor phrase and Ten keeps both verses. Twelve is waiting beside a little crane in the dry loading bay.")) :
                 LOCTEXT("HomeYardKept","Nine is keeping your harbor phrase. Ten is waiting at the two listening windows across the quay.")) :
             LOCTEXT("HomeYardBench","Eight is trying to shade the courtyard screen, and Nine is waiting at the listening bench.");

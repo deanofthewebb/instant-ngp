@@ -87,6 +87,14 @@ bool ACoastTenWindows::HasSavedDuet()
     return UGameplayStatics::DoesSaveGameExist(Name,0) && Restore(Name,Saved) && Saved.HasKept;
 }
 
+bool ACoastTenWindows::SavedVerses(std::array<FCoastTenPuzzle::FPhrase,2>& Out)
+{
+    FCoastTenPuzzle Saved;
+    if (!UGameplayStatics::DoesSaveGameExist(CoastSaveSlot(DuetSlotName),0) ||
+        !Restore(CoastSaveSlot(DuetSlotName),Saved) || !Saved.HasKept) return false;
+    Out=Saved.Kept;return true;
+}
+
 bool ACoastTenWindows::Restore(const FString& Name,FCoastTenPuzzle& Into)
 {
     TArray<uint8> Bytes;FCoastTenPuzzle::FRecord Record{};
