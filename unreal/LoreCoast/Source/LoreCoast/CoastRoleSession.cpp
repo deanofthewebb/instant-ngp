@@ -109,6 +109,12 @@ bool ACoastRoleSession::AtMission() const
 bool ACoastRoleSession::EarnedFive() const { return Dock.IsValid() && Dock->HasFive(); }
 bool ACoastRoleSession::DuringCut() const { return Player.IsValid() && Player->IsFerryAnswerPlaying(); }
 
+bool ACoastRoleSession::CanOpenCrewAlbum() const
+{
+    return Driver.IsValid() && Player.IsValid() && !IsChoosing() && HandoffLeft <= 0.f &&
+        !DuringCut() && (!Signal.IsValid() || !Signal->IsChangingShape());
+}
+
 void ACoastRoleSession::Choose(ECoastSibling Sibling)
 {
     if (!Story.Choose(Sibling)) return;

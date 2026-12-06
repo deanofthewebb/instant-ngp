@@ -10,6 +10,7 @@ import unreal
 from coast_character import import_one
 from coast_group_character import import_group_studies
 from coast_audio import import_ferry_answer
+from coast_crew_portraits import import_crew_portraits
 from coast_ferry import import_ferry
 from coast_scans import import_source_asset, import_surface, keep_authored_geometry
 
@@ -216,6 +217,7 @@ def build():
     import_one()
     import_group_studies()
     import_ferry_answer()
+    import_crew_portraits()
     if "-lorecoastexplorer" in unreal.SystemLibrary.get_command_line().lower().split():
         from coast_explorer import prepare_roles
         prepare_roles()

@@ -1,5 +1,6 @@
 #include "Modules/ModuleManager.h"
 #include "CoastExplorerComponent.h"
+#include "CoastCrewPortraits.h"
 #include "HAL/FileManager.h"
 #include "Misc/MountPoint.h"
 #include "Misc/PackageName.h"
@@ -18,6 +19,7 @@ public:
     }
     virtual void ShutdownModule() override
     {
+        FCoastCrewPortraits::Shutdown();
         if (LocalMount) FPackageName::UnRegisterMountPoint(LocalMount);
         LocalMount.SafeRelease();
     }

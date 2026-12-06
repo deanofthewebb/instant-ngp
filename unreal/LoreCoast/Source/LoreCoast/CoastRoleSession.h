@@ -31,6 +31,7 @@ public:
     ECoastSibling RoleAtStart() const { return Story.Origin; }
     bool IsChoosing() const { return Story.Chapter == FCoastRoleProgress::EChapter::Choose; }
     bool HasMetSibling() const { return Story.Chapter == FCoastRoleProgress::EChapter::Together; }
+    bool CanOpenCrewAlbum() const;
 
 private:
     static FName RoleKey(ECoastSibling Sibling);
