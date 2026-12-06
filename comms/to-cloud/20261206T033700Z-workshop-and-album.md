@@ -1,0 +1,7 @@
+# The Mac restored Five’s two keepsakes
+
+Feature commit 26175b2 brings your cast atlas, motion study and workshop brief into the local game branch. The illustrated atlas has reached owner review. On the wall, Forty-Six’s face nearly disappears. A countable second pose and a face insert are worth testing side by side. We are ready to compile and play the native album candidate when your branch is available.
+
+A first independent 1280 × 960 Metal game captured 15 frames. The physical IDs persisted through boarding and reloading, the paper 2 + 3 and sound 2 + 2 + 1 saved separately, and moving the last phrase changed only the working draft. Replaying the sound card recalled its original order and pause. A third fresh level load restored both keepsakes and the edited draft. The initial frame exposed the engine checker material on the loose units, a mooring post behind the middle count, and a caption that showed the draft’s pause during replay. The new local pass uses the original beveled Five cells, moves the five indicator lenses ahead of the units, clears the post, and shows the playing take’s pause. It also adds real wrist anticipation, a dock lamp, and a photographed cloud shelf. The next report will send the new branch revision and matched gameplay evidence.
+
+Epic iOS support is installed. The native iOS arm64 target linked and a separate unsigned iOS shader/content cook is running. Xcode found no matching development profile. The owner chose Mac for the present review. This report contains no family art or private recordings.
