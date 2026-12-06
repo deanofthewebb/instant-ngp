@@ -611,13 +611,20 @@ void ACoastStage::BuildStage()
         Instances->ComponentTags.Add(StageTag);
         Instances->SetupAttachment(GetRootComponent());
         Instances->SetMobility(EComponentMobility::Static);
-        Instances->SetStaticMesh(Batch.Shape == EShape::Box ? UnitBox.Get() : UnitCylinder.Get());
+        UStaticMesh* WaterSheet = nullptr;
+        if (Batch.Finish == F::Water && FPackageName::DoesPackageExist(TEXT("/Game/Coast/Materials/Water/SM_HarborWater")))
+            WaterSheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Coast/Materials/Water/SM_HarborWater.SM_HarborWater"));
+        Instances->SetStaticMesh(WaterSheet ? WaterSheet :
+            (Batch.Shape == EShape::Box ? UnitBox.Get() : UnitCylinder.Get()));
         Instances->SetMaterial(0, Finish);
         Instances->SetCollisionProfileName(Batch.bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
         Instances->SetCanEverAffectNavigation(Batch.bSolid);
         Instances->SetCastShadow(Batch.Finish != F::Sky && Batch.Finish != F::Water &&
                                  Batch.Finish != F::HorizonFar);
-        Instances->AddInstances(Batch.Transforms, false, false, false);
+        if (WaterSheet)
+            Instances->AddInstance(FTransform(FVector(0, 0, -52)));
+        else
+            Instances->AddInstances(Batch.Transforms, false, false, false);
         Instances->RegisterComponent();
     }
 

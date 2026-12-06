@@ -57,6 +57,7 @@ def bake_ferry():
         surface = model['materials'][primitive['material']]['pbrMetallicRoughness']
         base = np.array(surface['baseColorFactor'][:3])
         primitives.append((pos,normals,triangles,base))
+    bake_hull_contact(primitives)
     w,h = 768,384
     atlas = Image.new('RGBA',(w*2,h*2))
     for panel,(depth,near) in enumerate(((1,-1),(1,1),(0,-1),(0,1))):
@@ -93,6 +94,81 @@ def bake_ferry():
     atlas.resize((1024,512),Image.Resampling.LANCZOS).save(HERE/'FerryReflectionProfiles.png')
 
 
+def bake_hull_contact(primitives):
+    # Slice the authored hull exactly at its waterline. Each texel stores the
+    # outward gradient and signed distance to the nearest waterline segment.
+    w,h = 256,128
+    x,y = np.meshgrid(((np.arange(w)+.5)/w-.5)*21, ((np.arange(h)+.5)/h-.5)*11)
+    samples = np.stack([x,y],axis=2)
+    best = np.full((h,w),1e9)
+    nearest = np.zeros((h,w,2))
+    inside = np.zeros((h,w),dtype=bool)
+    for points,_,triangles,_ in primitives:
+        triangle = points[triangles]
+        crosses = triangle[:,:,2].min(1)<0
+        crosses &= triangle[:,:,2].max(1)>0
+        for face in triangle[crosses]:
+            cross = []
+            for a,b in zip(face,np.roll(face,-1,axis=0)):
+                if (a[2]<0) != (b[2]<0):
+                    cross.append(a[:2] + (b[:2]-a[:2]) * (-a[2]/(b[2]-a[2])))
+            if len(cross)!=2: continue
+            a,b = cross
+            ab = b-a
+            if ab@ab < 1e-15: continue
+            t = np.clip(((samples-a)@ab)/(ab@ab),0.,1.)
+            delta = samples-(a+t[:,:,None]*ab)
+            squared = np.sum(delta*delta,axis=2)
+            update = squared<best
+            best[update] = squared[update]
+            nearest[update] = delta[update]
+            if abs(ab[1])>1e-8:
+                inside ^= ((a[1]>y)!=(b[1]>y)) & (x<(a[0]+ab[0]*(y-a[1])/ab[1]))
+    dist = np.sqrt(best)
+    sign = np.where(inside,-1.,1.)
+    grad = nearest * (sign/np.maximum(.000001,dist))[:,:,None]
+    encoded = np.dstack((grad*.5+.5, np.clip(.5+sign*dist/4.,0,1)))
+    Image.fromarray(np.uint8(np.clip(encoded,0,1)*255+.5)).save(HERE/'FerryHullWaterline.png')
+
+
+def bake_sheet():
+    # Finer near the promenade (including the berth), progressively coarser out
+    # to the existing ten-kilometer horizon. No second layer can intersect it.
+    positive = np.r_[np.arange(0,22,.60),np.arange(22,41,1.6),np.arange(42,72,3.5),
+                     [76.,90.,115.,145.,185.,250.,550.,1700.,10000.]]
+    ticks = np.r_[-positive[:0:-1],positive].astype('<f4')
+    x,z = np.meshgrid(ticks-4,ticks+7)
+    pts = np.stack([x,np.zeros_like(x),z],axis=2).reshape(-1,3).astype('<f4')
+    norm = np.tile(np.array([0,1,0],dtype='<f4'),(len(pts),1))
+    rows = np.arange(len(pts),dtype='<u2').reshape(x.shape)
+    a,b,c,d = rows[:-1,:-1].ravel(),rows[:-1,1:].ravel(),rows[1:,:-1].ravel(),rows[1:,1:].ravel()
+    idx = np.stack([a,c,b,b,c,d],axis=1).ravel().astype('<u2')
+    uv = pts[:,[0,2]] * .01
+    arrays = [pts,norm,idx,uv]
+    views = []
+    binary = bytearray()
+    for data in arrays:
+        views.append(dict(buffer=0,byteOffset=len(binary),byteLength=data.nbytes))
+        binary.extend(data.tobytes())
+        binary.extend(b'\0' * (-len(binary)%4))
+    name = 'SM_HarborWater'
+    model = dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0])],
+                 nodes=[dict(mesh=0,name=name)], meshes=[dict(name=name,primitives=[
+                     dict(attributes=dict(POSITION=0,NORMAL=1,TEXCOORD_0=3),indices=2,material=0)])],
+                 materials=[dict(name='WaterSurface')],
+                 buffers=[dict(byteLength=len(binary))],bufferViews=views,accessors=[
+                     dict(bufferView=0,componentType=5126,type='VEC3',count=len(pts),
+                          min=pts.min(0).tolist(),max=pts.max(0).tolist()),
+                     dict(bufferView=1,componentType=5126,type='VEC3',count=len(norm)),
+                     dict(bufferView=2,componentType=5123,type='SCALAR',count=len(idx)),
+                     dict(bufferView=3,componentType=5126,type='VEC2',count=len(pts))])
+    header = json.dumps(model,separators=(',',':')).encode()
+    header += b' ' * (-len(header)%4)
+    result = struct.pack('<4sIII4s',b'glTF',2,28+len(header)+len(binary),len(header),b'JSON')
+    (HERE/(name+'.glb')).write_bytes(result+header+struct.pack('<I4s',len(binary),b'BIN\0')+binary)
+
+
 if __name__ == '__main__':
     bake_waves()
     bake_ferry()
+    bake_sheet()

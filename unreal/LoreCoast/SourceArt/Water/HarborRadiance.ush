@@ -67,6 +67,15 @@ if (abs(o.x)<75. && o.y < 75. && o.y>-65.)
         reflected = lerp(reflected,boat.rgb*.97,boat.a);
     }
 }
+// From immediately outside the physical waterline a low reflected ray first
+// strikes lagoon-painted hull. The shape comes from a water-plane slice of the
+// ferry mesh and narrows toward each bow, independently of the broadside card.
+float distHull = max(0.,HullEdge.z);
+float bearing = -dot(r.xy,HullEdge.xy);
+float hitZ = r.z*distHull/max(.025,bearing);
+float hullBlock = (1.-smoothstep(.52,.84,hitZ))*smoothstep(.04,.30,bearing)
+                *(1.-smoothstep(.66,1.65,distHull));
+reflected = lerp(reflected,float3(.017,.054,.057),hullBlock*.94);
 float ndv = saturate(dot(WavesFoam.xyz,normalize(V)));
 float g = 1.-ndv;
 float fresnel = .021+.979*g*g*g*g*g;
@@ -74,4 +83,6 @@ float fresnel = .021+.979*g*g*g*g*g;
 // A green-blue water body absorbs red over the short path beneath this sheltered quay.
 float3 deep = lerp(float3(.021,.078,.087),float3(.035,.123,.132),saturate(ndv*1.9));
 float3 color = lerp(deep, reflected*.83, fresnel*(.81+.19*ndv));
-return lerp(color,float3(.43,.56,.53),WavesFoam.w*.70);
+float contactShadow = 1.-smoothstep(.015,.48,distHull);
+color *= 1.-.43*contactShadow;
+return lerp(color,float3(.37,.47,.46),WavesFoam.w*.50);

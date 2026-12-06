@@ -40,9 +40,11 @@ Three album pages briefly reported empty mips while the editor prepared the art.
 
 The opt-in private Development packaging path staged 43 selected Unreal asset packages and the two role mappings into an isolated project. The source portraits and source models stayed outside the package. The private path requires a compatible installed Development profile. Signed cooking, container inspection on the real app, and physical playback still require that profile. [Local packaging instructions](../unreal/LoreCoast/README.md)
 
-The subsequent harbor-water and ferry-bench cook finished with zero errors and warnings. Unreal cooked 35 packages, reused 524 and skipped 43 by platform. The water material binds the graded sky, a wave field and four silhouettes baked from the ferry. The two new textures occupy 477,204 bytes in the loose iOS cook with ASTC 6×6 compression. The Metal archives contain 1,826 global and 1,025 project programs.
+The subsequent harbor-water and ferry-bench cook finished with zero errors and warnings. Unreal cooked 35 packages, reused 524 and skipped 43 by platform. The water material binds the graded sky, a wave field and four silhouettes baked from the ferry. The two new textures occupy 477,204 bytes in the loose iOS cook with ASTC 6×6 compression. The Metal archives contain 1,826 global and 1,025 project programs. The updated native target compiled and linked for arm64 iOS with SDK 26.5 and minimum 15.0.
 
 The six separately posed dock arms and the revised 6,012-triangle glove are present in the iOS build content. A comparison of vertex positions decoded from all 19 cooked dock and Five meshes against the selected GLB geometry found a maximum two-way difference under 0.000017 cm. The new glove differs from the previous contour by up to 13.76 cm. All 100 crew portrait crops still matched their source art, with a minimum foreground PSNR of 29.87 dB.
+
+The [hull-waterline revision](art-reviews/017-hull-waterline/README.md) also cooked with zero errors and warnings. Apple’s mobile cook contains all 17,689 authored water positions and 34,848 triangles. Its distance field shares the ferry mesh’s twin waterlines and occupies 22,563 bytes in ASTC 6×6. The harbor grid uses 2,308,663 cooked bytes. The final cook updated five packages, reused 556, and skipped 43 by platform. Its Metal archives contain 1,826 global and 1,029 project programs. The current development target compiled and linked for arm64 iOS. Apple’s load command reports SDK 26.5 and minimum OS 15.0.
 
 ## PrintPilot release workflow
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import unreal
 
 
-def import_source_asset(filename, destination, asset_class, expected_digest=None):
+def import_source_asset(filename, destination, asset_class, expected_digest=None, options=None):
     digest = hashlib.sha256(filename.read_bytes()).hexdigest()
     if expected_digest is not None and digest != expected_digest:
         raise ValueError(f"Source checksum mismatch: {filename}")
@@ -26,6 +26,8 @@ def import_source_asset(filename, destination, asset_class, expected_digest=None
     task.automated = True
     task.replace_existing = True
     task.save = True
+    if options is not None:
+        task.options = options
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     matches = [asset for asset in task.get_objects() if isinstance(asset, asset_class)]
     if len(matches) != 1:

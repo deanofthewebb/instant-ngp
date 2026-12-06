@@ -5,6 +5,9 @@
 #include "CoastGameMode.h"
 #include "CoastCrewDock.h"
 #include "CoastCrewReview.h"
+#if WITH_EDITOR
+#include "AssetCompilingManager.h"
+#endif
 #include "Kismet/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CoastNumberEncounter.h"
@@ -17,6 +20,8 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
+#include "RenderingThread.h"
+#include "UnrealClient.h"
 #include "Layout/Children.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -62,6 +67,7 @@ struct FReview
     EBeat Beat = EBeat::Approach;
     double Deadline = 0.0;
     double ReadySince = 0.0;
+    double WarmupStarted = 0.0;
     int32 ReadyFrames = 0;
     bool bIssued = false;
     bool bSecondPlacement = false;
@@ -71,6 +77,12 @@ struct FReview
     float SignalFOV = 0.f;
     uint32 PreviousCRC = 0;
     uint32 PreviousSceneCRC = 0;
+    bool bWaterMotion = false;
+    int32 WaterFrames = 0;
+    double WaterStart = 0., NextWaterFrame = 0.;
+    FString WaterTimeline = TEXT("seconds,file\n");
+    TArray<FColor> FerryReference;
+    TSet<uint32> WaterSurfaces;
 
     bool bCrewRun = false;
     bool bInDockSequence = false;
@@ -225,14 +237,29 @@ struct FReview
         }
     }
 
+    bool ReadSettledFrame(const TSharedRef<SViewport>& Viewport,TArray<FColor>& Pixels,FIntVector& Size)
+    {
+        // The UI can update ahead of Metal's buffered scene after a camera cut or level reopen.
+        // Present the settled world before Slate reads the viewport and HUD together.
+        auto* Client = World.IsValid() ? World->GetGameViewport() : nullptr;
+        if (!Client || !Client->Viewport) return false;
+        for (int32 Present = 0; Present < 3; ++Present)
+        {
+            Client->Viewport->Draw();
+            FlushRenderingCommands();
+        }
+        return FSlateApplication::Get().TakeScreenshot(Viewport, Pixels, Size) && Size.X >= 320 &&
+            Size.Y >= 240 && int64(Size.X)*Size.Y == Pixels.Num();
+    }
+
     FString WriteFrame(const TSharedRef<SViewport>& Viewport)
     {
-        // Slate reads the live window clipped to the game widget, including its HUD.
         TArray<FColor> Pixels;
-        FIntVector Size(0, 0, 0);
-        if (!FSlateApplication::Get().TakeScreenshot(Viewport, Pixels, Size) ||
-            Size.X < 320 || Size.Y < 240 || int64(Size.X) * Size.Y != Pixels.Num())
-            return TEXT("Slate could not read a full game viewport.");
+        FIntVector Size(0,0,0);
+        if (!ReadSettledFrame(Viewport,Pixels,Size)) return TEXT("Slate could not read a full game viewport.");
+        if (bWaterMotion && Beat == EBeat::FerryAnswer)
+            for (int Y=Size.Y/12;Y<Size.Y*5/12;Y+=32) for (int X=Size.X/8;X<Size.X*7/8;X+=32)
+                FerryReference.Add(Pixels[Y*Size.X+X]);
 
         // Check the play area above the HUD so a black renderer with live UI fails.
         int32 Minimum = 765, Maximum = 0;
@@ -271,9 +298,65 @@ struct FReview
 
     bool HasPresented(UGameViewportClient& Client, double Now, double Settle)
     {
+#if WITH_EDITOR
+        // A level reopen can present its real HUD while the meshes still use checker materials.
+        if (FAssetCompilingManager::Get().GetNumRemainingAssets() > 0)
+        {
+            ReadyFrames = 0;
+            return false;
+        }
+#endif
         if (ReadyFrames++ == 0) ReadySince = Now;
         return ReadyFrames >= 4 && Now - ReadySince >= Settle &&
             HasVisibleHUD(Client.GetWindow().ToSharedRef());
+    }
+
+    // The ferry camera is held at its real gameplay cut. The world and its material clock keep ticking.
+    bool SampleWater(const TSharedRef<SViewport>& Viewport, double Now, FString& Error)
+    {
+        if (Now < NextWaterFrame) return false;
+        const FString Folder = Directory / TEXT("water-motion");
+        if (WaterFrames == 0)
+        {
+            if (!IFileManager::Get().MakeDirectory(*Folder, true))
+            {
+                Error = TEXT("Could not create the water motion review folder.");
+                return false;
+            }
+            WaterStart = Now;
+        }
+        TArray<FColor> Pixels;
+        FIntVector Size(0, 0, 0);
+        const FString File = FString::Printf(TEXT("water-%04d.jpg"), WaterFrames);
+        if (!ReadSettledFrame(Viewport,Pixels,Size))
+        {
+            Error = TEXT("Could not record the moving water from the Metal viewport.");
+            return false;
+        }
+        int Reference=0,Difference=0;
+        for (int Y=Size.Y/12;Y<Size.Y*5/12;Y+=32) for (int X=Size.X/8;X<Size.X*7/8;X+=32)
+        {
+            if (!FerryReference.IsValidIndex(Reference)) { Error=TEXT("Ferry motion viewport changed size."); return false; }
+            const FColor P=Pixels[Y*Size.X+X], Q=FerryReference[Reference++];
+            Difference+=FMath::Abs(int(P.R)-Q.R)+FMath::Abs(int(P.G)-Q.G)+FMath::Abs(int(P.B)-Q.B);
+        }
+        if (!Reference || Difference>Reference*3*12) { Error=TEXT("Ferry or sky changed camera during the water take."); return false; }
+        TArray<FColor> Surface;
+        for (int Y=Size.Y*7/10;Y<Size.Y*9/10;Y+=16) for (int X=Size.X/8;X<Size.X*7/8;X+=16)
+            Surface.Add(Pixels[Y*Size.X+X]);
+        WaterSurfaces.Add(FCrc::MemCrc32(Surface.GetData(),Surface.Num()*sizeof(FColor)));
+        if (!FImageUtils::SaveImageByExtension(*(Folder/File),FImageView(Pixels.GetData(),Size.X,Size.Y),92))
+        { Error=TEXT("Could not save the water motion frame."); return false; }
+        ++WaterFrames;
+        NextWaterFrame = Now + 1. / 24.;
+        const double Elapsed = Now - WaterStart;
+        WaterTimeline += FString::Printf(TEXT("%.6f,%s\n"), Elapsed, *File);
+        if (Elapsed < 5.) return false;
+        if (WaterFrames < 12 || WaterSurfaces.Num()<8 || !FFileHelper::SaveStringToFile(WaterTimeline, *(Folder / TEXT("frames.csv"))))
+            Error = TEXT("Water motion capture had too few frames or could not save their times.");
+        else Notes += FString::Printf(TEXT("Water motion: %d consecutive samples in %.3f real seconds at the ferry camera.\n"),
+            WaterFrames, Elapsed);
+        return true;
     }
 
     bool DockTick(UGameViewportClient& Client, double Now)
@@ -309,6 +392,26 @@ struct FReview
     bool Tick()
     {
         const double Now = FPlatformTime::Seconds();
+#if WITH_EDITOR
+        const int32 Remaining = FAssetCompilingManager::Get().GetNumRemainingAssets();
+        if (Remaining > 0)
+        {
+            if (WarmupStarted == 0.0)
+            {
+                WarmupStarted = Now;
+                UE_LOG(LogCoastReview, Display, TEXT("Waiting for %d assets before %s"), Remaining, Name());
+            }
+            ReadyFrames = 0;
+            if (Now - WarmupStarted > 1200.0)
+                return Finish(false, FString::Printf(TEXT("%d assets still compiling before %s."), Remaining, Name()));
+            return true;
+        }
+        if (WarmupStarted > 0.0)
+        {
+            Deadline += Now - WarmupStarted;
+            WarmupStarted = 0.0;
+        }
+#endif
         if (Now > Deadline) return Finish(false, FString::Printf(TEXT("Timed out waiting for %s."), Name()));
         if (bAwaitingWorld) return true;
         if (!World.IsValid()) return Finish(false, TEXT("Review world was closed."));
@@ -367,8 +470,17 @@ struct FReview
         if (!bCrewRun || Beat == EBeat::Stations)
         {
             if (!HasPresented(*Client, Now, Beat == EBeat::Approach ? 3.0 : .5)) return true;
-            const FString Error = WriteFrame(Client->GetGameViewportWidget().ToSharedRef());
+            const bool bTakingWater = bWaterMotion && Beat == EBeat::FerryAnswer;
+            const auto Viewport = Client->GetGameViewportWidget().ToSharedRef();
+            FString Error;
+            if (!bTakingWater || WaterFrames == 0) Error = WriteFrame(Viewport);
             if (!Error.IsEmpty()) return Finish(false, FString(Name()) + TEXT(" — ") + Error);
+            if (bTakingWater)
+            {
+                const bool bDone = SampleWater(Viewport, FPlatformTime::Seconds(), Error);
+                if (!Error.IsEmpty()) return Finish(false, Error);
+                if (!bDone) return true;
+            }
         }
         if (bHoldingContact)
         {
@@ -416,6 +528,7 @@ void LoreCoastReview::StartIfRequested(UWorld& World)
     auto Run = MakeShared<FReview>();
     Run->World = &World;
     Run->bCrewRun = ReviewCrew;
+    Run->bWaterMotion = Lantern && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastWaterMotion"));
     Run->Crew.bIncludeWorkshop = ReviewCrew && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastQuayReview"));
     if (ReviewCrew) { CurrentCrew = Run; Run->Beat = EBeat::Ones; }
     const FString Group = Run->Crew.bIncludeWorkshop ? TEXT("LoreCoastQuayReviews") :

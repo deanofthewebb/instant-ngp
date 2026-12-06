@@ -167,13 +167,54 @@ def water(material, clouds):
             raise RuntimeError(f"Could not save {name}")
         return node(material, unreal.MaterialExpressionTextureObject, -1110, y, texture=tex, sampler_type=sampler)
 
+    pipeline = unreal.InterchangeGenericAssetsPipeline()
+    pipeline.use_source_name_for_asset = True
+    pipeline.scene_name_sub_folder = False
+    pipeline.mesh_pipeline.collision = False
+    pipeline.material_pipeline.import_materials = False
+    options = unreal.InterchangePipelineStackOverride()
+    options.add_pipeline(pipeline)
+    options.add_pipeline(unreal.InterchangeGLTFPipeline())
+    sheet = import_source_asset(folder / "SM_HarborWater.glb", DIRECTORY + "/Water", unreal.StaticMesh,
+                                options=options)
+    editor = unreal.get_default_object(unreal.StaticMeshEditorSubsystem)
+    if editor.get_simple_collision_count(sheet) or editor.get_convex_collision_count(sheet):
+        editor.remove_collisions(sheet)
+    keep_authored_geometry(sheet)
+    triangles = sheet.get_num_triangles(0)
+    if not 24000 <= triangles <= 40000:
+        raise RuntimeError(f"Unexpected harbor water grid with {triangles} triangles")
+    if not unreal.EditorAssetLibrary.save_loaded_asset(sheet, only_if_is_dirty=False):
+        raise RuntimeError("Could not save the harbor water mesh")
+
     waves = texture_input("HarborWaveField", masks, True, -530)
+    hull = texture_input("FerryHullWaterline", masks, True, -760)
     ferry = texture_input("FerryReflectionProfiles", color, False, 570)
     pos = terminal_position(material, -1090, -180)
     time = node(material, unreal.MaterialExpressionTime, -1090, 60)
+    contact = expression(material, "Distance to the hull at the waterline", OUTPUT.CMOT_FLOAT3, """
+float2 uv = (WorldCm.xy*.01 - float2(-19.60,15.32))/float2(21.,11.)+.5;
+if (min(uv.x,uv.y)<0. || max(uv.x,uv.y)>1.) return float3(0.,0.,4.);
+float3 edge=Texture2DSampleLevel(Hull,HullSampler,uv,0.).rgb;
+return float3(edge.rg*2.-1.,(edge.b-.5)*4.);
+""", [("WorldCm", pos, ""), ("Hull", hull, "")], -820, -650)
+    rest = node(material, unreal.MaterialExpressionWorldPosition, -1150, -950,
+                world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    absolute = node(material, unreal.MaterialExpressionTruncateLWC, -930, -950)
+    connect(rest, "", absolute, "")
+    displacement = expression(material, "Harbor swell in centimeters", OUTPUT.CMOT_FLOAT3, """
+float2 p = Rest.xy*.01;
+float2 uv = float2(dot(float2(.940,-.342),p),dot(float2(.342,.940),p))/28. + T*float2(.008,.003);
+float2 uv2 = float2(dot(float2(.438,.899),p),dot(float2(-.899,.438),p))/7.3 + T*float2(-.020,.009);
+float swell = Texture2DSampleLevel(Waves,WavesSampler,uv,3.).b-.5;
+float chop = Texture2DSampleLevel(Waves,WavesSampler,uv2,4.).b-.5;
+float local = 1.-smoothstep(68.,150.,length(p));
+return float3(0.,0.,local*(16.*swell+5.5*chop));
+""", [("Rest", absolute, ""), ("Waves", waves, ""), ("T", time, "")], -490, -930)
+    publish(displacement, PROP.MP_WORLD_POSITION_OFFSET)
     slopes = expression(material, "Wind swell, cross-chop and piling wash", OUTPUT.CMOT_FLOAT4,
                         (folder / "HarborSlopes.ush").read_text(),
-                        [("Waves", waves, ""), ("WorldCm", pos, ""), ("T", time, "")], -670, -380)
+                        [("Waves", waves, ""), ("WorldCm", pos, ""), ("T", time, ""), ("HullEdge", contact, "")], -670, -380)
     eye = node(material, unreal.MaterialExpressionCameraVectorWS, -850, 290)
     ray = expression(material, "Sky direction between the crests", OUTPUT.CMOT_FLOAT3,
                      "float3 R=reflect(-V, Field.xyz); R.z=sqrt(R.z*R.z+.0004); return normalize(R);",
@@ -181,7 +222,7 @@ def water(material, clouds):
     reflected = harbor_clouds(material, ray, clouds)
     optics = expression(material, "Water scattering, harbor reflections and contact foam", OUTPUT.CMOT_FLOAT3,
                         (folder / "HarborRadiance.ush").read_text(),
-                        [("WorldCm", pos, ""), ("V", eye, ""), ("WavesFoam", slopes, ""),
+                        [("WorldCm", pos, ""), ("V", eye, ""), ("WavesFoam", slopes, ""), ("HullEdge", contact, ""),
                          ("SkyRGB", reflected, ""), ("Profiles", ferry, "")], 440, -40)
     publish(optics, PROP.MP_EMISSIVE_COLOR)
 
