@@ -42,3 +42,4 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [011 · Five’s high five](011-five-study/README.md) shows the five-cell stack and padded glove in a Blender close-up and turnaround. Awaiting the owner’s studio likeness review.
 - [012 · Five at the quay](012-five-at-the-quay/README.md) shows Five’s first workshop in the Mac game, both kept arrangements, and the edited draft after reopening the level.
 - [014 · The native crew album](014-native-crew-album/README.md) shows the four earned friends, Three's saved bookmark and One Hundred's future story in the Mac game.
+- [015 · Six casts her die](015-six-study/README.md) shows a six-cell studio sculpt, front and profile views, and the release and catch. Awaiting owner review.
