@@ -370,9 +370,10 @@ void BuildHarbor(FStageGeometry &G)
         G.Box(F::HorizonFar, {X, 2480, H / 2 - 55}, {145 + float((I * 29) % 106), 135, H});
         G.Box(F::HorizonFar, {X + 13, 2480, H - 46}, {88, 99, 19});
     }
-    G.Box(F::Horizon, {-750, 1850, 13}, {750, 45, 31});
-    for (int32 I = 0; I < 8; ++I)
-        G.Box(F::Horizon, {-1090 + I * 104.f, 1850, -21}, {11, 23, 43});
+    // Extend the existing wharf west to meet the passenger boarding opening.
+    G.Box(F::Horizon, {-965, 1850, 13}, {1180, 45, 31});
+    for (int32 I = 0; I < 12; ++I)
+        G.Box(F::Horizon, {-1510 + I * 100.f, 1850, -21}, {11, 23, 43});
     for (float X : {-1080.f, -724.f})
     {
         G.Bar(F::Horizon, {X, 1850, 22}, {X, 1850, 181}, 8, 8);
@@ -515,6 +516,33 @@ void ACoastStage::BuildStage()
             const double FaceYaw = FMath::RadiansToDegrees(FMath::Atan2(Center.Y, Center.X));
             One->SetRelativeLocationAndRotation(FVector(-314, -1000, 0), FRotator(0, -70.0 - FaceYaw, 0));
             One->RegisterComponent();
+        }
+    }
+
+    const TCHAR *FerryPackage = TEXT("/Game/Coast/Materials/Props/Ferry/SM_CoastFerry");
+    if (FPackageName::DoesPackageExist(FerryPackage))
+    {
+        UStaticMesh *FerryMesh = LoadObject<UStaticMesh>(
+            nullptr, TEXT("/Game/Coast/Materials/Props/Ferry/SM_CoastFerry.SM_CoastFerry"));
+        if (FerryMesh)
+        {
+            auto *Ferry = NewObject<UStaticMeshComponent>(this);
+            Ferry->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+            Ferry->ComponentTags.Add(StageTag);
+            Ferry->SetupAttachment(GetRootComponent());
+            Ferry->SetMobility(EComponentMobility::Static);
+            Ferry->SetStaticMesh(FerryMesh);
+            Ferry->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Ferry->SetCanEverAffectNavigation(false);
+            // The waterline pivot is 25 cm aft of the bounds midpoint. Resolve
+            // the imported longitudinal axis and berth bow-west, stern gate at the wharf.
+            const FBox Bounds = FerryMesh->GetBoundingBox();
+            const FVector Size = Bounds.GetSize();
+            const FVector Center = Bounds.GetCenter();
+            const double ImportedBowYaw = Size.X > Size.Y ? (Center.X > 0 ? 0.0 : 180.0)
+                                                          : (Center.Y > 0 ? 90.0 : -90.0);
+            Ferry->SetRelativeLocationAndRotation(FVector(-1960, 1532, -52), FRotator(0, 180.0 - ImportedBowYaw, 0));
+            Ferry->RegisterComponent();
         }
     }
 

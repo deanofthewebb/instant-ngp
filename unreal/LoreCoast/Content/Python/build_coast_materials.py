@@ -8,6 +8,7 @@ from pathlib import Path
 import unreal
 
 from coast_character import import_one
+from coast_ferry import import_ferry
 from coast_scans import import_source_asset, import_surface
 
 
@@ -193,6 +194,7 @@ def build():
             raise RuntimeError(f"Could not save {path}")
         unreal.log(f"Lore Coast material prepared: {path}")
     import_palm()
+    import_ferry()
     import_one()
     unreal.log("Lore Coast terminal assets ready")
 
