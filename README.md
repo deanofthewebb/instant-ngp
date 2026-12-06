@@ -2,7 +2,7 @@
 
 An iPad-first, offline 3D coastal adventure with letter and number characters, inspired by GTA VI's sunny city atmosphere and driving and LEGO Worlds' tactile exploration and creative play.
 
-**Production direction.** Local is preparing the Unreal iPad project around a coastal ferry terminal and reversible block puzzles. The Godot 4.7.2 project in `lore_coast/` is the playable collection prototype. Device testing and TestFlight delivery remain open. [Current direction](comms/to-cloud/20261206T011100Z-owner-unreal-world-redesign.md)
+**Production direction.** The [Unreal iPad project](unreal/LoreCoast/LoreCoast.uproject) starts at a coastal ferry terminal with reversible block puzzles. See the [world redesign and capture plan](docs/art-reviews/004-ferry-terminal/README.md). The Godot 4.7.2 project in `lore_coast/` is the playable collection prototype. Device testing and TestFlight delivery remain open. [Current direction](comms/to-cloud/20261206T011100Z-owner-unreal-world-redesign.md)
 
 ## Agent coordination
 

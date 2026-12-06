@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterns at the pier · Lore Coast</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#152d35;color:#fff5de;font:17px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;align-items:center}
+main{width:min(100%,1050px);margin:auto;padding:clamp(16px,3vw,38px)}
+header{display:flex;align-items:end;justify-content:space-between;gap:1em;padding-bottom:18px}
+h1{margin:2px 0 0;font:normal clamp(32px,6vw,60px)/1 Georgia,serif;letter-spacing:-.045em}
+header p{margin:0;color:#e7cda2;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
+.scene{display:block;width:100%;height:auto;background:#d29382;border:1px solid #718381;border-radius:12px;overflow:hidden}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:20px}
+#equation{font:600 clamp(22px,4vw,32px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#prompt{margin:6px 0 0;color:#dfebe7}
+button{min-height:46px;font:600 16px system-ui,sans-serif;border:1px solid #789291;border-radius:8px;color:inherit;background:#23434a;cursor:pointer;padding:10px 16px}
+button:focus-visible{outline:3px solid #fff3bf;outline-offset:4px}
+button:active{transform:translateY(1px)}
+button[aria-disabled=true]{cursor:wait;opacity:.75}
+#act{background:#ffe2a1;color:#18323a;border-color:#ffe2a1}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.bulb{fill:var(--glass,#47575a);transition:fill .3s}
+.aura{opacity:var(--halo,0);transition:opacity .5s;pointer-events:none}
+.lit{--halo:1;--glass:#fff1a3}
+.unit-surface{stroke:#392d42;stroke-width:2}
+@media(max-width:690px){.controls{align-items:stretch;flex-direction:column}.actions button{flex:1}.scene{min-height:0}header{padding-bottom:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p>Lore Coast · schematic storyboard</p><h1>Lanterns at the pier</h1></div></header>
+<svg id="scene" class="scene" viewBox="0 0 900 440" role="img" aria-labelledby="sceneTitle sceneDesc">
+<title id="sceneTitle">Three blocks at the pier</title><desc id="sceneDesc">Three separate Ones stand beneath a high lantern. Two lamps sit on separate pads.</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#708498"/><stop offset=".58" stop-color="#e5a48a"/><stop offset="1" stop-color="#f6c78f"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#79979b"/><stop offset="1" stop-color="#476e78"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#936e58"/><stop offset="1" stop-color="#614640"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff6af" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd676" stop-opacity=".6"/><stop offset="1" stop-color="#ffd676" stop-opacity="0"/></radialGradient>
+<g id="lamp"><circle class="aura" r="42" fill="url(#glow)"/><path d="M-11 -14h22l-2 28H-9z" class="bulb" stroke="#344a50" stroke-width="2"/><path d="M-15 -14h30l-6 -6H-9z M-11 13h22v4h-22z" fill="#344a50"/><path d="M0 -13v26" stroke="#344a50" stroke-width="2"/></g>
+</defs>
+<rect width="900" height="440" fill="url(#sky)"/>
+<circle cx="695" cy="163" r="42" fill="#ffddac" opacity=".88"/>
+<path d="M0 228l80 -10 44 3 69 -21 32 7 50 -6 72 19 124 4 96 -13 40 5 71 -13 48 1 40 -5 134 15v32H0z" fill="#647e87"/>
+<rect y="232" width="900" height="112" fill="url(#water)"/>
+<path d="M616 243h150m-126 7h93m-101 9h112m-65 9h29" stroke="#ecc5a0" opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 280q100 -18 200 0t200 0 200 0 200 0 100 0" fill="none" stroke="#c6ac87" stroke-width="3"/>
+<g fill="#526976"><rect x="48" y="258" width="9" height="80" rx="3"/><rect x="205" y="259" width="9" height="78" rx="3"/><rect x="670" y="257" width="9" height="81" rx="3"/><rect x="841" y="254" width="9" height="85" rx="3"/></g>
+<path d="M0 310h900v130H0z" fill="url(#wood)"/><path d="M0 312h900m-900 20h900m-900 27h900m-900 34h900" stroke="#5b4c48" stroke-width="2"/><path d="M130 311L15 440m245 -129l-60 129m162 -129l-20 129m163 -129l18 129m110 -129l75 129m77 -129l115 110" stroke="#b38e70" opacity=".8"/>
+<g id="fixtures"></g><g id="characters"></g>
+</svg>
+<div class="controls">
+<div role="status" aria-live="polite" aria-atomic="true"><div id="equation"></div><p id="prompt"></p></div>
+<div class="actions"><button id="act" type="button"></button><button id="alternate" type="button" hidden></button><button id="restart" type="button">Restart</button></div>
+</div>
+</main>
+<script>
+'use strict';
+const svgNS='http://www.w3.org/2000/svg';
+const fixtures=document.querySelector('#fixtures'), actors=document.querySelector('#characters');
+function element(tag, attrs, parent) {
+  const node=document.createElementNS(svgNS,tag);
+  for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  parent.append(node); return node;
+}
+const deckY=350, unitSize=50;
+function pierLight(x,y,socketY) {
+  const group=element('g',{},fixtures);
+  element('path',{d:'M '+x+' '+deckY+' V '+y,stroke:'#384e54','stroke-width':7},group);
+  element('path',{d:'M '+(x-2)+' '+y+' V '+socketY+' h -22',fill:'none',stroke:'#385259','stroke-width':3},group);
+  const glass=element('g',{transform:'translate('+x+' '+y+')'},group);
+  element('use',{href:'#lamp'},glass);
+  return group;
+}
+const highLight=pierLight(510,192,202);
+function pad(x,number) {
+  const group=element('g',{},fixtures);
+  element('rect',{x:x-48,y:deckY-2,width:95,height:9,rx:4,fill:'#414c4c',stroke:'#edc27f','stroke-width':2},group);
+  const marks=element('text',{x,y:deckY+32,fill:'#fff0bf','text-anchor':'middle','font-family':'system-ui','font-weight':650,'font-size':18},group);
+  marks.textContent=number;
+  return pierLight(x+50,deckY-number*unitSize, deckY-number*unitSize);
+}
+const lowTwo=pad(315,2),lowOne=pad(630,1);
+const colors=['','#ee5753','#f7a64a','#f5d65c'];
+function face(box,count) {
+  box.replaceChildren();
+  if(!count)return;
+  for(const x of (count===1?[0]:[-10,10])){
+    element('ellipse',{cx:x,cy:-3,rx:count===1?12:7,ry:count===1?13:8,fill:'#fff9e9',stroke:'#52383e','stroke-width':1.5},box);
+    element('circle',{cx:x+2,cy:-3,r:count===1?5:3,fill:'#253c48'},box);
+  }
+  element('path',{d:'M-7 13q7 7 14 -1',stroke:'#45343b','stroke-width':2.8,'stroke-linecap':'round',fill:'none'},box);
+}
+const units=Array.from({length:3},(_,i)=>{
+  const group=element('g',{'data-unit':i+1},actors);
+  const square=element('rect',{class:'unit-surface',x:-25,y:-25,width:50,height:50,rx:4},group);
+  element('path',{d:'M-21 16v-36h37',fill:'none',stroke:'#fff9e6','stroke-width':2,opacity:.48},group);
+  const features=element('g',{},group);
+  const number=element('text',{x:0,y:-33,'text-anchor':'middle','font-family':'Georgia,serif','font-size':20,'font-weight':700,fill:'#172e35',stroke:'#f4d8b1','stroke-width':3,'paint-order':'stroke'},group);
+  return {group,square,features,number};
+});
+const stages=[
+ {equation:'1 + 1 + 1',prompt:'Help the Ones reach the high lantern.',action:'Join two Ones',groups:[[250,[0]],[405,[1]],[620,[2]]]},
+ {equation:'1 + 1 = 2',prompt:'Two has a friend left to join.',action:'Join Two and One',groups:[[350,[0,1]],[620,[2]]]},
+ {equation:'2 + 1 = 3',prompt:'Three lit the high lantern. Can both lower lamps shine?',action:'Split Three',groups:[[462,[0,1,2]]]},
+ {equation:'3 = 2 + 1',prompt:'Two and One lit both lamps together.',action:'Split Two',groups:[[315,[0,1]],[630,[2]]]},
+ {equation:'2 = 1 + 1',prompt:'Three friends again. The pier is glowing.',action:'Play again',groups:[[250,[0]],[405,[1]],[620,[2]]]}
+];
+function poses(stage){
+  const result=[];
+  for(const [x,ids] of stage.groups)ids.forEach((id,level)=>{
+    result[id]={x,y:deckY-unitSize*(level+.5),count:ids.length,top:level===ids.length-1};
+  });
+  return result;
+}
+function styleUnit(unit,pose){
+  unit.square.setAttribute('fill',colors[pose.count]);
+  unit.number.textContent=pose.top?String(pose.count):'';
+  face(unit.features,pose.top?pose.count:0);
+}
+function place(unit,x,y){unit.group.setAttribute('transform','translate('+x+' '+y+')');}
+const act=document.querySelector('#act'), restart=document.querySelector('#restart');
+const eq=document.querySelector('#equation'),hint=document.querySelector('#prompt');
+const alternate=document.querySelector('#alternate');
+let current=0,frame=0,transitioning=false,highLit=false,padsLit=false;
+function show(index){
+  current=index; transitioning=false;
+  const stage=stages[index];
+  poses(stage).forEach((pose,i)=>{styleUnit(units[i],pose); place(units[i],pose.x,pose.y);});
+  eq.textContent=stage.equation;
+  hint.textContent=index===2 && padsLit?'Three stands tall. All three lamps are glowing.':stage.prompt;
+  act.textContent=stage.action;
+  act.setAttribute('aria-disabled','false');
+  alternate.setAttribute('aria-disabled','false');
+  alternate.hidden=index!==1 && index!==3;
+  alternate.textContent=index===1?'Split Two':'Rejoin Two and One';
+  document.querySelector('#sceneDesc').textContent=stage.equation+'. '+hint.textContent;
+  if(index===2)highLit=true;
+  if(index===3)padsLit=true;
+  highLight.classList.toggle('lit',highLit);
+  for(const lamp of [lowTwo,lowOne])lamp.classList.toggle('lit',padsLit);
+}
+function moveTo(to){
+  if(transitioning)return;
+  const fromPos=poses(stages[current]),toPos=poses(stages[to]);
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1200;
+  if(!duration){show(to);return;}
+  transitioning=true;act.setAttribute('aria-disabled','true');alternate.setAttribute('aria-disabled','true');
+  const start=performance.now();
+  function draw(now){
+    const progress=Math.min((now-start)/duration,1);
+    const eased=progress*progress*(3-2*progress);
+    for(let i=0;i<3;i++){
+      const a=fromPos[i],b=toPos[i];
+      const hop=(a.x===b.x&&a.y===b.y)?0:Math.sin(progress*Math.PI)*(20+i*9);
+      place(units[i],a.x+(b.x-a.x)*eased,a.y+(b.y-a.y)*eased-hop);
+    }
+    if(progress<1)frame=requestAnimationFrame(draw);else show(to);
+  }
+  frame=requestAnimationFrame(draw);
+}
+function reset(){cancelAnimationFrame(frame);highLit=false;padsLit=false;show(0);}
+act.addEventListener('click',()=>{if(current===4)reset();else moveTo(current+1);});
+alternate.addEventListener('click',()=>{if(current===1)moveTo(0);else if(current===3)moveTo(2);});
+restart.addEventListener('click',reset);
+reset();
+</script>
+</body>
+</html>

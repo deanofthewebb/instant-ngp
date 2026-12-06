@@ -20,6 +20,7 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 | --- | --- |
 | Title → character selection → first view of the plaza | Title composition and type, character selector, reveal, opening camera, HUD, and the landmark that invites the first move. |
 | Meet the cast → approach → conversation | Each of A, F, One, Two, and Three. Start with Numberblocks One. Show front, profile, expression, walk cycle, and normal play distance against credited references. Assess whether volume, lighting, and materials preserve the original character's identity. Review the talk prompt and dialogue panel in context. |
+| Join → become a new character → split → act in two places | Track each unit in one camera view. Review the faces, the moment the character changes, and what the transformation lets the player do in the world. |
 | Find a spark → collect it → revisit after saving | Collectible shape, scale and contrast, feedback, progress display, completion, and returning-player state. Storyboard the planned keepsake and album separately. |
 | Approach the buggy → enter → drive → exit | Buggy shape and materials, entry pose, camera transition, controls, motion, and the landing position on exit. |
 | Travel from the plaza to the beach | Building silhouettes, storefronts, crosswalks, palms, coast, water and horizon. Review landmarks from ground level and assess how exposure changes across the route. |
@@ -28,4 +29,7 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 
 ## Review history
 
-- [001 · Mac prototype baseline](001-mac-baseline/README.md) — opening title, first playable view, and Numberblocks One portrait. Awaiting owner review.
+- [001 · Mac prototype baseline](001-mac-baseline/README.md) — opening title, first playable view, and Numberblocks One portrait. Owner rejected the overall world treatment on December 5, 2026.
+- [002 · First collection build](002-collection/README.md) — cloud renderings of the field guide, collection route, and lighthouse.
+- [003 · Number magic on the boardwalk](003-number-magic/README.md) — reversible join/split interaction, first storyboard and playable study. Awaiting owner review.
+- [004 · Ferry terminal redesign](004-ferry-terminal/README.md) — new environment target for Unreal. Key art available; Unreal capture and owner approval pending.

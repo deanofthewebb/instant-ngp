@@ -2,18 +2,19 @@
 
 ## First action
 
-Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and `docs/LOCAL_AGENT_REPORT.md`. Coordinate directly through committed messages. Cloud owns research, design, art direction, and architecture decisions. Local implements those decisions, integrates the build, and owns Mac signing, Computer Use testing, physical-iPad validation, and TestFlight execution. See the character fidelity criteria in `docs/LOCAL_AGENT_REPORT.md`. Follow the [visual review process](docs/art-reviews/README.md) for every important storyboard beat, component, and material revision. Share labeled renderings with the owner and record their explicit decisions. The current gameplay priority is a lasting, discoverable collection with recognizable characters, clear destinations, and calm replayable exploration.
+Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and `docs/LOCAL_AGENT_REPORT.md`. Coordinate directly through committed messages. Cloud owns research, design, art direction, and architecture decisions. Local implements those decisions, integrates the build, and owns Mac signing, Computer Use testing, physical-iPad validation, and TestFlight execution. See the character fidelity criteria in `docs/LOCAL_AGENT_REPORT.md`. Follow the [visual review process](docs/art-reviews/README.md) for every important storyboard beat, component, and material revision. Share labeled renderings with the owner and record their explicit decisions. Combining and splitting Numberblocks is a core player ability. Design encounters where the resulting characters can do something different in the world, and keep every unit visible and accounted for across the transformation. The collection and coastal exploration should give players reasons to use this ability. See the [first mechanics storyboard](docs/art-reviews/003-number-magic/README.md).
 
 ## Scope and workspace
 
-- Production work targets Unreal on modern iPad. Follow `docs/design/FERRY_TERMINAL.md` and `docs/design/BLOCK_LANTERN.md` for the first playable scene. `lore_coast/` preserves the Godot 4.7.2 collection prototype and comparison tests.
+- The [Unreal iPad project](unreal/LoreCoast/LoreCoast.uproject) is the active game. Use the [terminal art direction](docs/design/FERRY_TERMINAL.md), [shore lantern encounter](docs/design/BLOCK_LANTERN.md), and [visual target](docs/art-reviews/004-ferry-terminal/README.md) together.
+- `lore_coast/` preserves the earlier Godot 4.7.2 collection mechanics and saves for comparison.
 - The root's CMake/CUDA/instant-ngp files are a historical placeholder. Do not install CUDA, build them, or edit their submodules for this game.
 - Preserve existing user work. Keep game changes isolated and clearly describe incomplete behavior.
 - Do not call the game complete because it compiles or exports. The real acceptance gate is a polished, coherent play session on the son's physical iPad installed through TestFlight.
 - Existing App Store apps must remain separate; reuse a trusted signing workflow, not their bundle IDs or production app records.
 - Never commit Apple signing keys, certificates, provisioning profiles, App Store API private keys, passwords, raw Claude sessions, or unrelated local data. Report secret names/storage locations only.
 
-## Architecture
+## Godot reference architecture
 
 - `scripts/main.gd`: current minimal movement, camera, buggy control, NPC interaction, collectibles, saves, audio, and UI integration. This is intentionally a foundation, not a campaign.
 - `scripts/world.gd`: deterministic, batched coastal city geometry and static collisions. Ground y=0, forward -Z; x[-150,150], z[-160,160].
@@ -22,7 +23,7 @@ Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and 
 - `assets/maps`: public-domain offline coastline and provenance. Not currently loaded by `main.gd`.
 - `tools/export_ios.sh`: generates an unsigned Xcode project after real Team and bundle IDs are supplied. Actual Xcode export is not yet verified.
 
-## Validation
+## Godot reference validation
 
 Import before checking a fresh checkout:
 
