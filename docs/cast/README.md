@@ -4,6 +4,8 @@
 
 [Open the full-size portrait wall](cast-wall.jpg) · [Read all 100 missions on iPad (PDF)](cast-and-missions.pdf) · [Watch the chaptered cast film (MP4)](cast-in-motion.mp4) · [Open the interactive atlas](index.html) · [Download the offline ZIP](offline-atlas.zip)
 
+The owner liked the chaptered cast motion reel in the December 5 review. Use its timing as a reference for the playable joins and splits.
+
 Unzip the download and open the HTML file in a browser. The atlas then runs offline. The PDF and MP4 also open directly in an iPad reader or video player. Choose **Browse 100 characters**, search for a number or mission, then open its page. Each page has a portrait, an encounter, a lasting reward and a join-and-separate animation. You can drag the playhead, turn on individual unit labels or use reduced motion to step between endpoints. The film gives each number its own chapter. The PDF carries the complete mission text for reading at your own pace.
 
 ## The route home
