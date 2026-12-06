@@ -41,3 +41,5 @@ The checks covered 21 live frames, both boarding orders, the moving glove, the t
 ![The ferry glides across the theatre cloth near the fifth paper pulse](paper-ferry-in-motion.jpg)
 
 ![The reloaded workshop with both keepsakes and the edited draft](restored-workshop.jpg)
+
+This frame verifies that the game restored both keepsakes. “Preparing Shaders (9)” is visible over the cabin, and the cloth and seats show temporary checker materials. The state restored before the artwork had finished loading.
