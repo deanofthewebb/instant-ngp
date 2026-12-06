@@ -35,3 +35,6 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [004 · Ferry terminal redesign](004-ferry-terminal/README.md) — new environment target for Unreal. Key art available; Unreal capture and owner approval pending.
 - [005 · One character study](005-one-study/README.md) includes the measured reference, front, three-quarter and profile studio renders, and notes on the eye and smile. Owner review is open.
 - [007 · One eye and smile](007-one-face/README.md) compares the third candidate with Smile 02 from three matched angles. Dean selected the revised face for the lantern gameplay review. In-game and physical iPad review are pending.
+- [008 · Two](008-two-study/README.md) shows the paired spectacles, shoes and closed smile in three studio views. Still and motion review are open.
+- [009 · Three](009-three-study/README.md) shows the crown and held stage gesture in three studio views. Still and motion review are open.
+- [The ferry wave and Room for Five](../story/the-ferry-wave.md) connects the cinematic storyboard with the arithmetic in both playable encounters.
