@@ -1,0 +1,16 @@
+{
+  "dataset": "Natural Earth 1:10m coastline",
+  "publisher": "Natural Earth / NACIS",
+  "license": "Public domain",
+  "license_evidence": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/README.md",
+  "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_coastline.geojson",
+  "source_commit": "ca96624a56bd078437bca8184e78163e5039ad19",
+  "source_sha256": "6f75ae0e0de157b14946e2255eb1f5486d9a13819032e26d4610852d296788f6",
+  "source_bytes": 10110735,
+  "processing": "Clipped to WGS84 bbox [-80.5,25.3,-79.9,26.1]; local equirectangular projection; fit inside 300 x 320 game-unit rectangle",
+  "limitations": [
+    "Generalized regional coastline; not road, building, navigation, or parcel data.",
+    "Gameplay streets and island are original artistic constructions, not a recreation of real Miami."
+  ],
+  "attribution": "Made with Natural Earth."
+}
