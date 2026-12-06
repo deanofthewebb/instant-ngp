@@ -13,12 +13,13 @@ enum class ECoastAlbumEntryState
     AtTheBench,
     AtTheWindows,
     AtTheCrane,
-    AtTheWorkbench
+    AtTheWorkbench,
+    AtTheLock
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
-    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false) noexcept
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -44,5 +45,8 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     // Fifteen waits at the quay workbench once Twelve's crates are delivered.
     if (Number == 15 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve)
         return bHasFifteen ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheWorkbench;
+    // Eighteen waits at the dry lock once Fifteen's exhibit is confirmed.
+    if (Number == 18 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen)
+        return bHasEighteen ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheLock;
     return ECoastAlbumEntryState::Story;
 }

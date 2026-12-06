@@ -64,6 +64,7 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
     bHasTen = InArgs._HasTen;
     bHasTwelve = InArgs._HasTwelve;
     bHasFifteen = InArgs._HasFifteen;
+    bHasEighteen = InArgs._HasEighteen;
     Closed = InArgs._OnClosed;
     BookmarkedNumber = FCoastAlbumBookmark::Read();
     if (BookmarkedNumber < 1 || BookmarkedNumber > 100) BookmarkedNumber = 0;
@@ -360,7 +361,7 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
 }
 
 void SCoastCrewAlbum::SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, bool bInHasSix,
-    bool bInAtSevenTheatre, bool bInHasSeven, bool bInHasEight, bool bInHasNine, bool bInHasTen, bool bInHasTwelve, bool bInHasFifteen)
+    bool bInAtSevenTheatre, bool bInHasSeven, bool bInHasEight, bool bInHasNine, bool bInHasTen, bool bInHasTwelve, bool bInHasFifteen, bool bInHasEighteen)
 {
     bHasShoreCrew = bInHasShoreCrew;
     bHasFive = bInHasFive;
@@ -372,6 +373,7 @@ void SCoastCrewAlbum::SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, 
     bHasTen = bInHasTen;
     bHasTwelve = bInHasTwelve;
     bHasFifteen = bInHasFifteen;
+    bHasEighteen = bInHasEighteen;
 }
 
 void SCoastCrewAlbum::SelectNumber(int32 Number)
@@ -444,7 +446,7 @@ void SCoastCrewAlbum::ToggleBookmark()
 
 ECoastAlbumEntryState SCoastCrewAlbum::StateFor(int32 Number) const
 {
-    return CoastAlbumEntryState(Number, bHasShoreCrew, bHasFive, bHasSix, bAtSevenTheatre, bHasSeven, bHasEight, bHasNine, bHasTen, bHasTwelve, bHasFifteen);
+    return CoastAlbumEntryState(Number, bHasShoreCrew, bHasFive, bHasSix, bAtSevenTheatre, bHasSeven, bHasEight, bHasNine, bHasTen, bHasTwelve, bHasFifteen, bHasEighteen);
 }
 
 FText SCoastCrewAlbum::NumberName(int32 Number) const
@@ -472,6 +474,7 @@ FText SCoastCrewAlbum::StatusText(int32 Number) const
     case ECoastAlbumEntryState::AtTheWindows: return LOCTEXT("AtWindows","At the duet windows");
     case ECoastAlbumEntryState::AtTheCrane: return LOCTEXT("AtCrane","At the loading bay");
     case ECoastAlbumEntryState::AtTheWorkbench: return LOCTEXT("AtWorkbench","At the quay workbench");
+    case ECoastAlbumEntryState::AtTheLock: return LOCTEXT("AtLock","At the dry lock");
     case ECoastAlbumEntryState::AtTheTheatre: return LOCTEXT("AtTheatre","At the paper theatre");
     case ECoastAlbumEntryState::AtTheCabStand: return LOCTEXT("AtCabStand", "At the cab stand");
     case ECoastAlbumEntryState::Formation: return LOCTEXT("Formation", "Dock formation");
@@ -481,6 +484,10 @@ FText SCoastCrewAlbum::StatusText(int32 Number) const
 
 FText SCoastCrewAlbum::StatusExplanation(int32 Number) const
 {
+    if (StateFor(Number)==ECoastAlbumEntryState::AtTheLock)
+        return LOCTEXT("MeetAtLock","Eighteen waits at the dry lock between the market and the garden. Split Eighteen into two Nines, one for the winch on each bank, and lower both bridge leaves.");
+    if (Number==18 && StateFor(Number)==ECoastAlbumEntryState::InCrew)
+        return LOCTEXT("KeptBridge","The bridge opens both ways between the market and the garden. Eighteen can raise and lower it, and the bank path is always open.");
     if (StateFor(Number)==ECoastAlbumEntryState::AtTheWorkbench)
         return LOCTEXT("MeetAtWorkbench","Fifteen waits at the quay workbench. Split Fifteen into Ten and Five, fold the travel screen into its case and pack a saved phrase.");
     if (Number==15 && StateFor(Number)==ECoastAlbumEntryState::InCrew)
@@ -545,7 +552,7 @@ FLinearColor SCoastCrewAlbum::StatusColor(int32 Number) const
     case ECoastAlbumEntryState::AtTheCabStand: case ECoastAlbumEntryState::AtTheTheatre:
     case ECoastAlbumEntryState::AtTheCourtyard: case ECoastAlbumEntryState::AtTheBench:
     case ECoastAlbumEntryState::AtTheWindows: case ECoastAlbumEntryState::AtTheCrane:
-    case ECoastAlbumEntryState::AtTheWorkbench: return Blue;
+    case ECoastAlbumEntryState::AtTheWorkbench: case ECoastAlbumEntryState::AtTheLock: return Blue;
     case ECoastAlbumEntryState::Formation: return Gold;
     default: return Muted;
     }

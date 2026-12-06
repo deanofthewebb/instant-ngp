@@ -4,6 +4,9 @@
 #include "CoastNineBench.h"
 #include "CoastPlayRecording.h"
 #include "CoastTenWindows.h"
+#include "CoastEighteenLock.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // Scripted public review of mission 15 through the same actions as the keys and buttons.
 void ACoastFifteenHarbor::Review(float Dt)
@@ -34,7 +37,15 @@ void ACoastFifteenHarbor::Review(float Dt)
         UE_LOG(LogTemp,Display,TEXT("Fifteen harbor review %s beats=%d folded=%d packed=%d confirmed=%d cart=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,Puzzle.Folded,int(Puzzle.Packed),int(Puzzle.Confirmed),
             int(Puzzle.CartTaken),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Eighteen's lock bridge.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastEighteenReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastEighteenLock::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>9.f) {Finish(false,TEXT("timed out"));return;}
     // Let each fold land, each phrase finish and the cart arrive before the next choice.

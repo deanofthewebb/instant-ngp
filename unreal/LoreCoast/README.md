@@ -54,6 +54,10 @@ After Ten keeps both verses, the map room offers **C · Visit Twelve’s loading
 
 After Twelve’s crates are delivered, the map room offers **P · Visit Fifteen’s quay workbench**. Fifteen is drawn as Ten beside Five, three columns of five. **J** splits Fifteen into Ten and the returning Five: 10 + 5 = 15. **1** sends Ten behind the ten-panel travel screen to steady it. The Explorer then folds the screen into its case two panels at a time with **F**: 2, 4, 6, 8, 10. **U** unfolds a pair again. **2** lays Five along the five-slot sound tray. The Navigator chooses which saved phrase travels with the screen with **A**/**D**: Nine’s harbor phrase, Ten’s first verse or Ten’s reply. **L** lets Five check it slot by slot, and **P** packs it. The exhibit keeps its own copy, so the workshop originals never change. **J** rejoins Fifteen around the cased screen and the packed phrase, which confirms the complete exhibit and plays its phrase. **K** sends the portable harbor along the quay on the cart, which opens the cart route. Fifteen joins the crew album when the exhibit is confirmed.
 
+## Eighteen’s lock bridge
+
+After Fifteen’s exhibit is confirmed, the map room offers **G · Visit Eighteen’s lock bridge**. A two-leaf bridge spans a dry demonstration lock between the market bank and the garden bank, with a nine-mark winch on each bank. Eighteen is drawn as Ten with Eight on top, three columns of six. **J** splits Eighteen into two Nines, the lower and upper three rows: 9 + 9 = 18. **1** and **2** send a Nine to the market or the garden winch. A leaf moves only from its own bank, with its Nine at the winch. **L** pays out three marks and **U** winds three back. Each winch’s board lights its nine marks in three rows of three, and nine marks lay the leaf level. **G** walks the bank path around the lock head to the other bank. The path is always open, so nobody is stranded. When both leaves are level, eighteen marks in all, **X** crosses the bridge. Rejoined with **J**, Eighteen works both winches at once: **U** raises the whole bridge and **L** lowers it again. The lock keeps the bridge, the walker’s bank and the progress in its save. Eighteen joins the crew album once the Nines have opened the bridge and Eighteen has raised and lowered it whole.
+
 ## Play either sibling’s opening
 
 Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)
@@ -126,10 +130,10 @@ It opens a live Metal window, walks the camera to the concourse, and uses the ga
 
 ```bash
 bash Tools/play-mac.sh --prepare-only
-python3 Tools/review-journey.py /tmp/lore-journey --through fifteen
+python3 Tools/review-journey.py /tmp/lore-journey --through eighteen
 ```
 
-A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay and Fifteen's quay workbench. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
+A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay, Fifteen's quay workbench and Eighteen's lock bridge. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
 
 ## Package a development build for iPad
 
