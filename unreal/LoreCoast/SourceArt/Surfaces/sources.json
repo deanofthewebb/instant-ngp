@@ -1,0 +1,48 @@
+{
+  "Terrazzo": {
+    "name": "Terrazzo Tiles",
+    "author": [
+      "Amal Kumar"
+    ],
+    "source": "https://polyhaven.com/a/terrazzo_tiles",
+    "license": "CC0-1.0",
+    "units": "1K source maps",
+    "maps": {
+      "BaseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terrazzo_tiles/terrazzo_tiles_diff_1k.jpg",
+        "sha256": "462e3e719cda0472a33152523cf5ca2fc660e1c5869348be1609ba3dca12a2ef"
+      },
+      "Normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terrazzo_tiles/terrazzo_tiles_nor_dx_1k.jpg",
+        "sha256": "37476ff552fb7e1e1d403dc5e00b60343623929e861b07b91561d02b8852dfca"
+      },
+      "ORM": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terrazzo_tiles/terrazzo_tiles_arm_1k.jpg",
+        "sha256": "f6bc98a79c33010b54759c5dba5f915179a74b78d46f7b0d03ecf4feb6347c0e"
+      }
+    }
+  },
+  "Sandstone": {
+    "name": "White Sandstone Blocks 02",
+    "author": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/white_sandstone_blocks_02",
+    "license": "CC0-1.0",
+    "units": "1K source maps",
+    "maps": {
+      "BaseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_diff_1k.jpg",
+        "sha256": "0a43c8bc80581408f9c700ad98d2de64280e694148e37626d6648fdddf47a777"
+      },
+      "Normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_nor_dx_1k.jpg",
+        "sha256": "689dca0488b111a1bd06e593d6fd9f916c50263913671586cd7df19e6eca8240"
+      },
+      "ORM": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_arm_1k.jpg",
+        "sha256": "ec4642059b7dd9baf3f89830b9968710f69601874516ffdc2922b822163a90dc"
+      }
+    }
+  }
+}

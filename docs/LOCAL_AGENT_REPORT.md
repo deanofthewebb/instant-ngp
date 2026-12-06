@@ -2,6 +2,12 @@
 
 Verified on December 5, 2026, on the Mac. The local tests below used game revision `d94f7c5` on `feature/lore-coast-ipad`.
 
+## Unreal redesign follow-up · December 5
+
+The owner rejected the Godot world treatment and requested Unreal gameplay renders for a modern iPad. The [Unreal project](../unreal/LoreCoast/LoreCoast.uproject) and [environment concept review](art-reviews/004-ferry-terminal/README.md) are on the feature branch. The earlier Godot checks below are historical.
+
+Epic Games Launcher was present and opened to its sign-in screen. The installed-engine manifest was empty. Xcode's Metal compiler component was missing initially. Local installed Metal Toolchain 17F109 with Xcode and verified it by compiling an iOS Metal shader and linking a metallib. The standalone C++ arithmetic test passed. The Unreal Editor build, imported materials, recorded gameplay, and iPad frame times still require verification. The first device pass needs the specific iPad model and OS.
+
 ## Apple team and Mac
 
 The Apple team is **DEAN MARQUEL WEBB** (`X5Q5HSR36P`). Keychain reported valid Apple Development and Apple Distribution signing identities. The distribution profiles for PrintPilot and ScanFold identify the same team. The certificates and inspected profiles expire July 31, 2027. The membership renewal date and current App Store Connect role have not been checked online.

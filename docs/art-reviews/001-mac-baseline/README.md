@@ -24,6 +24,8 @@ The broad face reads as flat pink while the pupil, hands, and feet catch strong 
 
 ## Owner decisions
 
+December 5, 2026: the owner rejected the overall prototype world aesthetic and requested a full Unreal redesign for modern iPad. The earlier individual recommendations below are preserved for context; this world treatment is superseded.
+
 | Item | Stage / revision | Local critique | Owner decision |
 | --- | --- | --- | --- |
 | Title and selector | Mac baseline · 23105fe | Keep the panel hierarchy; revise the selector and background exposure. | Awaiting owner review |

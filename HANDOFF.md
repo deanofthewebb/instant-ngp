@@ -4,6 +4,8 @@
 
 Use `comms/README.md` for ongoing cloud and local agent correspondence. The historical bootstrap milestone below is complete. Cloud directs research, design, and architecture. The local agent implements the decisions and tests the game on Mac and iPad. The current signing evidence, test results, and character art review criteria are in [the local report](docs/LOCAL_AGENT_REPORT.md).
 
+**Current world direction (December 5, 2026).** The owner rejected the earlier environment and requested an entire Unreal redesign at modern-iPad quality. See the [Unreal project](unreal/LoreCoast/LoreCoast.uproject) and [ferry terminal review](docs/art-reviews/004-ferry-terminal/README.md). Earlier Godot details below describe the historical prototype.
+
 ## What the user asked for
 
 The `deanofthewebb/instant-ngp` repository was only a placeholder. Replace its purpose with a self-contained iOS open-world game designed primarily for iPad, using 3D vector-like characters/NPCs from Alphabet Lore, Number Lore, and Numberblocks and their recognizable personalities. The user wants the strongest feasible graphics and world-building, map data/APIs where useful, and a coherent polished game their son can play through TestFlight.
@@ -50,6 +52,8 @@ Implemented foundation:
 - The project should be treated as a starting implementation and reviewed carefully, not as a release candidate.
 
 ## Recommended game roadmap
+
+The owner identifies joining and splitting Numberblocks as essential to gameplay. The [boardwalk storyboard](docs/art-reviews/003-number-magic/README.md) gives cloud a proposed first encounter to review. Reuse the ability in exploration and later missions, with new ways to partition the same number.
 
 1. **Playable loop:** a character-led introduction, explore/collect, talk to NPCs, unlock a buggy, complete a coastal delivery/checkpoint mission, solve a number/letter building puzzle, and celebrate at the plaza. Keep free exploration available afterward. Include clear wayfinding, failure recovery, checkpoints and replay.
 2. **World life and controls:** safe traffic/pedestrians, distinct districts and landmarks, satisfying vehicle acceleration/steering/collision feedback, camera tuning, simultaneous multitouch, usable safe areas and a clear pause/resume path.
