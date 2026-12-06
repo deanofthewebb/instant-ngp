@@ -88,6 +88,11 @@ def import_one():
         import_mesh(path, hashlib.sha256(part).hexdigest(), materials, bounds_cm)
 
 
+def unreal_object_name(label):
+    """Interchange names imported materials after replacing invalid object-name characters."""
+    return "".join("_" if c in "\"' ,/.:|&!~\n\r\t@#(){}[]=;^%$`" else c for c in label)
+
+
 def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
     import unreal
 
@@ -143,8 +148,9 @@ def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
         if not material or not material.get_path_name().startswith(destination + "/"):
             raise RuntimeError(f"{name} is missing its authored material for {slot.material_slot_name}")
         bound.add(material.get_name())
-    if bound != materials:
-        raise RuntimeError(f"{name} rendered with {sorted(bound)}; expected {sorted(materials)}")
+    expected = {unreal_object_name(label) for label in materials}
+    if bound != expected:
+        raise RuntimeError(f"{name} rendered with {sorted(bound)}; expected {sorted(expected)}")
     bounds = mesh.get_bounding_box()
     if abs(bounds.min.z - bounds_cm[0]) > 1. or abs(bounds.max.z - bounds_cm[1]) > 1.:
         raise RuntimeError(f"{name} has incorrect imported scale or pivot; expected vertical bounds {bounds_cm} cm")
