@@ -1,5 +1,8 @@
 # Numberblocks 1–100: identity evidence
 
+**New studio source for Five.** The Mac published the separately authored Five, Study 01, at revision 5a32aab. Its five cyan cells, asymmetrical eye surrounds and open five-fingered glove are visible in the full-figure and close-up plates. The static pose is awaiting owner review. This update supersedes the earlier inventory of individually modeled characters for entry 5. [Five review and source links](https://github.com/deanofthewebb/instant-ngp/tree/5a32aab/docs/art-reviews/011-five-study)
+
+
 The [100-row evidence file](../../tools/cast_review/evidence.json) distinguishes a reference for an individual character from an illustrated sum and a proposed mathematical formation. It does **not** certify 100 finished or approved likenesses.
 
 This inventory imports the Mac agent's [per-number source ledger](https://github.com/deanofthewebb/instant-ngp/blob/3cd59f2c3081f55d683bb425ab02cc6b9ef15544/docs/research/numberblocks-cast-1-100.md) and revision-specific character studies from `origin/feature/lore-coast-ipad` at **`3cd59f2c3081f55d683bb425ab02cc6b9ef15544`**. That immutable revision is the provenance anchor even if the feature branch advances. The local review records its source inspections and owner decisions on December 5, 2026.

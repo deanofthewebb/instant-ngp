@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Cast atlas · Lore Coast</title>
+<style>
+:root{--ink:#142d35;--muted:#455d60;--sea:#004d52;--paper:#faf9f2;--rule:#ccd4c9;--tide:#d7eee7;--orange:#fcbc93;--sans:"DM Sans","Avenir Next",Avenir,Arial,sans-serif;--serif:"Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.48 var(--sans);color:var(--ink);background:var(--paper)}button,input,select{font:inherit}button,a,select,input{touch-action:manipulation}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #905718;outline-offset:3px}button{border:1px solid var(--rule);background:transparent;border-radius:7px;min-height:44px}button:disabled{cursor:default;opacity:.45}a{color:var(--sea);text-underline-offset:3px}body.locked{overflow:hidden}.shell{max-width:1210px;margin:auto;padding:0 clamp(16px,4.4vw,64px)}
+header{background:var(--sea);color:#fcf7e8}header .shell,.navline,.actions,.cap,.filmmeta,.dialogTop,.finder,.footer{display:flex;align-items:center;gap:12px}header .shell{min-height:65px;justify-content:space-between}.brand{font:bold 24px var(--serif);letter-spacing:-1px}.brand span{display:inline-block;color:#f8b784;vertical-align:middle;letter-spacing:-3px;margin-right:10px;font-family:var(--sans);font-size:24px;transform:skew(-13deg)}header button{padding:0 16px;color:inherit;border-color:#79a2a1}.hero{isolation:isolate;position:relative;background:#274540;color:white}.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,34,35,.98),rgba(12,34,35,.83) 36%,rgba(12,34,35,.10) 74%),var(--harbor) center 48%/cover no-repeat}.hero .shell{min-height:182px;padding-top:28px;padding-bottom:27px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.hero h1{font:normal clamp(48px,6.4vw,78px)/.97 var(--serif);letter-spacing:-.05em;margin:0 0 10px}.hero p{margin:0;color:#e8f2e9;font-size:16px}
+.navline{justify-content:space-between;border-bottom:1px solid var(--rule);padding:13px 0;flex-wrap:wrap}.navline .count{font-variant-numeric:tabular-nums}.quiet{color:var(--muted)}.navline button{min-width:48px;font-size:24px;line-height:1}.actions{gap:6px}.grid{margin:22px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(20px,4vw,55px)}.portrait{height:clamp(350px,39vw,490px);isolation:isolate;position:relative;overflow:hidden;margin:0;border-radius:6px;border:1px solid #c3d2c6;background:radial-gradient(ellipse at 50% 45%,#f4fbec 0%,#e1efe0 46%,#c7dfd1 100%);display:grid;place-items:center}.portrait:before{content:"";position:absolute;z-index:-1;inset:10%;border:1px solid #aec9b780;border-radius:50%}.portrait:after{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:16%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(40,78,73,.17),transparent 68%)}.portrait img{width:85%;height:86%;object-fit:contain;filter:drop-shadow(0 7px 4px #2b534b22)}.plateTag{position:absolute;top:15px;left:17px;font-size:13px;letter-spacing:.08em;color:var(--sea);font-weight:700}.rendertype{position:absolute;bottom:13px;left:17px;font-size:12px;color:#334f48}.cap{justify-content:space-between;gap:18px;align-items:start;font-size:13px;color:var(--muted);padding-top:10px}.cap p{margin:0}.cap a{white-space:nowrap}.brief{align-self:center}.eyebrow,.kicker{font-weight:750;letter-spacing:.10em;font-size:12px;text-transform:uppercase;color:var(--sea)}.brief h2{font:500 clamp(45px,5.5vw,76px)/1.02 var(--serif);margin:7px 0 24px;letter-spacing:-.055em}.missionTop{border-top:1px solid var(--rule);padding-top:17px;display:flex;align-items:center;gap:10px}.role{display:inline-flex;padding:3px 9px;border-radius:20px;color:#25372c;background:var(--orange);font-size:12px;font-weight:750}.role.side{background:#d7e7ea}.mission h3,.motionTitle{font:600 clamp(25px,2.8vw,35px)/1.13 var(--serif);letter-spacing:-.035em;margin:13px 0 10px}.mission p{margin:0 0 13px;line-height:1.55}.payoff{padding:12px 14px;background:#e8eee2;border-left:3px solid #719a83;border-radius:0 4px 4px 0}.payoff strong{display:block;font-size:12px;letter-spacing:.055em;text-transform:uppercase;color:var(--sea);margin-bottom:2px}
+.film{border-top:1px solid var(--rule);padding:17px 0 22px}.filmmeta{justify-content:space-between;align-items:baseline;margin-bottom:12px}.motionTitle{margin:0}.pairPicker{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}.pairPicker select{min-height:44px;padding:4px 9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px}.footer{border-top:1px solid var(--rule);padding:17px 0 28px;color:var(--muted);font-size:13px;justify-content:space-between}.footer p{margin:0}.dialog{width:min(940px,96vw);height:min(84dvh,810px);padding:0;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink)}.dialog::backdrop{background:rgba(10,31,37,.62)}.dialog[open]{display:flex;flex-direction:column}.dialogHead{padding:19px 21px 12px;border-bottom:1px solid var(--rule)}.dialogTop{justify-content:space-between}.dialogTop h2{font:600 29px var(--serif);letter-spacing:-.04em;margin:0}.dialogTop button{padding:0 12px}.finder{margin-top:14px;gap:8px}.finder input,.finder select{min-width:0;min-height:44px;border:1px solid #a7bab0;background:white;color:var(--ink);border-radius:6px;padding:8px 10px}.finder input{flex:1}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;overflow:auto;padding:15px 21px 22px;align-content:start}.tile{display:flex;flex-direction:column;align-items:center;text-align:center;background:#edf2e7;line-height:1.15;padding:6px;min-height:108px}.tile img{width:100%;height:72px;object-fit:contain}.tile strong{font-size:14px}.tile small{font-size:10px;margin:2px}.tile[aria-current=true]{outline:2px solid var(--sea);outline-offset:-2px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:18px}.portrait{height:340px}.hero .shell{min-height:148px}.hero:before{background-position:center}.cap{font-size:12px}.brief h2{margin-bottom:13px}.filmmeta{align-items:start;flex-direction:column;gap:4px}.tiles{grid-template-columns:repeat(auto-fill,minmax(75px,1fr));padding:12px;gap:5px}.dialogHead{padding:12px}.tile img{height:60px}.finder{flex-wrap:wrap}.hero p{max-width:28ch}.footer{align-items:start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.film .cast-motion .cm-note{font-size:12px;color:#53615b}.film .cast-motion .cm-scrub{color:#4a6155}
+/* MOTION_CSS */
+</style>
+</head>
+<body><header><div class="shell"><div class="brand"><span aria-hidden="true">≋</span>Lore Coast</div><button type="button" id="browse">Browse 100 characters</button></div></header>
+<section class="hero"><div class="shell"><h1>Cast atlas</h1><p>One hundred characters and their stories on the coast.</p></div></section>
+<main class="shell">
+<nav class="navline" aria-label="Characters"><div class="count"><b id="count"></b><span class="quiet"> of 100</span></div><div class="actions"><button id="back" aria-label="Previous character">←</button><button id="forward" aria-label="Next character">→</button></div></nav>
+<div class="grid"><div><figure class="portrait"><span class="plateTag" id="plate"></span><img id="portrait" alt=""><figcaption class="rendertype" id="rendertype"></figcaption></figure><div class="cap"><p id="artnote"></p><a id="source" target="_blank" rel="noopener noreferrer">Source</a></div></div>
+<article class="brief" aria-live="polite"><div class="eyebrow" id="chapter"></div><h2 id="name"></h2><section class="mission"><div class="missionTop"><span class="role" id="role"></span><span class="quiet">Story proposal</span></div><h3 id="quest"></h3><p id="action"></p><div class="payoff"><strong>When you return</strong><span id="payoff"></span></div></section></article></div>
+<section class="film"><div class="filmmeta"><h2 class="motionTitle">Addition &amp; subtraction</h2><label class="pairPicker">Try a pair <select id="pair" aria-label="Choose an addition and subtraction pair"></select></label></div><div id="motion"></div></section>
+<footer class="footer"><p>Lore Coast · Cast development edition</p><p>Portraits and movement studies for art review.</p></footer>
+</main>
+<dialog class="dialog" id="library" aria-labelledby="libraryTitle"><div class="dialogHead"><div class="dialogTop"><h2 id="libraryTitle">Character index</h2><button id="closeLibrary">Close</button></div><div class="finder"><input type="search" id="search" placeholder="Search by number, name or mission" aria-label="Find a character"><select id="filter" aria-label="Mission role"><option value="">All missions</option><option>Main</option><option>Side</option></select></div></div><div class="tiles" id="tiles"></div></dialog>
+<script id="roster-data" type="application/json">__CAST_DATA__</script>
+<script>/* MOTION_JS */</script>
+<script>
+'use strict';
+const cast=JSON.parse(document.getElementById('roster-data').textContent), el=id=>document.getElementById(id);
+let selected=1, motion=null;
+function show(number, updateHash=true){
+ const row=cast[number-1]; if(!row)return;
+ selected=number;
+ el('count').textContent='Character '+number;
+ el('plate').textContent=String(number).padStart(3,'0')+' / 100';
+ el('portrait').src=row.image;el('portrait').alt=row.name+' character design study';
+ el('rendertype').textContent=[1,2,3,5].includes(number)?'Studio model render':row.status==='Named reference'?'Individual character study':row.status==='Illustrated combination'?'Illustrated partner formation':'Proposed partner formation';
+ for(const [id,key] of [['artnote','artNote'],['chapter','chapter'],['name','name'],['quest','title'],['action','action'],['payoff','payoff']])el(id).textContent=row[key];
+ el('source').href=row.source;el('source').setAttribute('aria-label','Reference for '+row.name+' · '+row.status);
+ el('role').textContent=row.role+' mission';el('role').classList.toggle('side',row.role==='Side');
+ el('back').disabled=number===1;el('forward').disabled=number===100;
+ const pair=el('pair'), total=Math.max(2,number);
+ pair.replaceChildren();
+ for(let l=1;l<total;l++){
+   const option=document.createElement('option');option.value=l;
+   option.textContent=l+' + '+(total-l)+(l===row.left?' (mission)':'');
+   pair.append(option);
+ }
+ pair.value=String(row.left);pair.disabled=total===2;
+ function loadPair(){const l=Number(pair.value);if(motion)motion.destroy();motion=window.initCastMotion(el('motion'),number,l,total-l)}
+ pair.onchange=loadPair;loadPair();
+ if(updateHash&&location.hash!=='#'+number){try{history.replaceState(null,'','#'+number)}catch{location.hash=String(number)}}
+ document.title=row.name+' · Lore Coast cast atlas';
+}
+const library=el('library');
+function renderTiles(){
+ const query=el('search').value.trim().toLowerCase(),role=el('filter').value;
+ const rows=cast.filter(r=>(!role||role===r.role)&&(!query||(Number.isInteger(Number(query))&&/^\d+$/.test(query)?r.number===Number(query):[r.name,r.title,r.chapter].some(s=>s.toLowerCase().includes(query)))));
+ const tiles=el('tiles');tiles.replaceChildren();
+ for(const r of rows){const b=document.createElement('button');b.className='tile';b.type='button';b.setAttribute('aria-current',String(r.number===selected));b.setAttribute('aria-label',r.name+', '+r.role+' mission');
+ const im=new Image();im.alt='';im.src=r.image;
+ const label=document.createElement('strong');label.textContent=r.number;
+ const name=document.createElement('small');name.textContent=r.name;b.append(im,label,name);b.onclick=()=>{show(r.number);library.close();window.scrollTo({top:0,behavior:'auto'})};tiles.append(b)}
+ if(!rows.length){const p=document.createElement('p');p.textContent='No matching characters.';tiles.append(p)}
+}
+el('browse').onclick=()=>{el('search').value='';el('filter').value='';renderTiles();library.showModal();document.body.classList.add('locked')};
+library.addEventListener('close',()=>{document.body.classList.remove('locked');el('browse').focus({preventScroll:true})});
+el('closeLibrary').onclick=()=>library.close();el('search').oninput=renderTiles;el('filter').onchange=renderTiles;
+el('back').onclick=()=>show(selected-1);el('forward').onclick=()=>show(selected+1);
+function fromHash(){const n=Number(location.hash.slice(1));show(Number.isInteger(n)&&n>=1&&n<=100?n:1,false)}
+window.addEventListener('hashchange',fromHash);fromHash();
+</script></body></html>
