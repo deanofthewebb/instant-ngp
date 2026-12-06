@@ -33,7 +33,8 @@ namespace
 {
 constexpr double RecordingSeconds = 24.0;
 constexpr double CameraReviewLimit = 45.0;
-constexpr double CabReviewLimit = 270.0;
+// The scripted coastal journey grows with every chapter; from the dock through Twenty's garden it runs about 305 s.
+constexpr double CabReviewLimit = 480.0;
 enum class ERecording { Manual, PrivateStory, CrewFilm, PrivateCamera, LanternFilm, CabFilm };
 constexpr double SamplePeriod = 1.0 / 18.0;
 constexpr int32 SurfaceCount = 5;

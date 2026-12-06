@@ -65,6 +65,7 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
     bHasTwelve = InArgs._HasTwelve;
     bHasFifteen = InArgs._HasFifteen;
     bHasEighteen = InArgs._HasEighteen;
+    bHasTwenty = InArgs._HasTwenty;
     Closed = InArgs._OnClosed;
     BookmarkedNumber = FCoastAlbumBookmark::Read();
     if (BookmarkedNumber < 1 || BookmarkedNumber > 100) BookmarkedNumber = 0;
@@ -361,7 +362,7 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
 }
 
 void SCoastCrewAlbum::SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, bool bInHasSix,
-    bool bInAtSevenTheatre, bool bInHasSeven, bool bInHasEight, bool bInHasNine, bool bInHasTen, bool bInHasTwelve, bool bInHasFifteen, bool bInHasEighteen)
+    bool bInAtSevenTheatre, bool bInHasSeven, bool bInHasEight, bool bInHasNine, bool bInHasTen, bool bInHasTwelve, bool bInHasFifteen, bool bInHasEighteen, bool bInHasTwenty)
 {
     bHasShoreCrew = bInHasShoreCrew;
     bHasFive = bInHasFive;
@@ -374,6 +375,7 @@ void SCoastCrewAlbum::SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, 
     bHasTwelve = bInHasTwelve;
     bHasFifteen = bInHasFifteen;
     bHasEighteen = bInHasEighteen;
+    bHasTwenty = bInHasTwenty;
 }
 
 void SCoastCrewAlbum::SelectNumber(int32 Number)
@@ -446,7 +448,7 @@ void SCoastCrewAlbum::ToggleBookmark()
 
 ECoastAlbumEntryState SCoastCrewAlbum::StateFor(int32 Number) const
 {
-    return CoastAlbumEntryState(Number, bHasShoreCrew, bHasFive, bHasSix, bAtSevenTheatre, bHasSeven, bHasEight, bHasNine, bHasTen, bHasTwelve, bHasFifteen, bHasEighteen);
+    return CoastAlbumEntryState(Number, bHasShoreCrew, bHasFive, bHasSix, bAtSevenTheatre, bHasSeven, bHasEight, bHasNine, bHasTen, bHasTwelve, bHasFifteen, bHasEighteen, bHasTwenty);
 }
 
 FText SCoastCrewAlbum::NumberName(int32 Number) const
@@ -475,6 +477,7 @@ FText SCoastCrewAlbum::StatusText(int32 Number) const
     case ECoastAlbumEntryState::AtTheCrane: return LOCTEXT("AtCrane","At the loading bay");
     case ECoastAlbumEntryState::AtTheWorkbench: return LOCTEXT("AtWorkbench","At the quay workbench");
     case ECoastAlbumEntryState::AtTheLock: return LOCTEXT("AtLock","At the dry lock");
+    case ECoastAlbumEntryState::AtTheGarden: return LOCTEXT("AtGarden","On the garden path");
     case ECoastAlbumEntryState::AtTheTheatre: return LOCTEXT("AtTheatre","At the paper theatre");
     case ECoastAlbumEntryState::AtTheCabStand: return LOCTEXT("AtCabStand", "At the cab stand");
     case ECoastAlbumEntryState::Formation: return LOCTEXT("Formation", "Dock formation");
@@ -484,6 +487,10 @@ FText SCoastCrewAlbum::StatusText(int32 Number) const
 
 FText SCoastCrewAlbum::StatusExplanation(int32 Number) const
 {
+    if (StateFor(Number)==ECoastAlbumEntryState::AtTheGarden)
+        return LOCTEXT("MeetAtGarden","Twenty waits on the garden sound path, between the wind leaves and the water rill. Split Twenty into two Tens and bring the two voices into step.");
+    if (Number==20 && StateFor(Number)==ECoastAlbumEntryState::InCrew)
+        return LOCTEXT("KeptTrail","The garden keeps its two voices as a listening trail, and the overlook gate is open. Twenty can walk it again: ten beats and ten more.");
     if (StateFor(Number)==ECoastAlbumEntryState::AtTheLock)
         return LOCTEXT("MeetAtLock","Eighteen waits at the dry lock between the market and the garden. Split Eighteen into two Nines, one for the winch on each bank, and lower both bridge leaves.");
     if (Number==18 && StateFor(Number)==ECoastAlbumEntryState::InCrew)
@@ -552,7 +559,8 @@ FLinearColor SCoastCrewAlbum::StatusColor(int32 Number) const
     case ECoastAlbumEntryState::AtTheCabStand: case ECoastAlbumEntryState::AtTheTheatre:
     case ECoastAlbumEntryState::AtTheCourtyard: case ECoastAlbumEntryState::AtTheBench:
     case ECoastAlbumEntryState::AtTheWindows: case ECoastAlbumEntryState::AtTheCrane:
-    case ECoastAlbumEntryState::AtTheWorkbench: case ECoastAlbumEntryState::AtTheLock: return Blue;
+    case ECoastAlbumEntryState::AtTheWorkbench: case ECoastAlbumEntryState::AtTheLock:
+    case ECoastAlbumEntryState::AtTheGarden: return Blue;
     case ECoastAlbumEntryState::Formation: return Gold;
     default: return Muted;
     }

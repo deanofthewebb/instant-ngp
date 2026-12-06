@@ -1,4 +1,4 @@
-"""Prepare grid-shaped characters (Nine, Ten, Twelve, Fifteen, Eighteen) with one pivot per cell and one floor-pivot feature mesh."""
+"""Prepare grid-shaped characters (Nine, Ten, Twelve, Fifteen, Eighteen, Twenty) with one pivot per cell and one floor-pivot feature mesh."""
 import hashlib
 import json
 from pathlib import Path
@@ -65,3 +65,4 @@ def import_grid_cast():
     import_grid("Twelve", "SM_CoastTwelve_Crane01.glb", 2, 12)
     import_grid("Fifteen", "SM_CoastFifteen_Harbor01.glb", 3, 15)
     import_grid("Eighteen", "SM_CoastEighteen_Bridge01.glb", 3, 18)
+    import_grid("Twenty", "SM_CoastTwenty_Garden01.glb", 4, 20)

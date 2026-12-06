@@ -8,7 +8,7 @@ walks the lookout, opens the map room, plays Seven's rail and then each later ch
 OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-only` first
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
-    python3 Tools/review-journey.py OUT [--through eighteen] [--mobile]
+    python3 Tools/review-journey.py OUT [--through twenty] [--mobile]
 """
 import argparse
 import os
@@ -32,13 +32,15 @@ CHAPTERS = {
                  '-LoreCoastFifteenReview'], 'Fifteen harbor review'),
     'eighteen': (['-LoreCoastEightReview', '-LoreCoastNineReview', '-LoreCoastTenReview', '-LoreCoastTwelveReview',
                   '-LoreCoastFifteenReview', '-LoreCoastEighteenReview'], 'Eighteen lock review'),
+    'twenty': (['-LoreCoastEightReview', '-LoreCoastNineReview', '-LoreCoastTenReview', '-LoreCoastTwelveReview',
+                '-LoreCoastFifteenReview', '-LoreCoastEighteenReview', '-LoreCoastTwentyReview'], 'Twenty garden review'),
 }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out', type=Path)
-    parser.add_argument('--through', choices=CHAPTERS, default='eighteen')
+    parser.add_argument('--through', choices=CHAPTERS, default='twenty')
     parser.add_argument('--mobile', action='store_true', help='use the Mac mobile renderer (ES3.1)')
     parser.add_argument('--timeout', type=int, default=720)
     args = parser.parse_args()
@@ -74,9 +76,9 @@ def main():
                         shutil.copy(take/name, out/name)
                 frames = sorted(take.glob('frame-*.jpg'))
                 (out/'frames').mkdir(exist_ok=True)
-                # Every sixth frame of the journey, every frame of the last 32 seconds.
+                # Every sixth frame of the journey, every frame of the last 48 seconds.
                 for i, frame in enumerate(frames):
-                    if i % 6 == 0 or i >= len(frames) - 480:
+                    if i % 6 == 0 or i >= len(frames) - 720:
                         shutil.copy(frame, out/'frames'/frame.name)
                 break
             if 'Fatal error:' in text or 'Log file closed' in text:

@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastTwentyGarden.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // Scripted public review of mission 18 through the same actions as the keys and buttons.
 void ACoastEighteenLock::Review(float Dt)
@@ -32,7 +35,15 @@ void ACoastEighteenLock::Review(float Dt)
         UE_LOG(LogTemp,Display,TEXT("Eighteen lock review %s beats=%d leaves=%d,%d opened=%d crossed=%d cycled=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,Puzzle.Leaf[0],Puzzle.Leaf[1],int(Puzzle.Opened),int(Puzzle.Crossed),
             int(Puzzle.Cycled),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Twenty's garden path.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastTwentyReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastTwentyGarden::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>9.f) {Finish(false,TEXT("timed out"));return;}
     // Let each leaf come to rest and the walker arrive before the next choice.

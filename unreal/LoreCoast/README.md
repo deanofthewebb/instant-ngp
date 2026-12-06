@@ -58,6 +58,10 @@ After Twelve’s crates are delivered, the map room offers **P · Visit Fifteen�
 
 After Fifteen’s exhibit is confirmed, the map room offers **G · Visit Eighteen’s lock bridge**. A two-leaf bridge spans a dry demonstration lock between the market bank and the garden bank, with a nine-mark winch on each bank. Eighteen is drawn as Ten with Eight on top, three columns of six. **J** splits Eighteen into two Nines, the lower and upper three rows: 9 + 9 = 18. **1** and **2** send a Nine to the market or the garden winch. A leaf moves only from its own bank, with its Nine at the winch. **L** pays out three marks and **U** winds three back. Each winch’s board lights its nine marks in three rows of three, and nine marks lay the leaf level. **G** walks the bank path around the lock head to the other bank. The path is always open, so nobody is stranded. When both leaves are level, eighteen marks in all, **X** crosses the bridge. Rejoined with **J**, Eighteen works both winches at once: **U** raises the whole bridge and **L** lowers it again. The lock keeps the bridge, the walker’s bank and the progress in its save. Eighteen joins the crew album once the Nines have opened the bridge and Eighteen has raised and lowered it whole.
 
+## Twenty’s garden path
+
+After Eighteen’s bridge opens both ways, the map room offers **N · Visit Twenty’s garden path**. Ten stepping stones run between the wind leaves and the water rill. Twenty is drawn as two Tens side by side with apricot frames, four columns of five. **J** splits Twenty into two Tens: 10 + 10 = 20. **1** and **2** send a Ten to the wind-leaves end or the rill end. With a Ten at its end, the Navigator records that voice with **Q** (wind) or **E** (rill), and the Ten lays its pattern along a ten-mark strip beside the path. The wind rustles every 2 stones and the rill splashes every 5, so the rustle and the splash fall together on exactly one stone in ten. A gold marker hangs over that stone. **A** slides the wind strip one stone, and **Z**/**X** slide the rill strip. **L** plays both voices along the stones. When both patterns start on the first stone and the trail has been heard, **P** keeps it. **J** rejoins Twenty, and **T** walks the kept trail there and back: ten beats and ten more. The overlook gate opens, and Twenty joins the crew album.
+
 ## Play either sibling’s opening
 
 Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)
@@ -130,10 +134,10 @@ It opens a live Metal window, walks the camera to the concourse, and uses the ga
 
 ```bash
 bash Tools/play-mac.sh --prepare-only
-python3 Tools/review-journey.py /tmp/lore-journey --through eighteen
+python3 Tools/review-journey.py /tmp/lore-journey --through twenty
 ```
 
-A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay, Fifteen's quay workbench and Eighteen's lock bridge. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
+A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay, Fifteen's quay workbench, Eighteen's lock bridge and Twenty's garden path. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. The journey's film stops after 480 seconds (`CabReviewLimit` in `CoastPlayRecording.cpp`); through Twenty it runs about 305 seconds, so raise the limit as chapters are added. Run one review at a time: each game uses several gigabytes of memory.
 
 ## Package a development build for iPad
 

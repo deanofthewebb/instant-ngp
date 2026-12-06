@@ -5,6 +5,7 @@
 #include "CoastTwelveCrane.h"
 #include "CoastFifteenHarbor.h"
 #include "CoastEighteenLock.h"
+#include "CoastTwentyGarden.h"
 #include "CoastSaveSlot.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -202,6 +203,10 @@ bool ACoastMapRoom::Available(EAction A) const
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
             ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
             ACoastFifteenHarbor::HasSavedExhibit();
+    case EAction::Garden:
+        return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
+            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
+            ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge();
     case EAction::DialLeft: case EAction::DialRight: case EAction::Read: return Progress.Stage==EStage::Scan;
     case EAction::Split: return Progress.Stage==EStage::Shutter;
     case EAction::Reach: return Progress.Stage==EStage::Shutter && !Progress.Split;
@@ -225,6 +230,7 @@ void ACoastMapRoom::Use(EAction A)
     case EAction::Crane: ACoastTwelveCrane::Enter(*this); return;
     case EAction::Harbor: ACoastFifteenHarbor::Enter(*this); return;
     case EAction::Bridge: ACoastEighteenLock::Enter(*this); return;
+    case EAction::Garden: ACoastTwentyGarden::Enter(*this); return;
     case EAction::DialLeft: case EAction::DialRight: Progress.TurnDial(A==EAction::DialLeft ? -1 : 1); SoundInstrument(ESound::Detent); break;
     case EAction::Read:
         if (!Progress.ReadPort())
@@ -332,7 +338,9 @@ FText ACoastMapRoom::Instruction() const
                 (ACoastTwelveCrane::HasSavedCrates() ?
                     (ACoastFifteenHarbor::HasSavedExhibit() ?
                         (ACoastEighteenLock::HasSavedBridge() ?
-                            LOCTEXT("HomeYardBridge","Fifteen's portable harbor rides the quay cart, and Eighteen's bridge joins the market to the garden.") :
+                            (ACoastTwentyGarden::HasSavedTrail() ?
+                                LOCTEXT("HomeYardGarden","Eighteen's bridge joins the market to the garden, and the garden keeps its two voices. The overlook gate is open.") :
+                                LOCTEXT("HomeYardBridge","Eighteen's bridge joins the market to the garden. Twenty is waiting on the garden sound path.")) :
                             LOCTEXT("HomeYardHarbor","Fifteen's portable harbor rides the quay cart. Eighteen is waiting at the dry lock between the market and the garden.")) :
                         LOCTEXT("HomeYardCrates","Twelve's crates stand across the loading bay. Fifteen is packing a portable harbor at the quay workbench.")) :
                     LOCTEXT("HomeYardDuet","Nine keeps your harbor phrase and Ten keeps both verses. Twelve is waiting beside a little crane in the dry loading bay.")) :

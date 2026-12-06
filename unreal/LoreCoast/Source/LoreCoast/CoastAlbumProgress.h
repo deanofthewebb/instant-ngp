@@ -14,12 +14,13 @@ enum class ECoastAlbumEntryState
     AtTheWindows,
     AtTheCrane,
     AtTheWorkbench,
-    AtTheLock
+    AtTheLock,
+    AtTheGarden
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
-    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false) noexcept
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false, bool bHasTwenty = false) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -48,5 +49,8 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     // Eighteen waits at the dry lock once Fifteen's exhibit is confirmed.
     if (Number == 18 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen)
         return bHasEighteen ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheLock;
+    // Twenty waits on the garden sound path once Eighteen's bridge opens both ways.
+    if (Number == 20 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen && bHasEighteen)
+        return bHasTwenty ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheGarden;
     return ECoastAlbumEntryState::Story;
 }
