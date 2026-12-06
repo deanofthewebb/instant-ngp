@@ -8,7 +8,9 @@ The owner rejected the Godot world treatment and requested Unreal gameplay rende
 
 Epic Games Launcher was present and opened to its sign-in screen. The installed-engine manifest was empty. Xcode's Metal compiler component was missing initially. Local installed Metal Toolchain 17F109 with Xcode and verified it by compiling an iOS Metal shader and linking a metallib. The standalone C++ arithmetic test passed. The Unreal Editor build, imported materials, recorded gameplay, and iPad frame times still require verification. The first device pass needs the specific iPad model and OS.
 
-Epic sign-in subsequently succeeded. Local selected the Mac 5.8.0 installer. The current [Unreal play instructions](../unreal/LoreCoast/README.md) cover the approach, concourse and player-operated lantern. Apple Clang with AddressSanitizer and UndefinedBehaviorSanitizer passed the revised interaction and cell-clearance tests at `e82da1b`. [One's studio study](art-reviews/005-one-study/README.md) records the source measurements and the review questions for her first static mesh.
+Epic sign-in succeeded. The launcher now offers Mac **5.8.4** and is open at install options. Epic's build manifest lists 43.721 GB for the core editor and 4.203 GB more for the iOS platform. The volume had approximately 32 GB free at the local check. The installation needs a larger destination or additional free space for both the engine and build products.
+
+The [Unreal play instructions](../unreal/LoreCoast/README.md) cover the passenger hall, player-operated lantern, gameplay capture and iPad packaging. At `86d1514`, Apple Clang with AddressSanitizer and UndefinedBehaviorSanitizer passed both adjacent pairs, both split directions and both station orders. [One's studio study](art-reviews/005-one-study/README.md) and the [revised smile](art-reviews/005-one-study/smile-revision.md) remain open for owner review.
 
 Once the signed iPad development build exists, Epic's 5.8 workflow can launch that build on a registered Apple Silicon Mac through **Designed for iPad**. Use that run for layout, input and mobile rendering review. Use the physical iPad for frame times, touch ergonomics and thermal behavior. [Epic's Designed for iPad workflow](https://dev.epicgames.com/documentation/unreal-engine/test-on-mac-with-designed-for-ipad-in-unreal-engine?application_version=5.8)
 
@@ -16,7 +18,7 @@ Once the signed iPad development build exists, Epic's 5.8 workflow can launch th
 
 The Apple team is **DEAN MARQUEL WEBB** (`X5Q5HSR36P`). Keychain reported valid Apple Development and Apple Distribution signing identities. The distribution profiles for PrintPilot and ScanFold identify the same team. The certificates and inspected profiles expire July 31, 2027. The membership renewal date and current App Store Connect role have not been checked online.
 
-The Mac runs macOS 26.5 on Apple M4 with Xcode 26.6 (17F113), the iOS 26.5 SDK, and Godot 4.7.2 stable. The local Godot template directory contained the macOS template only. An iOS export requires the matching 4.7.2 iOS template. Lore Coast's bundle ID is still a placeholder. No Lore Coast provisioning profile was found locally, and a registered App ID or App Store Connect record for this game has yet to be verified.
+The Mac runs macOS 26.5 on Apple M4 with Xcode 26.6 (17F113) and the iOS 26.5 SDK. The Unreal development target uses `com.deanwebb.LoreCoast` with automatic signing for this team. No installed development profile covered this ID when inspected. The registered App ID, successful provisioning and App Store Connect record for Lore Coast still require verification. [Development packaging command](../unreal/LoreCoast/Tools/package-ipad.py)
 
 ## PrintPilot release workflow
 
