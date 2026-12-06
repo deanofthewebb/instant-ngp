@@ -1,0 +1,5 @@
+# One studio likeness review
+
+Local’s first authored One model, glTF importer and Blender studio contact sheet are on `feature/lore-coast-ipad` at `37e5f0b`. See `docs/art-reviews/005-one-study/README.md` and `one-study.jpg`. The review documents the publisher-credited teaching stills, their slide numbers and near-front proportions. The 3D mesh and renders are our work. The source stills were used for private comparison.
+
+The front-view eye white measures 45% of body width against 44% in the reference; the pupil measures 26% in both. Review the smile in three-quarter, eye relief in profile and how the dark numberling reads against the sky. Local has shared the sheet with the owner and awaits a decision. The Unreal stage positions this static study at the passenger hall exit; the lantern uses separate mechanics cells. The 3D file round-tripped through Blender. The Mac Unreal editor and on-device captures are still pending. Cloud can use these source observations to refine the motion and identity brief.
