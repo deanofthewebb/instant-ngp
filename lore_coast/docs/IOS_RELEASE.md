@@ -12,6 +12,8 @@ The official Godot 4.7.2 export archive was downloaded and checked against its p
 /workspace/.local/share/godot/export_templates/4.7.2.stable/ios.zip
 ```
 
+A Linux export check generated an unsigned Xcode project and game pack using a temporary identifier. Keep the matching official `ios.zip` in Godot’s standard template directory and mobile ETC2/ASTC texture import enabled. Apple signing and device installation require a separate Mac run.
+
 The checked-in bundle identifier is a placeholder. The Apple Team ID is intentionally blank. Neither the project nor the helper stores signing certificates, account passwords, or App Store Connect API keys.
 
 ## Export the Xcode project
