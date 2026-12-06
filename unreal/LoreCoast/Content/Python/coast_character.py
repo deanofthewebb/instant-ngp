@@ -88,11 +88,11 @@ def import_one():
         import_mesh(path, hashlib.sha256(part).hexdigest(), materials, bounds_cm)
 
 
-def import_mesh(source, digest, materials, bounds_cm):
+def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
     import unreal
 
     name = source.stem
-    package = f"{DESTINATION}/{name}"
+    package = f"{destination}/{name}"
     assets = unreal.EditorAssetLibrary
     mesh = assets.load_asset(package) if assets.does_asset_exist(package) else None
     if mesh is not None and not isinstance(mesh, unreal.StaticMesh):
@@ -113,7 +113,7 @@ def import_mesh(source, digest, materials, bounds_cm):
         options.add_pipeline(gltf_pipeline)
         task = unreal.AssetImportTask()
         task.filename = str(source)
-        task.destination_path = DESTINATION
+        task.destination_path = destination
         task.automated = True
         task.replace_existing = mesh is not None
         task.save = True
@@ -128,15 +128,15 @@ def import_mesh(source, digest, materials, bounds_cm):
     # face, pupil and numeral. Empty/default slots can look plausible at a glance.
     slots = mesh.get_editor_property("static_materials")
     if len(slots) != len(materials):
-        raise RuntimeError(f"One imported with {len(slots)} material slots; expected {len(materials)}")
+        raise RuntimeError(f"{name} imported with {len(slots)} material slots; expected {len(materials)}")
     for slot in slots:
         material = slot.get_editor_property("material_interface")
-        if not material or not material.get_path_name().startswith(DESTINATION + "/"):
-            raise RuntimeError(f"One is missing its authored material for {slot.material_slot_name}")
+        if not material or not material.get_path_name().startswith(destination + "/"):
+            raise RuntimeError(f"{name} is missing its authored material for {slot.material_slot_name}")
     bounds = mesh.get_bounding_box()
     if abs(bounds.min.z - bounds_cm[0]) > 1. or abs(bounds.max.z - bounds_cm[1]) > 1.:
-        raise RuntimeError(f"One has incorrect imported scale or pivot; expected vertical bounds {bounds_cm} cm")
+        raise RuntimeError(f"{name} has incorrect imported scale or pivot; expected vertical bounds {bounds_cm} cm")
     assets.set_metadata_tag(mesh, "CoastSourceSHA256", digest)
     if not assets.save_loaded_asset(mesh, only_if_is_dirty=False):
         raise RuntimeError(f"Could not save {package}")
-    unreal.log(f"Lore Coast One mesh ready: {package} ({len(slots)} material slots)")
+    unreal.log(f"Lore Coast character mesh ready: {package} ({len(slots)} material slots)")

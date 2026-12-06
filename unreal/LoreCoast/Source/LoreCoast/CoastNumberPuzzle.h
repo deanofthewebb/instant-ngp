@@ -90,6 +90,25 @@ struct FCoastNumberPuzzle
         float OneWeight;
     };
 
+    struct FStudyBlend
+    {
+        float Motion;
+        float Weight;
+        bool FromPrevious;
+    };
+
+    // Pack away the outgoing group's shoes, face and headwear while its cells
+    // are stationary. Raise the new group only after the original unit path ends.
+    FStudyBlend StudyBlend(const FCoastNumberPuzzle& Before, float Progress) const
+    {
+        if (StackHeight == Before.StackHeight) return {Progress, 1.f, false};
+        constexpr float Settle = .16f;
+        if (Progress < Settle) return {0.f, 1.f - Ease(Progress / Settle), true};
+        if (Progress > 1.f - Settle)
+            return {1.f, Ease((Progress - 1.f + Settle) / Settle), false};
+        return {(Progress - Settle) / (1.f - 2.f * Settle), 0.f, false};
+    }
+
     FVisualPose VisualPose(const FCoastNumberPuzzle& Before, int Id, float Progress) const
     {
         // Fold the authored face, limbs and numeral into their own persistent

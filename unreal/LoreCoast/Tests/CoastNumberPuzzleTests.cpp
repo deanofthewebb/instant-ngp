@@ -74,11 +74,26 @@ void VerifyTransition(const Puzzle& Before, const Puzzle& After)
     for (int Frame = 0; Frame <= 1000; ++Frame)
     {
         const float Progress = static_cast<float>(Frame) / 1000.0f;
-        VerifyArtPose(Before, After, Progress);
+        const auto Blend = After.StudyBlend(Before, Progress);
+        const auto& Source = Blend.FromPrevious ? Before : After;
+        assert(Blend.Weight >= -Tolerance && Blend.Weight <= 1.f + Tolerance);
+        if (Before.StackHeight != After.StackHeight && Blend.Weight > 0)
+            assert(Blend.Motion == 0.f || Blend.Motion == 1.f);
+        VerifyArtPose(Before, After, Blend.Motion);
         std::array<Cell, Puzzle::UnitCount> Cells;
         for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
         {
-            Cells[Id] = After.MovingCell(Before, Id, Progress);
+            const auto Pose = After.VisualPose(Before, Id, Blend.Motion);
+            Cells[Id] = Pose.Cell;
+            if (!Source.IsLooseOne(Id))
+            {
+                // Two's shoe sole is 3 mm above its import pivot. Three's is 2 mm.
+                const float Sole = Source.StackHeight == 2 ? .3f : .2f;
+                Cells[Id].Z += (42.f - Sole) * Blend.Weight;
+                const auto Base = After.VisualPose(Before, 0, Blend.Motion).Cell;
+                assert(std::abs(Pose.Cell.Z - Base.Z - Source.StackRank(Id)*80.f) < Tolerance || Blend.Weight == 0);
+            }
+            else Cells[Id].Z += Puzzle::OneBodyBase * Pose.OneWeight;
             assert(Cells[Id].Z >= Puzzle::CellSize / 2.0f);
             // The full sweep of the handle, its housing and lit globe, the
             // overhead return, and the post from the actual encounter actor.
@@ -89,8 +104,8 @@ void VerifyTransition(const Puzzle& Before, const Puzzle& After)
             // Also check the raised stations, including travel after placement.
             assert(ClearsBox(Cells[Id], {-160,92,3}, {67,61,3}));
             assert(ClearsBox(Cells[Id], {160,92,3}, {74,69,3}));
-            if (Frame == 0) assert(SamePosition(Cells[Id], Before.GetCell(Id)));
-            if (Frame == 1000) assert(SamePosition(Cells[Id], After.GetCell(Id)));
+            if (Frame == 0) assert(SamePosition(Pose.Cell, Before.GetCell(Id)));
+            if (Frame == 1000) assert(SamePosition(Pose.Cell, After.GetCell(Id)));
             for (int Earlier = 0; Earlier < Id; ++Earlier)
             {
                 const auto A = Cells[Earlier];

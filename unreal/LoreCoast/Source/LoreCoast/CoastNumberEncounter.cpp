@@ -90,6 +90,10 @@ ACoastNumberEncounter::ACoastNumberEncounter()
         Numberlings.Add(Numeral);
     }
 
+    TwoFeatures = MakePart(TEXT("TwoStudyFeatures"), nullptr, FVector::ZeroVector, FVector(100));
+    ThreeFeatures = MakePart(TEXT("ThreeStudyFeatures"), nullptr, FVector::ZeroVector, FVector(100));
+    ThreeLeverArm = MakePart(TEXT("ThreeStudyLeverArm"), nullptr, FVector::ZeroVector, FVector(100));
+
     DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(-PadX, PadY, 3), FVector(134, 122, 6));
     SingleContact = MakePart(TEXT("SingleContact"), Cylinder.Object, FVector(PadX, PadY, 3), FVector(148, 138, 6));
     // Markings are in front of the footprint, visible with a group on the pad.
@@ -133,6 +137,7 @@ void ACoastNumberEncounter::BeginPlay()
 {
     Super::BeginPlay();
     LoadReviewedOne();
+    LoadGroupStudies();
     const TCHAR* FinishPath = TEXT("/Game/Coast/Materials/M_CoastFinish");
     if (FPackageName::DoesPackageExist(FinishPath))
     {
@@ -156,6 +161,7 @@ void ACoastNumberEncounter::LoadReviewedOne()
     bHasReviewedOne = Body && Detail;
     if (!bHasReviewedOne) return;
 
+    SoloCell = Body;
     const FVector Front = Detail->GetBoundingBox().GetCenter();
     const double ImportYaw = FMath::RadiansToDegrees(FMath::Atan2(Front.Y, Front.X));
     AisleFacing = FRotator(0, -90.0 - ImportYaw, 0);
@@ -171,22 +177,115 @@ void ACoastNumberEncounter::LoadReviewedOne()
     }
 }
 
-void ACoastNumberEncounter::PoseUnit(int32 Id, FCoastNumberPuzzle::FVisualPose Pose)
+void ACoastNumberEncounter::LoadGroupStudies()
+{
+    auto Load = [](const TCHAR* Character, const TCHAR* Part) -> UStaticMesh*
+    {
+        const FString Name = FString::Printf(TEXT("SM_Coast%s_Study01_%s"), Character, Part);
+        const FString Package = FString::Printf(TEXT("/Game/Coast/Characters/%s/%s"), Character, *Name);
+        return FPackageName::DoesPackageExist(Package)
+            ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name)) : nullptr;
+    };
+    TwoCell = Load(TEXT("Two"), TEXT("Cell"));
+    TwoFeatures->SetStaticMesh(Load(TEXT("Two"), TEXT("Features")));
+    ThreeCell = Load(TEXT("Three"), TEXT("Cell"));
+    ThreeFeatures->SetStaticMesh(Load(TEXT("Three"), TEXT("Features")));
+    ThreeLeverArm->SetStaticMesh(Load(TEXT("Three"), TEXT("LeverArm")));
+    if (!bHasReviewedOne || !TwoFeatures->GetStaticMesh()) TwoCell = nullptr;
+    if (!bHasReviewedOne || !ThreeFeatures->GetStaticMesh() || !ThreeLeverArm->GetStaticMesh()) ThreeCell = nullptr;
+    for (auto* Part : {TwoFeatures.Get(), ThreeFeatures.Get(), ThreeLeverArm.Get()})
+    {
+        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetVisibility(false);
+    }
+}
+
+void ACoastNumberEncounter::PoseStudy(float Progress)
+{
+    const auto Blend = Puzzle.StudyBlend(Previous, Progress);
+    const auto& Group = Blend.FromPrevious ? Previous : Puzzle;
+    auto* Cell = Group.StackHeight == 2 ? TwoCell.Get() : Group.StackHeight == 3 ? ThreeCell.Get() : nullptr;
+    auto* Detail = Group.StackHeight == 2 ? TwoFeatures.Get() : ThreeFeatures.Get();
+    const bool bShow = Cell && Blend.Weight > 0.f;
+    const float SoleHeight = Cell ? Detail->GetStaticMesh()->GetBoundingBox().Min.Z : 0.f;
+    for (int32 Id = 0; Id < Units.Num(); ++Id)
+    {
+        const auto Pose = Puzzle.VisualPose(Previous, Id, Blend.Motion);
+        PoseUnit(Id, Pose, bShow && !Group.IsLooseOne(Id) ? Cell : nullptr, Blend.Weight, SoleHeight);
+    }
+    TwoFeatures->SetVisibility(bShow && Group.StackHeight == 2);
+    ThreeFeatures->SetVisibility(bShow && Group.StackHeight == 3);
+    ThreeLeverArm->SetVisibility(ThreeFeatures->IsVisible());
+    if (!bShow) return;
+    const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.f + SoleHeight * Blend.Weight);
+    const FRotator StudyFacing(0, FMath::GridSnap(AisleFacing.Yaw, 90.0), 0);
+    Detail->SetRelativeLocationAndRotation(Sole, StudyFacing);
+    Detail->SetRelativeScale3D(FVector(Blend.Weight));
+    if (Group.StackHeight == 3 && !bOperatingLever)
+        ThreeLeverArm->SetRelativeTransform(Detail->GetRelativeTransform());
+}
+
+void ACoastNumberEncounter::PoseUnit(int32 Id, FCoastNumberPuzzle::FVisualPose Pose,
+                                     UStaticMesh* StudyCell, float StudyWeight, float SoleHeight)
 {
     FVector Floor = EnginePosition(Pose.Cell);
     Units[Id]->SetRelativeLocation(Floor);
     if (!bHasReviewedOne) return;
     Floor.Z -= UnitSize / 2.0f;
-    // Both imports retain the original sole pivot. Scale only the features;
-    // their feet stay on the support while the 80 cm body settles over them.
     const float Weight = Pose.OneWeight;
-    Bodies[Id]->SetRelativeLocation(Floor - FVector(0, 0, FCoastNumberPuzzle::OneBodyBase * (1.0f - Weight)));
+    auto* Body = Bodies[Id].Get();
+    UStaticMesh* Required = StudyCell ? StudyCell : SoloCell.Get();
+    if (Body->GetStaticMesh() != Required)
+    {
+        Body->SetStaticMesh(Required);
+        Body->SetMaterial(0, nullptr);
+        Body->SetRelativeRotation(StudyCell ? FRotator(0, FMath::GridSnap(AisleFacing.Yaw, 90.0), 0) : AisleFacing);
+    }
+    // Each source cell has its grounded pivot below its bottom surface.
+    // The feet and body gain the same height as the group details unfold.
+    const float Base = StudyCell ? float(StudyCell->GetBoundingBox().Min.Z) : FCoastNumberPuzzle::OneBodyBase;
+    const float Offset = StudyCell ? Base * (1.f - StudyWeight) + SoleHeight * StudyWeight : Base * (1.f - Weight);
+    Body->SetRelativeLocation(Floor - FVector(0, 0, Offset));
     Features[Id]->SetRelativeLocation(Floor);
     Features[Id]->SetRelativeScale3D(FVector(Weight));
-    Features[Id]->SetVisibility(Weight > 0.0f);
-    Seams[Id]->SetVisibility(Weight == 0.0f);
-    if (Weight > 0.0f && Bodies[Id]->GetMaterial(0) != Bodies[Id]->GetStaticMesh()->GetMaterial(0))
-        Bodies[Id]->SetMaterial(0, nullptr);
+    Features[Id]->SetVisibility(Weight > 0.f);
+    Seams[Id]->SetVisibility(Weight == 0.f && !StudyCell);
+    if ((Weight > 0.f || StudyCell) && Body->GetMaterial(0) != Required->GetMaterial(0))
+        Body->SetMaterial(0, nullptr);
+}
+
+bool ACoastNumberEncounter::HasStudyGroupPose(int32 ExpectedHeight) const
+{
+    if (Puzzle.StackHeight != ExpectedHeight || (ExpectedHeight != 2 && ExpectedHeight != 3)) return false;
+    const auto* Cell = ExpectedHeight == 2 ? TwoCell.Get() : ThreeCell.Get();
+    const auto* Detail = ExpectedHeight == 2 ? TwoFeatures.Get() : ThreeFeatures.Get();
+    if (!Cell || !Detail->IsVisible() || !Detail->GetStaticMesh() ||
+        !Detail->GetRelativeScale3D().Equals(FVector::OneVector, .001)) return false;
+    if (ExpectedHeight == 3)
+    {
+        if (!ThreeLeverArm->IsVisible() || !ThreeLeverArm->GetStaticMesh()) return false;
+        if (bOperatingLever && ReachHand->IsVisible())
+        {
+            const FVector PalmInMesh = Detail->GetRelativeTransform().InverseTransformPosition(
+                StudyArmPoint(46.8f, -20.9f, 143.4f));
+            const FVector DrawnPalm = ThreeLeverArm->GetRelativeTransform().TransformPosition(PalmInMesh);
+            if (!DrawnPalm.Equals(ReachHand->GetRelativeLocation(), .1) || ReachArm->IsVisible()) return false;
+        }
+    }
+    const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize/2.f);
+    const float MeshFloor = Detail->GetStaticMesh()->GetBoundingBox().Min.Z;
+    if (!(Detail->GetRelativeLocation() + FVector(0,0,MeshFloor)).Equals(Sole,.04)) return false;
+    int32 Count = 0;
+    for (int32 Id = 0; Id < Units.Num(); ++Id)
+    {
+        if (Puzzle.IsLooseOne(Id)) continue;
+        const auto* Body = Bodies[Id].Get();
+        const FVector Expected = Sole + FVector(0, 0, Puzzle.StackRank(Id)*UnitSize - MeshFloor);
+        if (!Body->IsVisible() || Body->GetStaticMesh() != Cell || !Body->GetRelativeLocation().Equals(Expected,.04)
+            || Seams[Id]->IsVisible() || Numberlings[Id]->IsVisible()) return false;
+        ++Count;
+    }
+    return Count == ExpectedHeight;
 }
 
 FVector ACoastNumberEncounter::DockedOneOrigin() const
@@ -233,8 +332,9 @@ bool ACoastNumberEncounter::HasReviewedOnePose(int32 ExpectedLooseOnes) const
         {
             const FVector GroundedCell = Units[Id]->GetRelativeLocation() -
                 FVector(0, 0, UnitSize / 2.0f + FCoastNumberPuzzle::OneBodyBase);
-            if (Puzzle.IsLooseOne(Id) || !Seams[Id]->IsVisible() ||
-                !Bodies[Id]->GetRelativeLocation().Equals(GroundedCell, 0.01)) return false;
+            if (Puzzle.IsLooseOne(Id)) return false;
+            if (Bodies[Id]->GetStaticMesh() == SoloCell.Get() &&
+                (!Seams[Id]->IsVisible() || !Bodies[Id]->GetRelativeLocation().Equals(GroundedCell, .01))) return false;
         }
     }
     return Count == ExpectedLooseOnes;
@@ -344,6 +444,26 @@ void ACoastNumberEncounter::StartMove()
     SetActorTickEnabled(true);
 }
 
+FVector ACoastNumberEncounter::StudyArmPoint(float SideCm, float ForwardCm, float HeightCm) const
+{
+    // The hand-on-hip arm is on the lever side. Interchange may orient the imported
+    // horizontal axes differently, so recover its side from the actual imported arm.
+    const FVector Center = ThreeFeatures->GetRelativeRotation().RotateVector(
+        ThreeLeverArm->GetStaticMesh()->GetBoundingBox().GetCenter());
+    return ThreeFeatures->GetRelativeLocation() + FVector(FMath::Sign(Center.X) * SideCm, ForwardCm, HeightCm);
+}
+
+void ACoastNumberEncounter::PoseLeverArm(const FVector& Hand, const FVector& Joint, const FVector& RestHand)
+{
+    const FVector RestSpan = RestHand - Joint;
+    const FVector Span = Hand - Joint;
+    const double Stretch = Span.Size() / RestSpan.Size();
+    const FQuat Swing = FQuat::FindBetweenNormals(RestSpan.GetSafeNormal(), Span.GetSafeNormal());
+    const FVector Origin = Joint - Swing.RotateVector((Joint - ThreeFeatures->GetRelativeLocation()) * Stretch);
+    ThreeLeverArm->SetRelativeLocationAndRotation(Origin, Swing * ThreeFeatures->GetRelativeRotation().Quaternion());
+    ThreeLeverArm->SetRelativeScale3D(FVector(Stretch));
+}
+
 void ACoastNumberEncounter::AnimateReach(float Progress)
 {
     const float Extend = FMath::SmoothStep(0.0f, 0.40f, Progress);
@@ -352,16 +472,36 @@ void ACoastNumberEncounter::AnimateReach(float Progress)
     LeverPivot->SetRelativeRotation(FRotator(32.0f * Pull, 0, 0));
 
     const FVector Grip = LeverAnchor + LeverPivot->GetRelativeRotation().RotateVector(FVector(-26, 0, 0));
-    const FVector Hand = FMath::Lerp(Shoulder, Grip, Extend * (1.0f - Withdraw));
-    const FVector Span = Hand - Shoulder;
-    ReachArm->SetVisibility(Span.SizeSquared() > 1.0f);
+    const bool bStudy = ThreeFeatures->IsVisible();
+    const FVector Joint = bStudy ? StudyArmPoint(36.7f, -.6f, 185.f) : Shoulder;
+    const FVector RestHand = bStudy ? StudyArmPoint(46.8f, -20.9f, 143.4f) : Shoulder;
+    const float Amount = Extend * (1.f - Withdraw);
+    FVector Hand = FMath::Lerp(RestHand, Grip, Amount);
+    if (bStudy)
+    {
+        // Swing the arm around its shoulder at its changing reach length. A straight
+        // interpolation would shrink the bent arm as its palm passed the shoulder.
+        const FVector Rest = RestHand - Joint, Target = Grip - Joint;
+        const FQuat Arc = FQuat::FindBetweenNormals(Rest.GetSafeNormal(), Target.GetSafeNormal());
+        const FQuat Swing = FQuat::Slerp(FQuat::Identity, Arc, Amount);
+        Hand = Joint + Swing.RotateVector(Rest.GetSafeNormal()) * FMath::Lerp(Rest.Size(), Target.Size(), Amount);
+    }
+    const FVector Span = Hand - Joint;
+    ReachArm->SetVisibility(!bStudy && Span.SizeSquared() > 1.0f);
+    // The capture contact anchor follows the middle of the authored palm. Only the
+    // fallback needs a separate sphere, which would double the hand on the real mesh.
+    if (bStudy) ReachHand->SetStaticMesh(nullptr);
     ReachHand->SetVisibility(Progress > 0.0f && Progress < 1.0f);
     ReachHand->SetRelativeLocation(Hand);
-    if (!Span.IsNearlyZero())
+    if (bStudy)
     {
-        ReachArm->SetRelativeLocation((Shoulder + Hand) * 0.5);
+        PoseLeverArm(Hand, Joint, RestHand);
+    }
+    else if (!Span.IsNearlyZero())
+    {
+        ReachArm->SetRelativeLocation((Joint + Hand) * .5f);
         ReachArm->SetRelativeRotation(FRotationMatrix::MakeFromZ(Span).Rotator());
-        ReachArm->SetRelativeScale3D(FVector(0.08, 0.08, Span.Size() / 100.0));
+        ReachArm->SetRelativeScale3D(FVector(.08, .08, Span.Size() / 100.));
     }
     if (Progress >= 0.70f && Puzzle.Reach())
     {
@@ -379,10 +519,7 @@ void ACoastNumberEncounter::Tick(float DeltaSeconds)
     }
     else
     {
-        for (int32 Index = 0; Index < Units.Num(); ++Index)
-        {
-            PoseUnit(Index, Puzzle.VisualPose(Previous, Index, MoveProgress));
-        }
+        PoseStudy(MoveProgress);
     }
     if (MoveProgress >= 1.0f)
     {
@@ -412,6 +549,9 @@ void ACoastNumberEncounter::SetColor(UStaticMeshComponent* Mesh, FLinearColor Co
 
 void ACoastNumberEncounter::ShowResult()
 {
+    PoseStudy(1.f);
+    const bool bShowGroup = Puzzle.StackHeight == 2 ? TwoFeatures->IsVisible() :
+        Puzzle.StackHeight == 3 && ThreeFeatures->IsVisible();
     const FLinearColor StackColor = Puzzle.StackHeight == 1 ? Red :
         (Puzzle.StackHeight == 2 ? Orange : Yellow);
     for (int32 Index = 0; Index < Units.Num(); ++Index)
@@ -419,13 +559,12 @@ void ACoastNumberEncounter::ShowResult()
         const int Rank = Puzzle.StackRank(Index);
         const bool bInStack = Rank < Puzzle.StackHeight;
         const bool bOne = Puzzle.IsLooseOne(Index);
-        PoseUnit(Index, {Puzzle.GetCell(Index), bOne ? 1.0f : 0.0f});
-        if (!bHasReviewedOne || !bOne)
+        if ((!bHasReviewedOne || !bOne) && !(bInStack && bShowGroup))
             SetColor(bHasReviewedOne ? Bodies[Index].Get() : Units[Index].Get(), bInStack ? StackColor : Red);
         UTextRenderComponent* Numeral = Numberlings[Index];
         Numeral->SetRelativeLocation(GetUnitPosition(Index) + FVector(0, -41, UnitSize * 0.5f + 19));
         Numeral->SetText(FText::AsNumber(bInStack ? Puzzle.StackHeight : 1));
-        Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1 && !(bHasReviewedOne && bOne));
+        Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1 && !(bHasReviewedOne && bOne) && !(bInStack && bShowGroup));
     }
 
     const FLinearColor LampColor = Puzzle.bFerryCalled ? FLinearColor(FColor(255, 207, 142)) :
@@ -439,7 +578,7 @@ void ACoastNumberEncounter::ShowResult()
     }
     SetColor(LeverGrip, FLinearColor(0.82f, 0.28f, 0.06f));
     SetColor(ReachArm, Yellow);
-    SetColor(ReachHand, Yellow);
+    if (ReachHand->GetStaticMesh()) SetColor(ReachHand, Yellow);
     SetColor(Lantern, LampColor);
     if (auto* Lens = Cast<UMaterialInstanceDynamic>(Lantern->GetMaterial(0)))
         Lens->SetScalarParameterValue(TEXT("Glow"), Puzzle.bLanternReached ? 2.6f : 0.f);

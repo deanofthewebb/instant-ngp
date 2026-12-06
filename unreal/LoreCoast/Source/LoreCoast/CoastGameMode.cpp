@@ -87,7 +87,7 @@ void ACoastViewPawn::UpdateView()
     // view settles from its distant horizon onto the signal behind the units.
     SetActorLocationAndRotation(FVector(FeetXY.X, FeetXY.Y, 0), FRotator::ZeroRotator);
     const double Approach = FMath::Clamp((-FeetXY.Y - 700.0) / 1500.0, 0.0, 1.0);
-    const FVector LookAt(0, 0, FMath::Lerp(116.0, 278.0, Approach));
+    const FVector LookAt(0, 0, FMath::Lerp(165.0, 278.0, Approach));
     PierCamera->SetWorldRotation((LookAt - PierCamera->GetComponentLocation()).Rotation());
 }
 

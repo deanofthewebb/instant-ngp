@@ -1,6 +1,8 @@
 # Three · performer study 01
 
-**Awaiting owner review.** Three holds one hand on her hip and lifts the other to address the audience. The three gold tips, red buttons and separate yellow blocks stay visible in the front and three-quarter views. The profile exposes the depth of her eyes, lips and cap. These are studio stills from a fresh Blender import of the [authored GLB](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastThree_Study01.glb).
+**Owner selected this face for performance testing.** On December 5, 2026, the owner said **“Keep these faces and test their performances”** about Two and Three. The studio mesh stays at Study 01 for the gameplay test. Her lever reach, expression in motion and iPad appearance still await owner review.
+
+Three holds one hand on her hip and lifts the other to address the audience. The three gold tips, red buttons and separate yellow blocks stay visible in the front and three-quarter views. The profile exposes the depth of her eyes, lips and cap. These are studio stills from a fresh Blender import of the [authored GLB](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastThree_Study01.glb).
 
 ![Front, 32-degree three-quarter and profile views of Three on a studio sweep](three-turnaround.jpg)
 
@@ -16,7 +18,7 @@ At play distance the red crown and three buttons read first. The side glance is 
 
 ## Geometry and reproduction
 
-Three uses three 80 cm cells. The span from the underside of the lowest cell to the top of the stack is 240 cm. The eye pair spans about 72 cm across the face. The buttons measure 18 cm across. The model has one static mesh, 21,828 triangles, nine opaque material slots and no textures. Its feet are within 2 mm of the ground plane. The GLB includes the held pose and floating numeral. An expression rig, juggling animation, Unreal gameplay capture and physical iPad assessment remain open.
+Three uses three 80 cm cells. The span from the underside of the lowest cell to the top of the stack is 240 cm. The eye pair spans about 72 cm across the face. The buttons measure 18 cm across. The model has one static mesh, 21,828 triangles, nine opaque material slots and no textures. Its feet are within 2 mm of the ground plane. The GLB includes the held pose and floating numeral. The exported studio model has a held expression. A separate derived runtime arm performs the lever reach. Juggling animation, recorded performance review and physical iPad assessment remain open.
 
 The [Blender source](../../../unreal/LoreCoast/SourceArt/Characters/build_three.py) uses the same cell size and base modeling helpers as the first two cast studies. It exports the model, clears the scene and imports the written file again. The render path checks the imported mesh name, sole height and overall height before creating the studio. The three 490 × 710 px orthographic views use the same camera distance, studio lighting and color transform. The sheet arranges the original pixels left to right.
 

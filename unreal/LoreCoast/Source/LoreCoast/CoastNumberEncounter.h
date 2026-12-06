@@ -8,6 +8,7 @@
 class UMaterialInterface;
 class USceneComponent;
 class UPointLightComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
@@ -37,13 +38,19 @@ public:
     FText GetObjective() const;
     FVector DockedOneOrigin() const;
     void SetOneSignalTurn(float Amount);
+    bool HasStudyGroupPose(int32 ExpectedHeight) const;
     bool HasReviewedOnePose(int32 ExpectedLooseOnes) const;
 
 private:
     FVector GetUnitPosition(int32 Index) const;
     void StartMove();
     void LoadReviewedOne();
-    void PoseUnit(int32 Index, FCoastNumberPuzzle::FVisualPose Pose);
+    void LoadGroupStudies();
+    void PoseStudy(float Progress);
+    void PoseUnit(int32 Index, FCoastNumberPuzzle::FVisualPose Pose, UStaticMesh* StudyCell,
+        float StudyWeight, float SoleHeight);
+    FVector StudyArmPoint(float SideCm, float ForwardCm, float HeightCm) const;
+    void PoseLeverArm(const FVector& Hand, const FVector& Shoulder, const FVector& RestHand);
     void AnimateReach(float Progress);
     void ShowResult();
     void SetColor(UStaticMeshComponent* Mesh, FLinearColor Color);
@@ -53,6 +60,12 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Features;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Seams;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Numberlings;
+    UPROPERTY() TObjectPtr<UStaticMesh> SoloCell;
+    UPROPERTY() TObjectPtr<UStaticMesh> TwoCell;
+    UPROPERTY() TObjectPtr<UStaticMesh> ThreeCell;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> TwoFeatures;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreeFeatures;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreeLeverArm;
     bool bHasReviewedOne = false;
     FRotator AisleFacing = FRotator::ZeroRotator;
     FVector LookOffset = FVector::ZeroVector;
