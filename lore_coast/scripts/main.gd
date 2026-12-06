@@ -49,7 +49,8 @@ func _ready() -> void:
 	camera.current = true
 	_spawn_npcs()
 	_spawn_pickups()
-	_load_audio()
+	# Headless CI has no audio device; validate the generated WAVs separately.
+	if DisplayServer.get_name() != "headless": _load_audio()
 	hud = HUD.new()
 	add_child(hud)
 	hud.start_requested.connect(_start)
@@ -352,7 +353,5 @@ func _smoke() -> void:
 	assert(paused)
 	_resume()
 	assert(not paused)
-	for speaker in audio.values(): speaker.stop()
-	await get_tree().create_timer(0.12).timeout
 	print("COAST_SMOKE_OK: world, actors, HUD, driving entry/exit, pause, pickups")
 	get_tree().quit()

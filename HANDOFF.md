@@ -57,7 +57,7 @@ Implemented foundation:
 
 ## Cloud checks and access notes
 
-- Full project Godot import and headless scene smoke passed: scene/world/HUD construction, five NPCs, collectible initialization, buggy entry/exit and pause/resume.
+- Full project Godot import and headless scene smoke passed (audio playback is disabled under the headless display; WAV files are validated separately): scene/world/HUD construction, five NPCs, collectible initialization, buggy entry/exit and pause/resume.
 - Actor and world standalone smoke checks passed. HUD public-method construction smoke passed.
 - A windowed render attempt failed because the shell lacked display authorization (`X11 Display is not available`). No visual quality claim is based on that failed attempt; the local agent should perform the first visual review.
 - Six offline map geometry tests passed; original audio WAVs passed read-back/clipping checks.
