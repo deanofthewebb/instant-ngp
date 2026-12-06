@@ -2,6 +2,8 @@
 
 **Story and camera proposal, 5 December 2026. Awaiting owner review.** The first episode takes place at the shore lantern. Its sequel uses the same ferry dock. These are original crossover stories. The painted panels are AI-assisted concept art. The action boards track every cell through both episodes. Unreal capture and iPad testing are separate deliverables.
 
+**Casting update.** The owner selected the player’s explorer as the lead. The explorer carries the paper ferry, notices the shore signal and invites One to help. Keep the camera with that discovery, let One react, and return control before a group is chosen. The two children in the original painted boards below document the earlier staging proposal. The explorer’s personal likeness study is under local owner review.
+
 ![Four painted storyboard frames showing the terminal, a wave, the lantern and an answering wave](ferry-cut-ins.jpg)
 
 ## Why the child cares
