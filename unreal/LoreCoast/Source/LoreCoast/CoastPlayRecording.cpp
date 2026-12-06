@@ -62,6 +62,13 @@ struct FPlayRecording
     bool bFailed = false;
     bool bPrivateStory = false, bCrewFilm = false, bCameraReview = false, bLanternFilm = false, bScriptFinished = false;
     FString Actions = TEXT("seconds,action\n");
+    struct FPacingSample
+    {
+        double Seconds;
+        int32 Readbacks, Writes;
+        bool Due;
+    };
+    TArray<FPacingSample> LanternPacing;
     TArray<TFuture<bool>> Writers;
     TArray<TPair<int32, double>> Samples;
 
@@ -122,6 +129,14 @@ struct FPlayRecording
             CSV += FString::Printf(TEXT("%.6f,%s\n"), Sample.Value, *SampleName(Sample.Key));
         if (Samples.Num() < 2 || !FFileHelper::SaveStringToFile(CSV, *(Directory / TEXT("frames.csv")),
             FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
+        if (bLanternFilm)
+        {
+            FString Pacing(TEXT("seconds,pending_readbacks,pending_writes,sample_due\n"));
+            for (const FPacingSample& S : LanternPacing)
+                Pacing += FString::Printf(TEXT("%.6f,%d,%d,%d\n"), S.Seconds, S.Readbacks, S.Writes, int32(S.Due));
+            if (!FFileHelper::SaveStringToFile(Pacing, *(Directory / TEXT("pacing.csv")),
+                FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
+        }
 
         if (bPrivateStory && StopTime - StartTime < RecordingSeconds) bFailed = true;
         if (bCrewFilm || bCameraReview || bLanternFilm)
@@ -172,6 +187,8 @@ struct FPlayRecording
             const auto* Pawn = PC ? Cast<ACoastViewPawn>(PC->GetPawn()) : nullptr;
             if (!bPrivateStory && !bCrewFilm && Pawn && Pawn->IsFerryAnswerPlaying()) HoldThrough = Now + 0.4;
             const double Age = Now - StartTime;
+            if (bLanternFilm)
+                LanternPacing.Add({Age, Requested - Received, Writers.Num(), Now >= NextSample});
             if (!bCrewFilm && Pawn && HornCue < 0 && Pawn->IssuedFerryHorn()) HornCue = Age;
             const double Limit = bCameraReview ? CameraReviewLimit : RecordingSeconds + 6.;
             if (bFailed || !World.IsValid() || Age >= Limit ||

@@ -56,7 +56,9 @@ The private camera recorder samples up to 30 times per second. The exported movi
 
 Run `bash Tools/play-mac.sh -LoreCoastLanternFilm` for the default opening pair. Add `-LoreCoastOtherBank` in a new game to choose the opposite pair and fill the two signal stations in reverse order. Add `-FeatureLevelES31 -mobilepreview` for the mobile renderer on the Mac.
 
-Each run starts a fresh isolated save and frames the signal from the player’s camera. The game records the two joins, lever pull, split, station placements, ferry horn and return to play. The raw scene frames, master audio, timestamps and scripted actions are under `Saved/LoreCoastLanternFilms`. Encode the take with `python3 Tools/encode-play-recording.py <take-directory>`.
+Each run starts a fresh isolated save and frames the signal from the player’s camera. The game records the two joins, lever pull, split, station placements, ferry horn and return to play. The raw scene frames, master audio, timestamps and scripted actions are under `Saved/LoreCoastLanternFilms`. Encode the take with `python3 Tools/encode-play-recording.py <take-directory>`. The lantern take also writes `pacing.csv` with wall time, outstanding GPU readbacks, JPEG writes and whether a new picture was due on each recorder tick.
+
+Add `-LoreCoastBerthStudy` for a water inspection. After the ferry horn, the review camera holds the same view for six more seconds as the world runs, then returns to the pier. The flag applies only to the scripted lantern film.
 
 ### Record the public Five and workshop film
 

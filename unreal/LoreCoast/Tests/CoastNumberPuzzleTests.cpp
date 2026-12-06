@@ -1,5 +1,6 @@
 // Standalone test of the state and sampled paths used by the Unreal actor.
 #include "../Source/LoreCoast/CoastNumberPuzzle.h"
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -27,6 +28,44 @@ struct Box
     Cell Low, High;
 };
 
+std::array<double, 2> SignalScreenRange(Box Bounds, Cell Camera)
+{
+    // ReturnToSignal faces (0, 0, 165). Project the eight corners onto the
+    // horizontal screen axis, retaining perspective and the small upward pitch.
+    const double Horizontal = std::hypot(Camera.X, Camera.Y);
+    const double Rise = 165.0 - Camera.Z;
+    const double Length = std::hypot(Horizontal, Rise);
+    std::array<double, 8> ScreenX;
+    std::size_t I = 0;
+    for (float X : {Bounds.Low.X, Bounds.High.X})
+        for (float Y : {Bounds.Low.Y, Bounds.High.Y})
+            for (float Z : {Bounds.Low.Z, Bounds.High.Z})
+            {
+                const double DX = X - Camera.X, DY = Y - Camera.Y;
+                const double Right = (Camera.Y * DX - Camera.X * DY) / Horizontal;
+                const double Depth = (-Camera.X * DX - Camera.Y * DY + Rise * (Z - Camera.Z)) / Length;
+                assert(Depth > 0);
+                ScreenX[I++] = Right / Depth;
+            }
+    const auto Extent = std::minmax_element(ScreenX.begin(), ScreenX.end());
+    return {*Extent.first, *Extent.second};
+}
+
+void VerifyOccupiedSquareVisible(Cell WaitingOne, Cell DoubleBase)
+{
+    const Box One{{WaitingOne.X-56.81f, WaitingOne.Y-48.51f, 0},
+                  {WaitingOne.X+56.81f, WaitingOne.Y+40, 163}};
+    const Box Square{{DoubleBase.X-67, DoubleBase.Y-61, 0},
+                     {DoubleBase.X+67, DoubleBase.Y+61, 6.4f}};
+    for (Cell Camera : {Cell{155,-540,150}, Cell{219,-778,143}})
+    {
+        const auto Mask = SignalScreenRange(One, Camera);
+        const auto Pad = SignalScreenRange(Square, Camera);
+        assert(Mask[1] + .01 < Pad[0] || Pad[1] + .01 < Mask[0]);
+        assert(Mask[0] > -.637 && Mask[1] < .637); // Keep One inside the 65° view.
+    }
+}
+
 bool Separate(Box A, Box B)
 {
     return A.High.X <= B.Low.X + Tolerance || B.High.X <= A.Low.X + Tolerance ||
@@ -42,7 +81,7 @@ void VerifyArtPose(const Puzzle& Before, const Puzzle& After, float Progress)
     constexpr Box Fixtures[] = {
         {{68,-94,210},{108,-82,246}}, {{88,-102,235},{116,-74,265}},
         {{98,-92,256},{106,84,264}}, {{Puzzle::SignalPostX-4.5f,75.5f,0},{Puzzle::SignalPostX+4.5f,84.5f,264}},
-        {{-227,31,0},{-93,153,6}}, {{86,23,0},{234,161,6}}
+        {{Puzzle::DoubleContactX-67,31,0},{Puzzle::DoubleContactX+67,153,6}}, {{86,23,0},{234,161,6}}
     };
     for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
     {
@@ -109,7 +148,7 @@ void VerifyTransition(const Puzzle& Before, const Puzzle& After)
             assert(ClearsBox(Cells[Id], {102,-4,260}, {4,88,4}));
             assert(ClearsBox(Cells[Id], {Puzzle::SignalPostX,80,132}, {4.5f,4.5f,132}));
             // Also check the raised stations, including travel after placement.
-            assert(ClearsBox(Cells[Id], {-160,92,3}, {67,61,3}));
+            assert(ClearsBox(Cells[Id], {Puzzle::DoubleContactX,92,3}, {67,61,3}));
             assert(ClearsBox(Cells[Id], {160,92,3}, {74,69,3}));
             if (Frame == 0) assert(SamePosition(Pose.Cell, Before.GetCell(Id)));
             if (Frame == 1000) assert(SamePosition(Pose.Cell, After.GetCell(Id)));
@@ -164,13 +203,14 @@ void ExerciseSequence(bool OtherPair, bool OtherSplitSide, bool PlaceOneFirst)
     assert(State.IsLeftChoice() == LooseOnLeft);
     Change(State, &Puzzle::Split);
     assert(!State.bDoublePlaced && !State.bSinglePlaced && !State.bFerryCalled);
-    assert(State.GetCell(Loose).X == (LooseOnLeft ? Puzzle::ContactX : -Puzzle::ContactX));
+    assert(State.GetCell(Loose).X == (LooseOnLeft ? Puzzle::ContactX : Puzzle::RightStagingX));
     assert(State.GetCell(Partner).Z == 1.5f * Puzzle::CellSize);
 
     if (PlaceOneFirst) Change(State, &Puzzle::SwitchGroup);
     Change(State, &Puzzle::Place);
     assert(!State.Place() && !State.bFerryCalled);
     assert(State.bSinglePlaced == PlaceOneFirst && State.bDoublePlaced != PlaceOneFirst);
+    if (State.bDoublePlaced) VerifyOccupiedSquareVisible(State.GetCell(Loose), State.GetCell(0));
     for (int Id = 0; Id < Puzzle::UnitCount; ++Id)
     {
         const auto Pose = State.GetCell(Id);
@@ -192,7 +232,7 @@ void ExerciseSequence(bool OtherPair, bool OtherSplitSide, bool PlaceOneFirst)
     Change(State, &Puzzle::SwitchGroup);
     Change(State, &Puzzle::Place);
     assert(State.bFerryCalled && State.bDoublePlaced && State.bSinglePlaced);
-    assert(State.GetCell(Loose).X == Puzzle::ContactX && State.GetCell(Partner).X == -Puzzle::ContactX);
+    assert(State.GetCell(Loose).X == Puzzle::ContactX && State.GetCell(Partner).X == Puzzle::DoubleContactX);
     assert(!State.Place());
     for (auto Action : {&Puzzle::Join, &Puzzle::Split})
     {

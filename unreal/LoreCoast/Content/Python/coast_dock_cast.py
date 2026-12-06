@@ -13,7 +13,7 @@ ROLES = {
 }
 
 
-def cut_dock_parts(data, role):
+def cut_dock_parts(data, role, lantern=False):
     _, body, count, base = ROLES[role]
     gltf, binary = unpack_source(data)
     pieces = {}
@@ -45,11 +45,22 @@ def cut_dock_parts(data, role):
                 part = 'Tier1'
             else:
                 part = 'Tier2'
+            if lantern:
+                if part != f'Tier{count - 1}':
+                    continue
+                if name.endswith('_Numberling'):
+                    part = 'SignalNumber'
+                elif name == 'Two_Pupil':
+                    part = 'SignalPupils'
+                else:
+                    part = 'SignalFace'
             batches.setdefault(part, []).extend(tri)
         for part, chosen in batches.items():
             # Every transform is relative to the physical cell's own center,
             # except the lower legs, which hinge at the underside when seated.
             rank = int(part[-1]) if part.startswith('Tier') else int(part.startswith('Arm') and role == 'Three')
+            if lantern:
+                rank = count - 1
             offset = base if part == 'Feet' else base + .4 + .8 * rank
             centered = [(x, y - offset, z) for x, y, z in pos]
             pieces.setdefault(part, []).append((mat, centered, norm, chosen))
@@ -63,7 +74,11 @@ def import_dock_cast():
     generated.mkdir(parents=True, exist_ok=True)
     for role, (stem, _, _, _) in ROLES.items():
         source = project / 'SourceArt/Characters' / (stem + '.glb')
-        for name, data, materials, bounds in cut_dock_parts(source.read_bytes(), role).values():
+        original = source.read_bytes()
+        parts = cut_dock_parts(original, role)
+        if role in ('One', 'Two'):
+            parts.update(cut_dock_parts(original, role, lantern=True))
+        for name, data, materials, bounds in parts.values():
             path = generated / (name + '.glb')
             if not path.exists() or path.read_bytes() != data:
                 path.write_bytes(data)

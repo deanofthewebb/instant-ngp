@@ -27,6 +27,9 @@ struct FLanternFilm
     double Started = FPlatformTime::Seconds(), FilmStart = 0., ReadySince = 0.;
     int32 Step = 0;
     bool Alternate = false;
+    bool StudyBerth = false;
+    double BerthStart = 0.;
+    bool BerthReleased = false;
 
     bool Fail(const TCHAR* Why)
     {
@@ -61,12 +64,13 @@ struct FLanternFilm
             if (!ReadySince) ReadySince = Now;
             if (Now - ReadySince < 1.5 || !Pawn->IsAtSignal() || PC->GetViewTarget() != Pawn) return true;
             if (!LoreCoastPlayRecording::StartLanternFilm(*World)) return Fail(TEXT("Metal viewport or game mixer unavailable"));
+            if (StudyBerth) Pawn->LimitFerryReviewTo(2.98f);
             FilmStart = FPlatformTime::Seconds();
             LoreCoastPlayRecording::ScriptedAction(Alternate ? TEXT("alternate side ready") : TEXT("default side ready"));
             return true;
         }
         const double Age = Now - FilmStart;
-        if (Age >= 23.) return Fail(TEXT("Signal or ferry failed to finish"));
+        if (Age >= (StudyBerth ? 29. : 23.)) return Fail(TEXT("Signal or ferry failed to finish"));
         if (Signal.IsChangingShape()) return true;
         using S = ACoastNumberEncounter;
         struct FInput { double At; bool (S::*Ready)() const; void (S::*Do)(); const TCHAR* Name; };
@@ -96,6 +100,23 @@ struct FLanternFilm
             LoreCoastPlayRecording::ScriptedAction(Input.Name);
             ++Step;
         }
+        else if (StudyBerth && !BerthReleased)
+        {
+            // Hold the reply camera after the horn. World time and the water
+            // material keep running; only the cut's return to the pier waits.
+            if (Pawn->FerryAnswer().Seconds < 2.98f || !Pawn->IssuedFerryHorn()) return true;
+            if (!BerthStart)
+            {
+                BerthStart = Now;
+                LoreCoastPlayRecording::ScriptedAction(TEXT("held berth camera begins"));
+            }
+            else if (Now - BerthStart >= 6.)
+            {
+                Pawn->LimitFerryReviewTo(FCoastFerryAnswer::End);
+                BerthReleased = true;
+                LoreCoastPlayRecording::ScriptedAction(TEXT("release berth camera"));
+            }
+        }
         else if (Age >= 20.5 && !Pawn->IsFerryAnswerPlaying())
         {
             if (!Signal.IsSignalSolved() || !Signal.HasReviewedOnePose(1) ||
@@ -120,6 +141,7 @@ void LoreCoastLanternFilm::StartIfRequested(UWorld& World)
     auto Run = MakeShared<FLanternFilm>();
     Run->World = &World;
     Run->Alternate = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastOtherBank"));
+    Run->StudyBerth = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastBerthStudy"));
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Run](float) { return Run->Tick(); }));
 }
 #endif

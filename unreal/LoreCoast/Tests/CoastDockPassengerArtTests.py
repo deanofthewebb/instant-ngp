@@ -56,3 +56,22 @@ for role, (stem, paint, count, base) in ROLES.items():
             max_error = max(max_error, *(abs(x - y) for x, y in zip(a, b)))
     assert max_error < .000003, (role, max_error)
     print(f'{role}: {sum(map(len, original.values()))} oriented triangles; height residual {max_error:.9f} m.')
+
+    if role in ('One', 'Two'):
+        # The lantern draws each face once. Its digit can tuck away independently
+        # and Two can look over his glasses without moving their frames.
+        lantern = cut_dock_parts(source, role, lantern=True)
+        expected = {'SignalFace', 'SignalNumber'}
+        if role == 'Two':
+            expected.add('SignalPupils')
+            assert lantern['SignalPupils'][2] == {'Two_Pupil'}
+        assert set(lantern) == expected
+        assert lantern['SignalNumber'][2] == {role + '_Numberling'}
+        assert role + '_Numberling' not in lantern['SignalFace'][2]
+        reference, assembled = defaultdict(list), defaultdict(list)
+        add_triangles(reference, parts[f'Tier{count - 1}'][1], 0.)
+        for _, data, _, _ in lantern.values():
+            add_triangles(assembled, data, 0.)
+        assert reference.keys() == assembled.keys()
+        for key, vertices in reference.items():
+            assert sorted(vertices) == sorted(assembled[key]), (role, key)

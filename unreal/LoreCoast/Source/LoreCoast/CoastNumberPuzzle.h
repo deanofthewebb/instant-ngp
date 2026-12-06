@@ -18,6 +18,9 @@ struct FCoastNumberPuzzle
     static constexpr float CellSize = 80.0f;
     static constexpr float ContactHeight = 6.0f;
     static constexpr float ContactX = 160.0f;
+    static constexpr float DoubleContactX = -130.0f;
+    // Leave a sightline between the waiting One and Two's occupied square.
+    static constexpr float RightStagingX = -240.0f;
     static constexpr float ContactY = 92.0f;
     static constexpr float SignalPostX = 228.0f;
     static constexpr float StagingY = -65.0f;
@@ -115,7 +118,7 @@ struct FCoastNumberPuzzle
         const auto Staged = StagedCell(Id);
         const bool InStack = StackRank(Id) < StackHeight;
         if (!(InStack ? bDoublePlaced : bSinglePlaced)) return Staged;
-        return {InStack ? -ContactX : ContactX, ContactY, Staged.Z + ContactHeight};
+        return {InStack ? DoubleContactX : ContactX, ContactY, Staged.Z + ContactHeight};
     }
 
     struct FVisualPose
@@ -228,7 +231,7 @@ private:
     {
         const int Rank = StackRank(Id);
         if (Rank < StackHeight) return {0.0f, StagingY, CellSize * (0.5f + Rank)};
-        return {Id == ScreenLeftId ? ContactX : -ContactX, StagingY, CellSize * 0.5f};
+        return {Id == ScreenLeftId ? ContactX : RightStagingX, StagingY, CellSize * 0.5f};
     }
 
     static float Ease(float T)

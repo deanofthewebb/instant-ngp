@@ -101,12 +101,13 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     ThreePupils = MakePart(TEXT("ThreeStudyPupils"), nullptr, FVector::ZeroVector, FVector(100));
     ThreePupils->SetupAttachment(ThreeFeatures);
 
-    DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(-PadX, PadY, 3), FVector(134, 122, 6));
+    const float DoubleX = FCoastNumberPuzzle::DoubleContactX;
+    DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(DoubleX, PadY, 3), FVector(134, 122, 6));
     SingleContact = MakePart(TEXT("SingleContact"), Cylinder.Object, FVector(PadX, PadY, 3), FVector(148, 138, 6));
     // Markings are in front of the footprint, visible with a group on the pad.
     for (int32 I = 0; I < 3; ++I)
     {
-        const float X = I == 2 ? PadX : -PadX + (I == 0 ? -13.0f : 13.0f);
+        const float X = I == 2 ? PadX : DoubleX + (I == 0 ? -13.0f : 13.0f);
         StationDots.Add(MakePart(*FString::Printf(TEXT("Inset%d"), I), Cylinder.Object,
             FVector(X, PadY - 51, 6.2), FVector(14, 14, 0.4)));
     }
@@ -153,6 +154,7 @@ void ACoastNumberEncounter::BeginPlay()
     LoadProgress();
     LoadReviewedOne();
     LoadGroupStudies();
+    LoadTransferParts();
     const TCHAR* FinishPath = TEXT("/Game/Coast/Materials/M_CoastFinish");
     if (FPackageName::DoesPackageExist(FinishPath))
     {
@@ -273,11 +275,19 @@ void ACoastNumberEncounter::PoseStudy(float Progress)
     ThreeLeverArm->SetVisibility(ThreeFeatures->IsVisible());
     ThreePupils->SetVisibility(ThreeFeatures->IsVisible());
     if (!bOperatingLever) ThreePupils->SetRelativeLocation(FVector::ZeroVector);
-    if (!bShow) return;
-    const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.f + SoleHeight * Blend.Weight);
+    const bool bTransfer = bHasTransferParts && Progress > 0.f && Progress < 1.f &&
+        Previous.StackHeight + Puzzle.StackHeight == 5 && Previous.StackHeight != Puzzle.StackHeight;
+    PoseTransferParts(bTransfer && Blend.BodyHeight == 2, Progress);
+    if (!bShow || (bTransfer && Blend.BodyHeight == 2)) return;
+    // Three owns the joined silhouette from contact. Keep her face on the yellow
+    // tower while her feet extend, including the first frame of a reverse split.
+    const bool bJoined = bTransfer && Blend.BodyHeight == 3;
+    const float FullHeight = UnitSize * 3.f + (Cell->GetBoundingBox().Min.Z - SoleHeight);
+    const float VerticalScale = bJoined ? FMath::Lerp(UnitSize * 3.f / FullHeight, 1.f, Blend.Weight) : Blend.Weight;
+    const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.f + SoleHeight * VerticalScale);
     const FRotator StudyFacing(0, FMath::GridSnap(AisleFacing.Yaw, 90.0), 0);
     Detail->SetRelativeLocationAndRotation(Sole, StudyFacing);
-    Detail->SetRelativeScale3D(FVector(Blend.Weight));
+    Detail->SetRelativeScale3D(bJoined ? FVector(1.f, 1.f, VerticalScale) : FVector(Blend.Weight));
     if (Group.StackHeight == 3 && !bOperatingLever)
         ThreeLeverArm->SetRelativeTransform(Detail->GetRelativeTransform());
 }

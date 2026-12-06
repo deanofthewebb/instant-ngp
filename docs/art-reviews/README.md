@@ -46,3 +46,4 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [016 · Lantern pier and ferry berth](016-mac-mobile-preview/README.md) compares the Mac and mobile Metal render paths at the same cameras and records the first moving water surface.
 - [017 · Water around the two hulls](017-hull-waterline/README.md) shows the swell meeting the moored ferry. The before-and-after crop and five-second Mac recording are ready for art review.
 - [018 · How Three becomes Two and One](018-lantern-transformations/README.md) follows the same three cells from both sides of the pier, through the lever pull, split and ferry reply.
+- [019 · One and Two in motion](019-lantern-in-motion/README.md) compares their faces through a join and split, shows both signal stations, and holds on the ferry water for six seconds.
