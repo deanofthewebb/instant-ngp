@@ -155,6 +155,9 @@ struct FCoastAlbumReview
             return Finish(false, TEXT("The visible native album did not present the expected count and selected state."));
         const auto* Brush = FCoastCrewPortraits::Get().GetBrush(Want.Number);
         auto* Texture = Brush ? Cast<UTexture2D>(Brush->GetResourceObject()) : nullptr;
+#if WITH_EDITOR
+        if (Texture && Texture->IsCompiling()) return true;
+#endif
         if (!Texture || Texture->GetSizeX() != 1024 || Texture->GetSizeY() != 1024)
             return Finish(false, TEXT("The selected portrait has no live 1024px cooked atlas."));
         const FString Path = Folder / Want.File;
