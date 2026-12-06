@@ -97,13 +97,25 @@ struct FReview
 
     bool BothOnStations() const
     {
-        const auto* TwoBase = Part(TEXT("Unit1"));
-        const auto* One = Part(TEXT("Unit3"));
         const auto* Double = Part(TEXT("DoubleContact"));
         const auto* Single = Part(TEXT("SingleContact"));
-        return TwoBase && One && Double && Single &&
-            FVector::DistSquared2D(TwoBase->GetComponentLocation(), Double->GetComponentLocation()) < 1.0 &&
-            FVector::DistSquared2D(One->GetComponentLocation(), Single->GetComponentLocation()) < 1.0;
+        if (!Double || !Single) return false;
+        int32 DoubleBase = 0, DoubleTop = 0, SingleBase = 0;
+        const double OnFloor = FCoastNumberPuzzle::ContactHeight + FCoastNumberPuzzle::CellSize / 2;
+        for (int32 Id = 0; Id < FCoastNumberPuzzle::UnitCount; ++Id)
+        {
+            const auto* Unit = Part(*FString::Printf(TEXT("Unit%d"), Id + 1));
+            if (!Unit) return false;
+            const FVector Position = Unit->GetRelativeLocation();
+            if (FVector::DistSquared2D(Position, Double->GetRelativeLocation()) < 1.)
+            {
+                DoubleBase += FMath::IsNearlyEqual(Position.Z, OnFloor, 1.);
+                DoubleTop += FMath::IsNearlyEqual(Position.Z, OnFloor + FCoastNumberPuzzle::CellSize, 1.);
+            }
+            else if (FVector::DistSquared2D(Position, Single->GetRelativeLocation()) < 1.)
+                SingleBase += FMath::IsNearlyEqual(Position.Z, OnFloor, 1.);
+        }
+        return DoubleBase == 1 && DoubleTop == 1 && SingleBase == 1;
     }
 
     // All movements use the player pawn and encounter's normal gameplay functions.

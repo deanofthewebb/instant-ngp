@@ -18,12 +18,13 @@ The script builds `LoreCoastEditor`, imports the source textures and palm mesh, 
 | --- | --- | --- |
 | Walk through the passenger hall | WASD | Drag on the scene, then hold to keep walking |
 | Frame the signal directly | Home or View signal | Tap View signal |
+| Choose the neighboring One, or choose a split landing side | Q at three loose Ones or at Three | Tap Other side |
 | Join or split | J or K | Tap Join or Split |
 | Operate the lever as Three | E | Tap Reach |
 | Choose between Two and One | Q | Tap Switch |
 | Move the selected group to its station | E | Tap Place |
 
-Start on the forecourt, pass beneath the timber-lined canopy and walk out to the two shore stations. Three persistent 80 cm cells begin on the dry deck. Join twice, then use Three to pull the raised lever. Split and place one group, switch to the other group and place it. Each group travels to its own marked station. The signal clears after both placements. Split and join remain reversible. Pair selection, free group movement and a saved keepsake are outstanding in this implementation.
+Start on the forecourt, pass beneath the timber-lined canopy and walk out to the two shore stations. Three persistent 80 cm cells begin on the dry deck. Choose which neighbor joins the middle One to make Two. Join again and use Three to pull the raised lever. Choose where One lands, split, then place either group first. Switch and place the other group to clear the signal. Split and join remain reversible. Free group movement and a saved keepsake are outstanding.
 
 ## Capture for review
 
@@ -57,4 +58,4 @@ xcrun clang++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined Test
 rm "$number_test"
 ```
 
-The test checks both station orders, invalid actions and the travel of all three cells across joins, splits and placements. It runs without the engine. Unreal rendering, native touch, physical-device frame times and signing each require their own run.
+The test checks both initial pairs, both split sides, both station orders, invalid actions and the travel of all three cells across joins, splits and placements. It runs without the engine. Unreal rendering, native touch, physical-device frame times and signing each require their own run.

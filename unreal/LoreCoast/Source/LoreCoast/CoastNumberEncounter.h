@@ -25,9 +25,11 @@ public:
     void Split();
     void Reach();
     void SwitchGroup();
+    void ChooseOtherSide();
     void Place();
     bool CanReach() const;
     bool CanSwitchGroup() const;
+    bool CanChooseSide() const;
     bool CanPlace() const;
     bool CanJoin() const;
     bool CanSplit() const;

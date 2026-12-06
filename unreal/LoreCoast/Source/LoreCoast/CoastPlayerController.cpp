@@ -192,7 +192,8 @@ void ACoastPlayerController::SwitchGroup()
 {
     if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
-        Target->SwitchGroup();
+        if (Target->CanChooseSide()) Target->ChooseOtherSide();
+        else Target->SwitchGroup();
     }
 }
 
@@ -316,6 +317,9 @@ void ACoastPlayerController::AddPierControls()
                         + SHorizontalBox::Slot().AutoWidth()
                         [ActionButton(LOCTEXT("Switch", "Switch"), SeaGlass,
                             &ACoastNumberEncounter::CanSwitchGroup, &ACoastPlayerController::SwitchGroup)]
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("OtherSide", "Other side"), SeaGlass,
+                            &ACoastNumberEncounter::CanChooseSide, &ACoastPlayerController::SwitchGroup)]
                         + SHorizontalBox::Slot().AutoWidth()
                         [ActionButton(LOCTEXT("Reach", "Reach"), Sand,
                             &ACoastNumberEncounter::CanReach, &ACoastPlayerController::UseSignal)]

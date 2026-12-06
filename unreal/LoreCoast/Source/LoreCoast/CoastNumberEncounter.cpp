@@ -133,6 +133,16 @@ bool ACoastNumberEncounter::CanSwitchGroup() const
     return MoveProgress >= 1.0f && Puzzle.CanSwitchGroup();
 }
 
+bool ACoastNumberEncounter::CanChooseSide() const
+{
+    return MoveProgress >= 1.0f && Puzzle.CanChooseSide();
+}
+
+void ACoastNumberEncounter::ChooseOtherSide()
+{
+    if (CanChooseSide()) Puzzle.ChooseOtherSide();
+}
+
 bool ACoastNumberEncounter::CanPlace() const
 {
     return MoveProgress >= 1.0f && Puzzle.CanPlace();
@@ -279,12 +289,13 @@ void ACoastNumberEncounter::ShowResult()
         (Puzzle.StackHeight == 2 ? Orange : Yellow);
     for (int32 Index = 0; Index < Units.Num(); ++Index)
     {
-        const bool bInStack = Index < Puzzle.StackHeight;
+        const int Rank = Puzzle.StackRank(Index);
+        const bool bInStack = Rank < Puzzle.StackHeight;
         SetColor(Units[Index], bInStack ? StackColor : Red);
         UTextRenderComponent* Numeral = Numberlings[Index];
         Numeral->SetRelativeLocation(GetUnitPosition(Index) + FVector(0, -41, UnitSize * 0.5f + 19));
         Numeral->SetText(FText::AsNumber(bInStack ? Puzzle.StackHeight : 1));
-        Numeral->SetVisibility(Index >= Puzzle.StackHeight - 1);
+        Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1);
     }
 
     const FLinearColor LampColor = Puzzle.bFerryCalled ? SeaGreen :
@@ -310,6 +321,18 @@ FText ACoastNumberEncounter::GetObjective() const
 {
     if (bOperatingLever) return LOCTEXT("Pull", "Three is pulling the shore lantern lever.");
     if (MoveProgress < 1.0f) return LOCTEXT("Moving", "Follow the three blocks.");
+    if (Puzzle.StackHeight == 1)
+        return Puzzle.IsLeftChoice()
+            ? LOCTEXT("LeftPair", "Join the middle and left Ones, or choose the other side.")
+            : LOCTEXT("RightPair", "Join the middle and right Ones, or choose the other side.");
+    if (Puzzle.StackHeight == 3)
+    {
+        if (Puzzle.bLanternReached)
+            return Puzzle.IsLeftChoice() ? LOCTEXT("SplitLeft", "Lantern lit. Split One to the left of Two.")
+                                         : LOCTEXT("SplitRight", "Lantern lit. Split One to the right of Two.");
+        return Puzzle.IsLeftChoice() ? LOCTEXT("ReachOrLeft", "Reach the lever, or split One to the left.")
+                                     : LOCTEXT("ReachOrRight", "Reach the lever, or split One to the right.");
+    }
     if (Puzzle.bFerryCalled) return LOCTEXT("Cleared", "Ferry cleared! You can still join and split.");
     if (Puzzle.bLanternReached && Puzzle.StackHeight == 2)
     {
@@ -323,13 +346,7 @@ FText ACoastNumberEncounter::GetObjective() const
             ? LOCTEXT("TwoDocked", "Two is on the double dots. Switch to One.")
             : LOCTEXT("TwoSelected", "Two is selected. Place Two on the double dots.");
     }
-    if (Puzzle.bLanternReached)
-    {
-        return Puzzle.StackHeight == 3 ? LOCTEXT("SplitForContacts", "Lantern lit. Split Three into Two and One.")
-                                     : LOCTEXT("Reform", "Join two Ones to work the two-dot station.");
-    }
-    if (Puzzle.StackHeight == 3) return LOCTEXT("ReachHandle", "Three can reach the lever. Pull it to light the lantern.");
-    return LOCTEXT("Lantern", "Join the three blocks to reach the signal lantern.");
+    return LOCTEXT("JoinThree", "Join Two and One to reach the signal lantern.");
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -7,8 +7,8 @@ struct FCoastCellPosition
     float Z;
 };
 
-// Stable unit IDs 0, 1 and 2 occupy the stack in that order. Ungrouped IDs
-// keep their own staging footprints. Model space is in Unreal centimeters.
+// Unit 0 starts in the center. Either outer One can join it first.
+// The pier is seen facing +Y, so positive X is screen-left.
 struct FCoastNumberPuzzle
 {
     static constexpr int UnitCount = 3;
@@ -24,6 +24,21 @@ struct FCoastNumberPuzzle
     bool bSingleActive = false;
     bool bDoublePlaced = false;
     bool bSinglePlaced = false;
+    int PartnerId = 1;
+    int ScreenLeftId = 2;
+    bool bSplitToLeft = true;
+
+    int StackRank(int Id) const { return Id == 0 ? 0 : (Id == PartnerId ? 1 : 2); }
+    bool CanChooseSide() const { return StackHeight == 1 || StackHeight == 3; }
+    bool IsLeftChoice() const { return StackHeight == 1 ? PartnerId == ScreenLeftId : bSplitToLeft; }
+
+    bool ChooseOtherSide()
+    {
+        if (!CanChooseSide()) return false;
+        if (StackHeight == 1) PartnerId = 3 - PartnerId;
+        else bSplitToLeft = !bSplitToLeft;
+        return true;
+    }
 
     bool Join() { return ChangeHeight(1); }
     bool Split() { return ChangeHeight(-1); }
@@ -58,8 +73,8 @@ struct FCoastNumberPuzzle
 
     FCoastCellPosition GetCell(int Id) const
     {
-        const auto Staged = StagedCell(StackHeight, Id);
-        const bool InStack = Id < StackHeight;
+        const auto Staged = StagedCell(Id);
+        const bool InStack = StackRank(Id) < StackHeight;
         if (!(InStack ? bDoublePlaced : bSinglePlaced)) return Staged;
         return {InStack ? -ContactX : ContactX, ContactY, Staged.Z + ContactHeight};
     }
@@ -69,7 +84,7 @@ struct FCoastNumberPuzzle
         if (Before.StackHeight == StackHeight)
         {
             if (Before.GetCell(Id).Y == GetCell(Id).Y) return GetCell(Id);
-            return ToContact(StagedCell(StackHeight, Id), GetCell(Id), Progress);
+            return ToContact(StagedCell(Id), GetCell(Id), Progress);
         }
 
         // Recover both independently placed groups to their clear assembly
@@ -78,21 +93,30 @@ struct FCoastNumberPuzzle
         {
             if (Progress < 0.5f)
             {
-                return ToContact(StagedCell(Before.StackHeight, Id), Before.GetCell(Id), 1.0f - 2.0f * Progress);
+                return ToContact(Before.StagedCell(Id), Before.GetCell(Id), 1.0f - 2.0f * Progress);
             }
             Progress = 2.0f * Progress - 1.0f;
         }
 
-        const int Higher = Before.StackHeight > StackHeight ? Before.StackHeight : StackHeight;
-        if (Id != Higher - 1) return StagedCell(StackHeight, Id);
-        const auto Loose = StagedCell(Higher - 1, Id);
-        const auto Joined = StagedCell(Higher, Id);
-        const float JoinProgress = StackHeight == Higher ? Progress : 1.0f - Progress;
-        // Raise clear of the receiving stack, then move over it. Splitting
-        // traverses precisely the reverse path, keeping all cells distinct.
-        const float Lift = Ease(JoinProgress / 0.48f);
-        const float Slide = Ease((JoinProgress - 0.48f) / 0.52f);
-        return {Loose.X + (Joined.X - Loose.X) * Slide, StagingY, Loose.Z + (Joined.Z - Loose.Z) * Lift};
+        const bool Joining = StackHeight > Before.StackHeight;
+        const auto& Higher = Joining ? *this : Before;
+        const auto& Lower = Joining ? Before : *this;
+        if (Higher.StackRank(Id) != Higher.StackHeight - 1) return StagedCell(Id);
+        const auto Loose = Lower.StagedCell(Id);
+        const auto Joined = Higher.StagedCell(Id);
+        const float T = Joining ? Progress : 1.0f - Progress;
+        // Crossing from the positive-X side at the height of Three would cut
+        // through the lever. Round the harbor side of it, then settle on top.
+        if (Higher.StackHeight == 3 && Loose.X > 0.0f)
+        {
+            const float Bypass = Ease((T - 0.42f) / 0.15f) - Ease((T - 0.85f) / 0.15f);
+            return {Loose.X * (1.0f - Ease((T - 0.57f) / 0.28f)), StagingY + 62.0f * Bypass,
+                    Loose.Z + (Joined.Z - Loose.Z) * Ease(T / 0.42f)};
+        }
+        // Lift alongside the receiving stack, then slide over it. A split
+        // reverses this path to the side selected by the player.
+        return {Loose.X * (1.0f - Ease((T - 0.48f) / 0.52f)), StagingY,
+                Loose.Z + (Joined.Z - Loose.Z) * Ease(T / 0.48f)};
     }
 
 private:
@@ -100,6 +124,8 @@ private:
     {
         const int NewHeight = StackHeight + Direction;
         if (NewHeight < 1 || NewHeight > UnitCount) return false;
+        if (NewHeight == 3) bSplitToLeft = ScreenLeftId != PartnerId;
+        if (StackHeight == 3) ScreenLeftId = bSplitToLeft ? 3 - PartnerId : PartnerId;
         StackHeight = NewHeight;
         bSingleActive = false;
         bDoublePlaced = false;
@@ -107,10 +133,11 @@ private:
         return true;
     }
 
-    static FCoastCellPosition StagedCell(int Height, int Id)
+    FCoastCellPosition StagedCell(int Id) const
     {
-        if (Id < Height) return {0.0f, StagingY, CellSize * (0.5f + Id)};
-        return {Id == 1 ? -ContactX : ContactX, StagingY, CellSize * 0.5f};
+        const int Rank = StackRank(Id);
+        if (Rank < StackHeight) return {0.0f, StagingY, CellSize * (0.5f + Rank)};
+        return {Id == ScreenLeftId ? ContactX : -ContactX, StagingY, CellSize * 0.5f};
     }
 
     static float Ease(float T)
@@ -122,9 +149,19 @@ private:
 
     static FCoastCellPosition ToContact(FCoastCellPosition Staged, FCoastCellPosition Docked, float T)
     {
-        const float Lift = Ease(T / 0.12f);
-        const float Slide = Ease((T - 0.12f) / 0.88f);
-        return {Staged.X + (Docked.X - Staged.X) * Slide, Staged.Y + (Docked.Y - Staged.Y) * Slide,
-                Staged.Z + (Docked.Z - Staged.Z) * Lift};
+        if (Staged.Y == Docked.Y) return Staged;
+        const float Z = Staged.Z + (Docked.Z - Staged.Z) * Ease(T / 0.12f);
+        // Two first goes straight toward the harbor, then sideways onto its pad.
+        if (Staged.X == 0.0f)
+            return {Docked.X * Ease((T - 0.50f) * 2.0f),
+                    Staged.Y + (Docked.Y - Staged.Y) * Ease(T * 2.0f), Z};
+        if (Staged.X == Docked.X)
+            return {Staged.X, Staged.Y + (Docked.Y - Staged.Y) * Ease(T), Z};
+        // When One starts opposite the one-dot pad, travel in front of the
+        // assembly footprints. Both groups can safely reverse to staging.
+        constexpr float FrontLane = StagingY - CellSize - 12.0f;
+        return {Staged.X + (Docked.X - Staged.X) * Ease((T - 0.20f) / 0.45f),
+                Staged.Y + (FrontLane - Staged.Y) * Ease(T / 0.20f) +
+                    (Docked.Y - FrontLane) * Ease((T - 0.65f) / 0.35f), Z};
     }
 };
