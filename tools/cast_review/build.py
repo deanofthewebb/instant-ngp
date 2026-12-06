@@ -78,9 +78,15 @@ def atlas(rows):
 
 
 def font_path(family, filename):
-    path = Path("/usr/share/fonts/truetype") / family / filename
-    if path.is_file():
-        return str(path)
+    candidates = [
+        Path("/usr/share/fonts/truetype") / family / filename,
+        Path("/usr/share/fonts/truetype/liberation2") / filename,
+        Path.home() / "Library/Fonts" / filename,
+        Path("/Library/Fonts") / filename,
+    ]
+    for path in candidates:
+        if path.is_file():
+            return str(path)
     alternatives = {"LiberationSerif-Regular.ttf":"/System/Library/Fonts/Supplemental/Georgia.ttf",
                     "LiberationSerif-Bold.ttf":"/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
                     "DejaVuSans.ttf":"/System/Library/Fonts/Supplemental/Arial.ttf",

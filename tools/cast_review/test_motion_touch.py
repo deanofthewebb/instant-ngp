@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Simulated touch/control test; does not establish physical-iPad support."""
 from pathlib import Path
+import shutil
 from playwright.sync_api import sync_playwright
 import json
 ROOT=Path(__file__).resolve().parents[2]
 source=(ROOT/'tools/cast_review/motion.js').read_text()
 html='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;background:#edf0e7}#motion{max-width:960px;margin:auto}</style><div id="motion"></div><script>'+source+'</script>'
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+ browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1024,'height':768},has_touch=True,is_mobile=True)
  page.set_content(html)
  page.evaluate("window.anim=initCastMotion(document.querySelector('#motion'),12,7,5,{duration:150,reducedMotion:false})")

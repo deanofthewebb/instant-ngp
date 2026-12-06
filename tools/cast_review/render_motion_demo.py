@@ -3,6 +3,7 @@
 Requires Python Playwright, Chromium, and ffmpeg. No runtime/network art dependencies.
 """
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import argparse
 import subprocess
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = [(1, 1, 1), (3, 2, 1), (15, 10, 5), (27, 20, 7), (88, 80, 8), (100, 90, 10)]
 
 
-def render(output: Path, chromium: str, fps: int = 12) -> None:
+def render(output: Path, chromium: str | None, fps: int = 12) -> None:
     source = (ROOT / "tools/cast_review/motion.js").read_text()
     html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fffaf0}#motion{width:960px}</style><div id="motion"></div><script>' + source + '</script>'
     with TemporaryDirectory(prefix="lore-motion-frames-") as directory:
@@ -50,6 +51,6 @@ def render(output: Path, chromium: str, fps: int = 12) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "docs/cast/motion-demo.gif")
-    parser.add_argument("--chromium", default="/usr/bin/chromium")
+    parser.add_argument("--chromium", default=shutil.which("chromium"))
     args = parser.parse_args()
     render(args.output, args.chromium)

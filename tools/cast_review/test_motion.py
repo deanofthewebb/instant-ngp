@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Browser validation for all100 offline vector motion studies; requires Playwright/Chromium."""
 from pathlib import Path
+import shutil
 from playwright.sync_api import sync_playwright
 import json
 ROOT=Path(__file__).resolve().parents[2]
@@ -8,7 +9,7 @@ source=(ROOT/'tools/cast_review/motion.js').read_text()
 fixture=Path('/tmp/cast-motion-review.html')
 fixture.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:20px;background:#edf0e7}#motion{max-width:960px;margin:auto}</style><div id="motion"></div><script>'+source+'</script>')
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+ browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1040,'height':1000},device_scale_factor=1)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(fixture.read_text())
