@@ -66,3 +66,5 @@ This frame comes from the continuous revised-glove take. Two is seated while Thr
 ![The reopened workshop after its materials finish loading](restored-workshop-materials-ready.jpg)
 
 In this warmed capture the paper, wood and blue cells have resolved. Both keepsakes and the edited draft survived reopening. The lit underside of the paper ferry is close in value to the screen at this distance. The dark sill separates its lower edge.
+
+The owner reviewed the side-by-side dock recording and selected the revised glove with the wave exactly as shown. That selection covers the existing cuff turn, timing and return.
