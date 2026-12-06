@@ -1,6 +1,6 @@
 # One · smile revision and profile check
 
-**Owner review pending.** The revised Blender asset has a shorter upper tooth edge and a fuller lower tooth. The original [three-angle sheet](one-study.jpg) and [initial mesh](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne.glb) preserve the first submission. The close-ups below were rendered from the two independently re-imported GLB files with the same camera, lights and color transform.
+**Owner requested a facial revision.** The revised Blender asset has a shorter upper tooth edge and a fuller lower tooth. The original [three-angle sheet](one-study.jpg) and [initial mesh](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne.glb) preserve the first submission. The close-ups below were rendered from the two independently re-imported GLB files with the same camera, lights and color transform.
 
 ![Full revised character and matched before and after Blender renders of the smile](one-smile-revision.jpg)
 
@@ -30,3 +30,5 @@ The neutral near-front cutout on slide 17 remains the geometric reference. Its p
 The body spans approximately 68 pixels in the credited still and 256 pixels in the studio front view. Within the mouth, pale pixels have each colour channel above 145 and less than 55 levels between their brightest and darkest channels. Dark pixels have all three channels below 72. The table uses the connected upper and lower pale shapes and the main dark regions. Compression, lighting and the small source image limit these estimates. The revised character still shows a larger dark opening through the centre than the teaching still.
 
 To reproduce the revised GLB and three studio views, use the same command as the [initial study](README.md#model-and-reproduction), adding `--smile-revision` after Blender's `--`. The [second GLB](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Smile02.glb) has the same grounded pivot, 80 cm cell, material slots and forward direction. Neither study has an expression rig. A close-up in this lighting cannot establish how the finer separation of the teeth will read in motion or at normal iPad distance.
+
+On December 5, 2026, Dean asked to keep the proportions and refine the smile and eye profile. See the [third candidate and matched comparison](../007-one-face/README.md).

@@ -494,11 +494,11 @@ void ACoastStage::BuildStage()
 
     // Review One at player eye height under the open edge of the passenger hall.
     // The three puzzle cells farther up the pier have independent unit identities.
-    const TCHAR *OnePackage = TEXT("/Game/Coast/Characters/One/SM_CoastOne");
+    const TCHAR *OnePackage = TEXT("/Game/Coast/Characters/One/SM_CoastOne_Face03");
     if (FPackageName::DoesPackageExist(OnePackage))
     {
         UStaticMesh *OneMesh = LoadObject<UStaticMesh>(
-            nullptr, TEXT("/Game/Coast/Characters/One/SM_CoastOne.SM_CoastOne"));
+            nullptr, TEXT("/Game/Coast/Characters/One/SM_CoastOne_Face03.SM_CoastOne_Face03"));
         if (OneMesh)
         {
             auto *One = NewObject<UStaticMeshComponent>(this);
@@ -510,7 +510,7 @@ void ACoastStage::BuildStage()
             One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             One->SetCanEverAffectNavigation(false);
             // The cell and limbs are symmetric in plan. Eye relief shifts the
-            // authored mesh's bounds center 4.5 cm towards its face. This also
+            // authored mesh's bounds center towards its face. This also
             // accounts for the Interchange coordinate conversion at import.
             const FVector Center = OneMesh->GetBoundingBox().GetCenter();
             const double FaceYaw = FMath::RadiansToDegrees(FMath::Atan2(Center.Y, Center.X));

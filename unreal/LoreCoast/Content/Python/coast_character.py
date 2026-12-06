@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 
 
-NAME = "SM_CoastOne"
+NAME = "SM_CoastOne_Face03"
 DESTINATION = "/Game/Coast/Characters/One"
 PACKAGE = f"{DESTINATION}/{NAME}"
 

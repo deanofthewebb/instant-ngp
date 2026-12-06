@@ -1,6 +1,6 @@
 """Build the One likeness candidate with Blender 5.2, in metres, facing -Y.
 
-blender -b -P build_one.py -- [--smile-revision] [--render-dir /path/to/review/stills]
+blender -b -P build_one.py -- [--smile-revision | --face-revision | --review-glb FILE] [--render-dir /path/to/review/stills]
 The GLB contains only the grounded character. Studio equipment is render-only.
 """
 import argparse
@@ -72,7 +72,8 @@ def ellipsoid_front(name, x, z, rx, rz, back, bulge, mat, segments=48):
     return front_loft(name, loops, mat)
 
 
-def build_character(smile_revision=False):
+def build_character(smile_revision=False, face_revision=False):
+    smile_revision = smile_revision or face_revision
     body = material("One_Body", "C50812", 0.39, 0.20)
     rim = material("One_FaceRim", "831B24", 0.40)
     limbs = material("One_Limbs", "741B21", 0.44)
@@ -119,16 +120,38 @@ def build_character(smile_revision=False):
     eye_z = 0.883
     def eye_contour(rx, rz, y):
         return [(rx * cos(t), y, eye_z + rz * sin(t)) for t in angles]
-    rim_profile = [
-        (.258, .280, -.390), (.263, .282, -.402), (.259, .278, -.419),
-        (.251, .271, -.434), (.234, .254, -.448), (.207, .226, -.457),
-        (.190, .208, -.455), (.180, .196, -.449), (.175, .192, -.437),
-    ]
-    # The centre is open; the sclera takes over at the inner edge.
-    ring_surface("RaisedEyeRim", [eye_contour(*p) for p in rim_profile], rim)
-    ellipsoid_front("EyeWhite", 0, eye_z, .183, .200, -.445, .043, sclera)
-    # Follow the curved sclera at the pupil perimeter.
-    ellipsoid_front("Pupil", 0, eye_z, .106, .118, -.481, .025, pupil)
+    if face_revision:
+        # Weld red surround, white and pupil into one convex surface. At each
+        # colour boundary the two strips share both vertex positions and normals.
+        # Preserve the measured ellipse widths at the pupil, sclera and outer rim.
+        profile = [(.258, .280, -.390), (.263, .282, -.402)]
+        strip_materials = [0]
+        radii = [(.263, .282), (.183, .200), (.106, .118), (.0001, .00011)]
+        for section, ((outer_x, outer_z), (inner_x, inner_z)) in enumerate(zip(radii, radii[1:])):
+            for i in range(1, 11):
+                t = i / 10
+                rx = outer_x + t * (inner_x - outer_x)
+                rz = outer_z + t * (inner_z - outer_z)
+                depth = .402 + .083 * (1 - (rx / .263)**2)**.80
+                profile.append((rx, rz, -depth))
+                strip_materials.append(section)
+        shell = front_loft("EyeShell", [eye_contour(*p) for p in profile], rim)
+        shell.data.materials.append(sclera)
+        shell.data.materials.append(pupil)
+        for face in shell.data.polygons:
+            strip = min(face.index // len(angles), len(strip_materials) - 1)
+            face.material_index = strip_materials[strip]
+    else:
+        rim_profile = [
+            (.258, .280, -.390), (.263, .282, -.402), (.259, .278, -.419),
+            (.251, .271, -.434), (.234, .254, -.448), (.207, .226, -.457),
+            (.190, .208, -.455), (.180, .196, -.449), (.175, .192, -.437),
+        ]
+        # The centre is open; the sclera takes over at the inner edge.
+        ring_surface("RaisedEyeRim", [eye_contour(*p) for p in rim_profile], rim)
+        ellipsoid_front("EyeWhite", 0, eye_z, .183, .200, -.445, .043, sclera)
+        # Follow the curved sclera at the pupil perimeter.
+        ellipsoid_front("Pupil", 0, eye_z, .106, .118, -.481, .025, pupil)
 
     smile_x = -.018
     def smile_outline(rx, rz, lift, mid, y):
@@ -141,6 +164,11 @@ def build_character(smile_revision=False):
         (.154, .054, .065, .497, -.455), (.143, .044, .062, .497, -.449),
         (.137, .040, .059, .497, -.435),
     ]
+    if face_revision:
+        # The lips stay the same size. Bring just the corners of the opening
+        # inward to retain the two short dark pockets visible in the still.
+        lips[-3:] = [(rx - inset, rz, lift, mid, y)
+                     for (rx, rz, lift, mid, y), inset in zip(lips[-3:], (.004, .011, .013))]
     ring_surface("SmileRim", [smile_outline(*p) for p in lips], rim)
     front_loft("SmileInside", [smile_outline(.143, .045, .062, .497, -.435),
                                smile_outline(.006, .002, .001, .497, -.436)], mouth)
@@ -156,7 +184,12 @@ def build_character(smile_revision=False):
             if smile_revision and lower:
                 # The reference lower tooth rises in the middle; a curved
                 # strip following the bottom lip leaves too much dark space.
-                dome = .501 - .044 * (u / span)**2 - .010*u
+                if face_revision:
+                    # The credited front smile has nearly meeting tooth shapes
+                    # on centre and dark corners. Keep its outer lip untouched.
+                    dome = .5035 - .041 * (u / span)**2 - .010*u
+                else:
+                    dome = .501 - .044 * (u / span)**2 - .010*u
                 width = dome - edge
                 if width <= 0:
                     continue
@@ -187,6 +220,8 @@ def build_character(smile_revision=False):
     bpy.context.view_layer.objects.active = cube
     bpy.ops.object.join()
     cube.name = "SM_CoastOne_Smile02" if smile_revision else "SM_CoastOne"
+    if face_revision:
+        cube.name = "SM_CoastOne_Face03"
     cube.data.name = cube.name
     bpy.context.scene.cursor.location = (0, 0, 0)
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
@@ -197,7 +232,7 @@ def aim(obj, position):
     obj.rotation_euler = (Vector(position) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render_study(directory):
+def render_study(directory, include_details=False):
     directory.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -241,14 +276,40 @@ def render_study(directory):
         scene.render.filepath = str(directory / (name + ".png"))
         bpy.ops.render.render(write_still=True)
 
+    if include_details:
+        # Close-ups have independent cameras, all centred on the face. The
+        # exact side silhouette makes it possible to compare corneal relief.
+        for name, degrees, target in [
+            ("front-detail", 0, (0, -.4, .785)),
+            ("profile-detail", 90, (0, -.37, .785)),
+            ("angle-detail", 32, (0, -.33, .785)),
+        ]:
+            target = Vector(target)
+            angle = radians(degrees)
+            scene.camera.data.ortho_scale = .95
+            scene.camera.location = target + Vector((12*sin(angle), -12*cos(angle), 0))
+            aim(scene.camera, target)
+            scene.render.filepath = str(directory / (name + ".png"))
+            bpy.ops.render.render(write_still=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--smile-revision", action="store_true")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--smile-revision", action="store_true")
+    action.add_argument("--face-revision", action="store_true")
+    action.add_argument("--review-glb", type=Path, help="Re-import this GLB and render the matched studio views")
+
     parser.add_argument("--render-dir", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    character = build_character(args.smile_revision)
+    if args.review_glb:
+        if not args.render_dir:
+            parser.error("--review-glb requires --render-dir")
+        bpy.ops.import_scene.gltf(filepath=str(args.review_glb.resolve()))
+        render_study(args.render_dir.resolve(), include_details=True)
+        sys.exit(0)
+    character = build_character(args.smile_revision, args.face_revision)
     destination = Path(__file__).resolve().with_name(character.name + ".glb")
     bpy.ops.export_scene.gltf(filepath=str(destination), export_format="GLB", use_selection=True,
                               export_texcoords=False, export_tangents=False, export_yup=True)
