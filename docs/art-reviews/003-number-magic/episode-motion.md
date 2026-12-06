@@ -1,0 +1,23 @@
+# How One, Two and Three change
+
+Local execution inspected the English videos embedded on the Blocks Universe episode pages on 5 December 2026. The times below refer to those specific YouTube uploads. Use the links to open the sequence, pause, then press `.` to advance a frame. The player advances about 0.04 seconds per frame in these shots. The pale outlines beside the characters show the calculation. The solid bodies are the performers to track.
+
+### One + One → Two
+
+*Another One!* cuts from a close-up on the tennis court to a wider view by **2:07.67**. The One with the racket jumps over the net from screen left. The other One stays under her and looks up. The shot keeps both in view as their two small black 1s give way to the larger equation above. At **2:10.84**, the red cubes meet vertically and both single-eyed faces remain visible. By **2:10.96**, both eyes have shrunk away, the stack still has a clear seam, and the racket is leaving to the right. At **2:11.73** the stack is still red. At **2:12.09** both cells are orange, with Two's purple glasses, paired eyes and arms. The final 2 appears in a bright ring overhead. The change of identity continues after contact for roughly a second. [Tennis jump and join](https://www.youtube.com/watch?v=DD9jLCIfOxo&t=127s) · [Publisher episode page](https://www.blocksuniverse.tv/numberblocks-episodes/another-one)
+
+### Two + One → Three
+
+In *Three*, Two stands upright, looking up at One suspended over him at **0:32.43**. The front view holds long enough to see Two's glasses, One's single eye and the gap between them. At **0:33.72** One reaches the top of Two. One's upper red cell remains distinct from the two orange cells as the stack leans and presents a blank face of the cubes. By **0:34.83**, three yellow cells and two seams are visible, with feet below but no visible face. The same frame contains two separate pale outlines for the addends. At **0:35.93**, Three's crown, two eyes, smile, three buttons and one pair of arms are visible. The large answer 3 appears overhead in a bright ring. The approach and result stay in the same landscape view. The red–orange stack is legible before all three cells take Three's colour. [Airborne addition](https://www.youtube.com/watch?v=o1S1mZe5wqg&t=32s) · [Publisher episode page](https://www.blocksuniverse.tv/numberblocks-episodes/three)
+
+### Three − One → Two
+
+The same episode first shows two Threes beside the mirror, then reframes one Three alone. At **1:12.05**, she faces the camera with a black 3 over her crown. By **1:12.42**, the numeral moves left into the equation as a pale three-cell outline appears beside her. At **1:12.60**, the top yellow cell is visibly separated. The arms attached to the lower pair reach up on either side of it. At **1:12.97**, the raised cell is red and the two grounded cells are orange. Two's eyes are visible, then his glasses at **1:13.16**. By **1:13.34**, One has her single eye and mouth. Two sends One down to screen left at **1:13.71**. By **1:14.08**, both are standing, looking toward each other. The equation finishes as 3 − 1 = 2. The split has a partner action and a landing, both visible in the same shot. [Mirror subtraction](https://www.youtube.com/watch?v=o1S1mZe5wqg&t=71s)
+
+### A second split of Three
+
+*The Whole of Me* stages the same parts on the opposite sides. Frame-step from **1:45.48**. At **1:45.60** Three's top yellow cell has just lifted, still carrying her crown and face. At **1:45.64** it has separated and is travelling right. At **1:45.68** a blank yellow side is visible on that airborne cell. At **1:45.72** it is red and the grounded pair is orange with Two's glasses. At **1:45.84** One's single eye, limbs and smile are visible while she is still airborne. The equation overhead becomes 3 = 2 + 1, introducing 2 and 1 with bright rings. The opaque effects are largely above the performers. [Front-view decomposition](https://www.youtube.com/watch?v=ZF9qjIWjgoM&t=105s) · [Publisher episode page](https://www.blocksuniverse.tv/numberblocks-episodes/the-whole-of-me)
+
+### What to review in Lore Coast
+
+Track the upper solid cell from its partner's head through its landing. Check the pose in which the old face goes away and the pose in which the new face can be recognised. Give the partner who stays behind a visible action. The two published splits differ in direction and timing, so the lantern encounter can choose a path that places the free One where the player needs her. The episodes put equations over a locked shot. The game's camera, touch input, captions and reduced-motion presentation require their own review in Unreal and on iPad.

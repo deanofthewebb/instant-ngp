@@ -16,6 +16,8 @@ The proposal gives the player two different reasons to transform: height changes
 
 ## Source and critique
 
+The animation review now has timed observations of two additions and two splits, including how the upper cell travels, how faces change and when the old and new numberlings appear. [Frame-by-frame episode observations](episode-motion.md)
+
 In *Another One*, One's wish for a tennis partner sets up two Ones joining to become Two. *The Whole of Me* explores characters as wholes made of parts. In the proposed encounter, let a situation the player cares about motivate the maths, then allow time to see what the characters have become. The boardwalk and lanterns are original to this proposal. [Official episode: Another One](https://www.blocksuniverse.tv/numberblocks-episodes/another-one) · [Official episode: The Whole of Me](https://www.blocksuniverse.tv/numberblocks-episodes/the-whole-of-me) · [NCETM Series 1 teaching notes](https://www.ncetm.org.uk/classroom-resources/ey-numberblocks-series-1/)
 
 In the current game, `lore_coast/scripts/actors.gd` divides a fixed torso height by the block count. Two and Three therefore gain seams without gaining height. The proposed reach puzzle only reads if one block occupies a consistent amount of space across the cast. Keep the spare One visible as the first pair joins. Hold on Three's reach and on the two separated friends long enough for the player to see why each transformation mattered.
