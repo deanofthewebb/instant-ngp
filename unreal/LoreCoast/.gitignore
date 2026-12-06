@@ -2,6 +2,10 @@
 /DerivedDataCache/
 /Intermediate/
 /Saved/
+# Generated from SourceArt and Content/Python during material preparation.
+/Content/Coast/Materials/
+/Content/Coast/Characters/
+/Content/Coast/Audio/
 /.vs/
 /.idea/
 *.sln

@@ -144,7 +144,7 @@ return lerp(horizon, zenith, smoothstep(0., .95, up));
 def palm(material):
     material.set_editor_property("two_sided", True)
     vertex = node(material, unreal.MaterialExpressionVertexColor, -400, -120)
-    publish(vertex, PROP.MP_BASE_COLOR, "RGB")
+    publish(vertex, PROP.MP_BASE_COLOR)
     publish(scalar(material, "Roughness", .66, 100), PROP.MP_ROUGHNESS)
 
 
@@ -155,7 +155,9 @@ def import_palm():
     project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
     mesh = import_source_asset(project / "SourceArt" / "Terminal" / (name + ".glb"),
                                destination, unreal.StaticMesh)
-    mesh_editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    # Commandlets do not instantiate the UI subsystem. This read-only query
+    # uses only the supplied mesh, so it can also run on the class default.
+    mesh_editor = unreal.get_default_object(unreal.StaticMeshEditorSubsystem)
     if not mesh_editor.has_vertex_colors(mesh):
         raise RuntimeError(f"Palm import lost its trunk and frond vertex colors: {asset_path}")
     if not unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False):
@@ -200,6 +202,9 @@ def build():
     import_one()
     import_group_studies()
     import_ferry_answer()
+    if "-lorecoastexplorer" in unreal.SystemLibrary.get_command_line().lower().split():
+        from coast_explorer import prepare_roles
+        prepare_roles()
     unreal.log("Lore Coast terminal assets ready")
 
 
