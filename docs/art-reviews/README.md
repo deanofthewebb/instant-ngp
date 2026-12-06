@@ -43,3 +43,5 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [012 · Five at the quay](012-five-at-the-quay/README.md) shows Five’s first workshop in the Mac game, both kept arrangements, and the edited draft after reopening the level.
 - [014 · The native crew album](014-native-crew-album/README.md) shows the four earned friends, Three's saved bookmark and One Hundred's future story in the Mac game.
 - [015 · Six casts her die](015-six-study/README.md) shows a six-cell studio sculpt, front and profile views, and the release and catch. Awaiting owner review.
+- [016 · Lantern pier and ferry berth](016-mac-mobile-preview/README.md) compares the Mac and mobile Metal render paths at the same cameras and records the first moving water surface.
+- [017 · Water around the two hulls](017-hull-waterline/README.md) shows the swell meeting the moored ferry. The before-and-after crop and five-second Mac recording are ready for art review.
