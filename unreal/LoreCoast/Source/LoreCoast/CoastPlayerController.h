@@ -5,6 +5,9 @@
 #include "CoastPlayerController.generated.h"
 
 class ACoastNumberEncounter;
+class ACoastCrewDock;
+class ACoastRoleSession;
+class SCoastCrewAlbum;
 class SWidget;
 
 UCLASS()
@@ -35,6 +38,11 @@ private:
     void TouchMoved(ETouchIndex::Type Finger, FVector Location);
     void TouchEnded(ETouchIndex::Type Finger, FVector Location);
     void CancelCameraTouch();
+    void AddCrewAlbumEntrance();
+    bool CanOpenCrewAlbum();
+    void OpenCrewAlbum();
+    void CloseCrewAlbum();
+    void DismissCrewAlbum(bool RestoreInput);
 
     TOptional<ETouchIndex::Type> CameraFinger;
     FVector2D TouchAnchor = FVector2D::ZeroVector;
@@ -43,4 +51,12 @@ private:
 
     TWeakObjectPtr<ACoastNumberEncounter> Encounter;
     TSharedPtr<SWidget> PierControls;
+    TWeakObjectPtr<ACoastCrewDock> AlbumDock;
+    TWeakObjectPtr<ACoastRoleSession> AlbumRole;
+    TSharedPtr<SWidget> AlbumEntrance;
+    TSharedPtr<SCoastCrewAlbum> CrewAlbum;
+    TWeakPtr<SWidget> PreviousAlbumFocus;
+    bool bAlbumOwnsPause = false;
+    bool bAlbumInputSuppressed = false;
+    bool bAlbumPreviousCursor = false;
 };

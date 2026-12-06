@@ -1,13 +1,18 @@
 #include "CoastPlayerController.h"
 
 #include "CoastNumberEncounter.h"
+#include "CoastCrewDock.h"
 #include "CoastGameMode.h"
 #include "CoastPlayRecording.h"
+#include "CoastRoleSession.h"
+#include "SCoastCrewAlbum.h"
 #include "Components/InputComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Framework/Application/SlateApplication.h"
 #include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/CoreDelegates.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -30,6 +35,7 @@ void ACoastPlayerController::BeginPlay()
         SetInputMode(Mode);
         FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ACoastPlayerController::CancelCameraTouch);
         AddPierControls();
+        AddCrewAlbumEntrance();
     }
 }
 
@@ -45,6 +51,7 @@ void ACoastPlayerController::SetupInputComponent()
     InputComponent->BindKey(EKeys::K, IE_Pressed, this, &ACoastPlayerController::Split);
     InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ACoastPlayerController::UseSignal);
     InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ACoastPlayerController::SwitchGroup);
+    InputComponent->BindKey(EKeys::I, IE_Pressed, this, &ACoastPlayerController::OpenCrewAlbum);
 }
 
 void ACoastPlayerController::PlayerTick(float DeltaSeconds)
@@ -210,7 +217,7 @@ void ACoastPlayerController::SwitchGroup()
 bool ACoastPlayerController::HasPierView() const
 {
     // A second dock camera owns its own lens, input and controls while active.
-    return GetPawn() && GetViewTarget() == GetPawn();
+    return !CrewAlbum.IsValid() && GetPawn() && GetViewTarget() == GetPawn();
 }
 
 bool ACoastPlayerController::IsCutVisible() const
@@ -367,9 +374,154 @@ void ACoastPlayerController::AddPierControls()
     Viewport->AddViewportWidgetContent(PierControls.ToSharedRef());
 }
 
+bool ACoastPlayerController::CanOpenCrewAlbum()
+{
+    if (!IsLocalController() || CrewAlbum.IsValid() || !GetWorld() ||
+        !ACoastRoleSession::ShouldStart(*GetWorld())) return false;
+
+    if (!AlbumRole.IsValid())
+    {
+        TActorIterator<ACoastRoleSession> FirstRole(GetWorld());
+        if (FirstRole) AlbumRole = *FirstRole;
+    }
+    if (!AlbumDock.IsValid())
+    {
+        TActorIterator<ACoastCrewDock> FirstDock(GetWorld());
+        if (FirstDock) AlbumDock = *FirstDock;
+    }
+    // The role session knows the opening selector, handoff and ferry cut. The
+    // dock owns progression; the album only reads its two durable crew flags.
+    return AlbumRole.IsValid() && AlbumRole->CanOpenCrewAlbum() && AlbumDock.IsValid();
+}
+
+void ACoastPlayerController::AddCrewAlbumEntrance()
+{
+    UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
+    // Automated reviews retain their existing framing and action order.
+    if (!Viewport || !ACoastRoleSession::ShouldStart(*GetWorld())) return;
+    AlbumEntrance = SNew(SSafeZone)
+        .Visibility_Lambda([this]
+        {
+            return CanOpenCrewAlbum() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+        })
+        .HAlign(HAlign_Right)
+        .VAlign(VAlign_Bottom)
+        .Padding(18.f)
+        [
+            SNew(SBox).MinDesiredWidth(104.f).MinDesiredHeight(52.f)
+            [
+                SNew(SButton)
+                .IsFocusable(false)
+                .HAlign(HAlign_Center)
+                .VAlign(VAlign_Center)
+                .ContentPadding(FMargin(12.f, 8.f))
+                .ButtonColorAndOpacity(FLinearColor(.05f, .18f, .21f, .96f))
+                .OnClicked_Lambda([this]
+                {
+                    OpenCrewAlbum();
+                    return FReply::Handled();
+                })
+                [
+                    SNew(STextBlock)
+                    .Font(FCoreStyle::GetDefaultFontStyle("Bold", 15))
+                    .ColorAndOpacity(FLinearColor(1.f, .95f, .82f))
+#if PLATFORM_IOS
+                    .Text(LOCTEXT("AlbumTouch", "Crew album"))
+#else
+                    .Text(LOCTEXT("AlbumKeys", "Crew album [I]"))
+#endif
+                ]
+            ]
+        ];
+    Viewport->AddViewportWidgetContent(AlbumEntrance.ToSharedRef(), 10);
+}
+
+void ACoastPlayerController::OpenCrewAlbum()
+{
+    if (!CanOpenCrewAlbum() || !FSlateApplication::IsInitialized()) return;
+    UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
+    if (!Viewport) return;
+
+    bAlbumOwnsPause = !UGameplayStatics::IsGamePaused(GetWorld());
+    if (bAlbumOwnsPause && !SetPause(true))
+    {
+        bAlbumOwnsPause = false;
+        return;
+    }
+    PreviousAlbumFocus = FSlateApplication::Get().GetKeyboardFocusedWidget();
+    bAlbumPreviousCursor = bShowMouseCursor;
+    FlushPressedKeys();
+    FSlateApplication::Get().ReleaseAllPointerCapture();
+    SetIgnoreMoveInput(true);
+    SetIgnoreLookInput(true);
+    bAlbumInputSuppressed = true;
+
+    // No progression copies or writes: this snapshot comes from the same dock
+    // flags used by the story, including Five after a formation is restarted.
+    CrewAlbum = SNew(SCoastCrewAlbum)
+        .HasShoreCrew(AlbumDock->HasShoreCrew())
+        .HasFive(AlbumDock->HasFive())
+        .OnClosed(FSimpleDelegate::CreateUObject(this, &ACoastPlayerController::CloseCrewAlbum));
+    Viewport->AddViewportWidgetContent(CrewAlbum.ToSharedRef(), 100);
+    bShowMouseCursor = true;
+    FInputModeUIOnly Mode;
+    Mode.SetWidgetToFocus(CrewAlbum.ToSharedRef());
+    Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    SetInputMode(Mode);
+    FSlateApplication::Get().SetKeyboardFocus(CrewAlbum.ToSharedRef(), EFocusCause::SetDirectly);
+}
+
+void ACoastPlayerController::CloseCrewAlbum()
+{
+    DismissCrewAlbum(true);
+}
+
+void ACoastPlayerController::DismissCrewAlbum(bool RestoreInput)
+{
+    if (!CrewAlbum.IsValid()) return;
+    if (GetWorld() && GetWorld()->GetGameViewport())
+    {
+        GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(CrewAlbum.ToSharedRef());
+    }
+    CrewAlbum.Reset();
+    if (FSlateApplication::IsInitialized()) FSlateApplication::Get().ReleaseAllPointerCapture();
+    FlushPressedKeys();
+    if (bAlbumInputSuppressed)
+    {
+        // Balance only this modal's suppression; never reset another owner's.
+        SetIgnoreMoveInput(false);
+        SetIgnoreLookInput(false);
+        bAlbumInputSuppressed = false;
+    }
+    bShowMouseCursor = bAlbumPreviousCursor;
+    if (RestoreInput)
+    {
+        // Normal play has one input mode, installed by BeginPlay above.
+        FInputModeGameAndUI Mode;
+        Mode.SetHideCursorDuringCapture(false);
+        SetInputMode(Mode);
+        if (FSlateApplication::IsInitialized())
+        {
+            if (TSharedPtr<SWidget> PriorFocus = PreviousAlbumFocus.Pin())
+                FSlateApplication::Get().SetKeyboardFocus(PriorFocus, EFocusCause::SetDirectly);
+            else
+                FSlateApplication::Get().SetAllUserFocusToGameViewport(EFocusCause::SetDirectly);
+        }
+    }
+    PreviousAlbumFocus.Reset();
+    if (bAlbumOwnsPause && GetWorld()) SetPause(false);
+    bAlbumOwnsPause = false;
+}
+
 void ACoastPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
     FCoreDelegates::ApplicationWillDeactivateDelegate.RemoveAll(this);
+    DismissCrewAlbum(false);
+    if (AlbumEntrance.IsValid() && GetWorld() && GetWorld()->GetGameViewport())
+    {
+        GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(AlbumEntrance.ToSharedRef());
+    }
+    AlbumEntrance.Reset();
     if (PierControls.IsValid() && GetWorld() && GetWorld()->GetGameViewport())
     {
         GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(PierControls.ToSharedRef());
