@@ -231,8 +231,24 @@ void ACoastRoleSession::UpdatePortrait()
         Alpha = (Now-PortraitStarted)/(PortraitDeadline-PortraitStarted);
     }
     const double Approach = FMath::SmoothStep(0., 1., Alpha);
-    const FVector Eye = PortraitEye + Approach * PortraitForward;
-    Lens->SetWorldLocationAndRotation(Eye, (PortraitAim - Eye).Rotation());
+    FVector Eye = PortraitEye + Approach * PortraitForward;
+    FVector Aim = PortraitAim;
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (bCameraReviewRunning && bStagedPortrait && StagedPerformer &&
+        FParse::Param(FCommandLine::Get(), TEXT("LoreCoastProfileArc")))
+    {
+        // Pause at three-quarter, where the jaw is visible beside the hair,
+        // then hold the side view for comparison with the model silhouette.
+        const double Turn = .52 * FMath::SmoothStep(.08, .42, Alpha) +
+            .48 * FMath::SmoothStep(.59, .88, Alpha);
+        const FVector Pivot = StagedPerformer->GetComponentLocation();
+        const FVector Offset = Eye - Pivot;
+        const double Angle = PortraitRole == ECoastSibling::Navigator ? -100. : -72.;
+        Eye = Pivot + Offset.RotateAngleAxis(Angle * Turn, FVector::UpVector);
+        Aim = FMath::Lerp(Aim, FVector(Pivot.X, Pivot.Y, Aim.Z + Offset.Z * .065), Turn);
+    }
+#endif
+    Lens->SetWorldLocationAndRotation(Eye, (Aim - Eye).Rotation());
 }
 
 void ACoastRoleSession::FinishPortrait()

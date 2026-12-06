@@ -88,9 +88,8 @@ def copy_packages(source, dest):
             shutil.copy2(item, to)
 
 
-def make_private_project(project_dir, work_dir, profile_id):
-    """Create a fresh project beside its output; the normal project is read-only here."""
-    profile_id = str(uuid.UUID(profile_id)).upper()
+def assemble_private_content_project(project_dir, work_dir):
+    """Snapshot the active local role packages and mappings for an isolated cook."""
     desc = json.loads((project_dir / "LoreCoast.uproject").read_text())
     if any(p["Name"] == "LocalExplorer" for p in desc.get("Plugins", [])):
         raise ValueError("The base project must stay independent of the local role plugin")
@@ -129,9 +128,16 @@ def make_private_project(project_dir, work_dir, profile_id):
         for role, (revision, _) in maps.items():
             config.write(f'+DirectoriesToAlwaysCook=(Path="/LocalExplorer/{role}/{revision}")\n')
         config.write(f'+DirectoriesToAlwaysStageAsUFS=(Path="{DATA_FOLDER}")\n')
+    return project
+
+
+def make_private_project(project_dir, work_dir, profile_id):
+    """Assemble the project intended for signed Development packaging."""
+    profile_id = str(uuid.UUID(profile_id)).upper()
+    project = assemble_private_content_project(project_dir, work_dir)
     # UE adds -allowProvisioningUpdates to xcodebuild for automatic signing.
     # Pin the installed profile only in this copy for an offline Development signature.
-    with (root / "Config/DefaultEngine.ini").open("a", encoding="utf-8") as config:
+    with (project.parent / "Config/DefaultEngine.ini").open("a", encoding="utf-8") as config:
         config.write("\n[/Script/MacTargetPlatform.XcodeProjectSettings]\n")
         config.write("bUseAutomaticCodeSigning=False\nIOSSigningIdentity=Apple Development\n")
         config.write(f"IOSProvisioningProfile_LoreCoast={profile_id}\n")

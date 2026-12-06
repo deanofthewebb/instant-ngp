@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Tools"))
-from private_ipad import make_private_project
+from private_ipad import assemble_private_content_project, make_private_project
 
 
 class PrivatePackaging(unittest.TestCase):
@@ -61,6 +61,19 @@ class PrivatePackaging(unittest.TestCase):
         self.write("Saved/PrivateExplorer/Explorer.txt", "/LocalExplorer/Sibling/X.X\n/X.X\n39\n")
         with self.assertRaises(ValueError):
             make_private_project(self.base, self.work, self.profile)
+        self.assertFalse((self.work / "LoreCoast").exists())
+
+    def test_cook_snapshot_preserves_engine_settings(self):
+        project = assemble_private_content_project(self.base, self.work)
+        self.assertEqual((project.parent / "Config/DefaultEngine.ini").read_bytes(),
+                         (self.base / "Config/DefaultEngine.ini").read_bytes())
+        config = (project.parent / "Config/DefaultGame.ini").read_text()
+        for role in ("Explorer", "Sibling"):
+            self.assertIn(f'/LocalExplorer/{role}/{self.revision}', config)
+
+    def test_invalid_profile_blocks_signed_snapshot_before_writing(self):
+        with self.assertRaises(ValueError):
+            make_private_project(self.base, self.work, "")
         self.assertFalse((self.work / "LoreCoast").exists())
 
     def test_missing_walk_blocks_snapshot(self):

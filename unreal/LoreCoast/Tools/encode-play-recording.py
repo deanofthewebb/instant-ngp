@@ -8,7 +8,8 @@ its Saved/LoreCoastRecordings/<take> directory. After COMPLETE.txt appears, run
 
 The default uses up to the last 24 seconds, including a ferry cut that ran over
 the initial recording window. --start is seconds after the first recorded
-frame. --duration selects a 12–24-second excerpt. --silent omits game audio.
+frame. --duration selects a 12–24-second excerpt, or up to 45 seconds for a
+private scripted camera review. --silent omits game audio.
 Requires ffmpeg with libx264, and ffprobe. Existing output is preserved.
 """
 
@@ -236,20 +237,21 @@ def main():
     parser.add_argument("--repair-picture", type=Path, help="Copy an existing edited MP4's video when repairing a verified single-horn take.")
     parser.add_argument("--horn-at", type=float, help="For --repair-picture, audible horn onset in edited picture seconds.")
     args = parser.parse_args()
-    if not 12 <= args.duration <= 24 or (args.start is not None and not (math.isfinite(args.start) and args.start >= 0)):
-        parser.error("Use a duration from 12 to 24 seconds and a nonnegative finite start.")
+    take = args.take.resolve()
+    marker = take / "COMPLETE.txt"
+    fields = marker.read_text().splitlines() if marker.is_file() else []
+    private_camera = "private_story=1" in fields and "input=scripted private sibling camera review" in fields
+    limit = 45 if private_camera else 24
+    if not 12 <= args.duration <= limit or (args.start is not None and not (math.isfinite(args.start) and args.start >= 0)):
+        parser.error(f"Use a duration from 12 to {limit} seconds and a nonnegative finite start.")
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         parser.error("ffmpeg and ffprobe must be on PATH.")
-    take = args.take.resolve()
     output = args.output.resolve() if args.output else take.parent / (take.name + ".mp4")
     project = Path(__file__).resolve().parents[1]
     checkout = project.parents[1]
     private_recordings = project / "Saved" / "PrivateStoryRecordings"
     if checkout in output.parents and private_recordings not in output.parents:
-        manifest = take / "COMPLETE.txt"
-        if "PrivateStoryRecordings" in take.parts or (
-            manifest.is_file() and "private_story=1" in manifest.read_text().splitlines()
-        ):
+        if "PrivateStoryRecordings" in take.parts or "private_story=1" in fields:
             parser.error("Save this private recording under Saved/PrivateStoryRecordings or outside the checkout.")
     if output.exists() or output.suffix.lower() != ".mp4" or not output.parent.is_dir():
         parser.error("Choose a new .mp4 file in an existing directory.")

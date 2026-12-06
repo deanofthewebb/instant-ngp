@@ -32,6 +32,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCoastPlayRecording, Log, All);
 namespace
 {
 constexpr double RecordingSeconds = 24.0;
+constexpr double CameraReviewLimit = 45.0;
 enum class ERecording { Manual, PrivateStory, CrewFilm, PrivateCamera, LanternFilm };
 constexpr double SamplePeriod = 1.0 / 18.0;
 constexpr int32 SurfaceCount = 5;
@@ -132,13 +133,15 @@ struct FPlayRecording
         const TCHAR* Input = bCameraReview ? TEXT("scripted private sibling camera review") :
             bCrewFilm ? TEXT("scripted public Five and quay gameplay") :
             bLanternFilm ? TEXT("scripted public lantern puzzle") : TEXT("manual");
-        const FString Result = FString::Printf(TEXT("source=standalone Metal game viewport and Slate HUD\n")
+        FString Result = FString::Printf(TEXT("source=standalone Metal game viewport and Slate HUD\n")
             TEXT("private_story=%d\ninput=%s\n")
             TEXT("clock=wall seconds sampled at gameplay frame request\naudio_start_s=%.6f\n")
             TEXT("audio_stop_s=%.6f\nhorn_cue_s=%.6f\naudio=%s\nrequested_frames=%d\nsaved_frames=%d\n"),
             int(bPrivateStory), Input, AudioStart, StopTime - StartTime, HornCue,
             AudioStart >= 0 ? TEXT("continuous game master output; see game-audio.wav") : TEXT("silent"),
             Requested, Samples.Num());
+        if (bCameraReview && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastProfileArc")))
+            Result += TEXT("portrait_camera=staged profile orbit\n");
         const FString Marker = Directory / (bFailed ? TEXT("FAILED.txt") : TEXT("COMPLETE.txt"));
         if (FFileHelper::SaveStringToFile(Result, *Marker, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
         {
@@ -170,8 +173,9 @@ struct FPlayRecording
             if (!bPrivateStory && !bCrewFilm && Pawn && Pawn->IsFerryAnswerPlaying()) HoldThrough = Now + 0.4;
             const double Age = Now - StartTime;
             if (!bCrewFilm && Pawn && HornCue < 0 && Pawn->IssuedFerryHorn()) HornCue = Age;
-            if (bFailed || !World.IsValid() || Age >= RecordingSeconds + 6.0 ||
-                (Age >= RecordingSeconds && Now >= HoldThrough))
+            const double Limit = bCameraReview ? CameraReviewLimit : RecordingSeconds + 6.;
+            if (bFailed || !World.IsValid() || Age >= Limit ||
+                (Age >= RecordingSeconds && Now >= HoldThrough && (!bCameraReview || bScriptFinished)))
                 Stop(Now);
             // Skip missed sample slots. Never pause the world or ask Slate to redraw a past frame.
             else if (Now >= NextSample && Requested - Received + Writers.Num() < SurfaceCount)
@@ -256,7 +260,8 @@ bool StartRecording(UWorld& World, ERecording Kind)
         // callbacks loses the entire time between Join and the wheelhouse response.
         if (Master.bAutoDisable) Device->SetSubmixAutoDisable(&Master, false);
         Run->AudioStart = FPlatformTime::Seconds() - Run->StartTime;
-        UAudioMixerBlueprintLibrary::StartRecordingOutput(&World, RecordingSeconds + 6.0f, &Master);
+        UAudioMixerBlueprintLibrary::StartRecordingOutput(&World,
+            bCameraReview ? CameraReviewLimit : RecordingSeconds + 6.0, &Master);
     }
     Run->Teardown = FWorldDelegates::OnWorldBeginTearDown.AddLambda(
         [Weak = Run.ToWeakPtr()](UWorld* Closing)
