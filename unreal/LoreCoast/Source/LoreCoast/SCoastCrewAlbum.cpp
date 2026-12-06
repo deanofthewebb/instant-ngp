@@ -189,7 +189,7 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
                             + SVerticalBox::Slot().AutoHeight().Padding(5, 14, 0, 0)
                             [
                                 SNew(STextBlock)
-                                .Text(LOCTEXT("KeyboardHint", "Tap a portrait to look closer.  /  Arrows: browse   Page Up/Down: decades   Enter: bookmark   Esc: back"))
+                                .Text(LOCTEXT("KeyboardHint", "Tap a portrait to look closer.  /  Arrows: browse   Page Up/Down: decades   Tab: controls   Esc: back"))
                                 .Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(Muted)
                             ]
                         ]
@@ -360,6 +360,9 @@ void SCoastCrewAlbum::SelectNumber(int32 Number)
         DecadeIndex = NewPage;
         RebuildPage();
     }
+    // A decade rebuild retires the old card widgets. Keep a live focus target;
+    // within a page this also makes Enter apply to the newly selected entry.
+    FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::SetDirectly);
 }
 
 void SCoastCrewAlbum::ChangePage(int32 NewPage)
