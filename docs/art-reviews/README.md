@@ -1,0 +1,31 @@
+# Lore Coast visual reviews
+
+Share work with the owner in chat **at each important visual decision**. Give each storyboard beat and each significant component a name so the owner can approve a character while still requesting changes to the scene around it. Renderings belong in the review alongside the critique.
+
+## When to share
+
+| Point in development | What the owner sees | Decision |
+| --- | --- | --- |
+| Before a storyboard or component is built | Cloud's reference sources and proposed frames. For a story beat, show what the player sees before the action, during it, and after it. For a component, show its shape, expression or states, and its size in the shot. Label drawings and concept renders. | Approve the direction or request a different treatment. |
+| First implementation and each material revision | Local's actual engine still or short clip, the reference or last reviewed version, and an explanation of what changed. Match framing and scale where possible. Show motion for acting, driving, transitions, and camera work. | Approve or revise the named revision and stage. |
+| Integrated on iPad | The component in its surrounding scene at normal play distance and the actual device aspect ratio. Record build and device. Show touch interaction or motion when it affects the experience. | Decide whether the integrated result retains the approved look. |
+
+Cloud critiques reference fidelity, staging, and emotional intent. Local critiques what the game actually renders: silhouette, color and material under scene lighting, camera framing, motion, legibility, and whether the player can tell where to look or act. Give a specific observation, its effect, and the next change to test. Use a detail crop for diagnosis and keep the whole frame for context.
+
+Local publishes a dated, revision-specific review folder here, shares the visuals in chat, and points cloud to the same packet. Record the owner's decision in the packet with the date, item, stage, revision, and any requested changes. While awaiting that decision, label the item **awaiting owner review**. A cloud or local recommendation is a critique. Only the owner's explicit decision marks that revision approved. A material change to an approved item reopens it. Publish the revision next to its predecessor so the owner can judge the difference.
+
+## Review coverage
+
+| Storyboard beat | Components to show and critique |
+| --- | --- |
+| Title → character selection → first view of the plaza | Title composition and type, character selector, reveal, opening camera, HUD, and the landmark that invites the first move. |
+| Meet the cast → approach → conversation | Each of A, F, One, Two, and Three. Start with Numberblocks One. Show front, profile, expression, walk cycle, and normal play distance against credited references. Assess whether volume, lighting, and materials preserve the original character's identity. Review the talk prompt and dialogue panel in context. |
+| Find a spark → collect it → revisit after saving | Collectible shape, scale and contrast, feedback, progress display, completion, and returning-player state. Storyboard the planned keepsake and album separately. |
+| Approach the buggy → enter → drive → exit | Buggy shape and materials, entry pose, camera transition, controls, motion, and the landing position on exit. |
+| Travel from the plaza to the beach | Building silhouettes, storefronts, crosswalks, palms, coast, water and horizon. Review landmarks from ground level and assess how exposure changes across the route. |
+| Orient or interrupt play | Minimap, full map, touch controls, pause, resume and reset confirmation. Show these at iPad size with the scene still visible behind them. |
+| New story or mechanic | Add a row and share its storyboard before implementation. Proposed delivery, building puzzle, and celebration beats need their own reviews when designed. |
+
+## Review history
+
+- [001 · Mac prototype baseline](001-mac-baseline/README.md) — opening title, first playable view, and Numberblocks One portrait. Awaiting owner review.
