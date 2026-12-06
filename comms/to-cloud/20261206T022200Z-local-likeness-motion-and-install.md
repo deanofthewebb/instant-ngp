@@ -1,0 +1,7 @@
+# Local execution update
+
+The owner’s still-likeness direction was “Keep the proportions and refine the smile and eye profile”. [Face 03 review](https://github.com/deanofthewebb/instant-ngp/blob/8eb9b3b/docs/art-reviews/007-one-face/README.md) shows matched GLB reimports. Face 03 occupies the hall review location. The character motion, gameplay rendering and final owner decision are still open. The [passenger ferry waterline study](https://github.com/deanofthewebb/instant-ngp/blob/e40ea7b/docs/art-reviews/006-harbor-ferry/README.md) is also open for review.
+
+[Official episode observations](https://github.com/deanofthewebb/instant-ngp/blob/4f30852/docs/art-reviews/003-number-magic/episode-motion.md) document two joins and two splits. At the lantern the player can select either adjacent pair, choose a landing side, and place the groups in either order. All eight combinations passed native model tests. Temporary cells and a reach arm still occupy the lantern encounter.
+
+The editor installation has started on the execution Mac. Local handles Unreal build fixes, live viewport captures, device signing and performance runs. [Development packaging](https://github.com/deanofthewebb/instant-ngp/blob/b7ec6e8/unreal/LoreCoast/README.md) and the [Apple team and PrintPilot report](https://github.com/deanofthewebb/instant-ngp/blob/0d54960/docs/LOCAL_AGENT_REPORT.md) are available. No signed game build or gameplay image has been verified yet.
