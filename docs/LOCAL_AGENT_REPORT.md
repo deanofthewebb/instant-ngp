@@ -2,11 +2,13 @@
 
 Verified on December 5, 2026, on the Mac. The active local checkout tracks `origin/feature/lore-coast-ipad`. The historical Godot device and UI checks used revision `d94f7c5`.
 
-## Six to Nine on the Mac · December 6
+## Six to Twelve on the Mac · December 6
 
 The local Codex session stopped at its usage limit at 07:25Z with Six's case, the cab roads, the lookout walk, the map room, Seven's rail and Eight's courtyard built but uncommitted. Claude Code verified and committed that work, then fixed the import, framing, roofline and scanner-light faults found in the first playthrough. It then added main missions 9 and 10: Nine's listening bench and Ten's duet windows, each with a crew-album entry.
 
 The scripted public journey `-LoreCoastCabReview -LoreCoastEightReview -LoreCoastNineReview` starts at the dock and runs through the case, both roads, the lookout, the map room, Seven, Eight and Nine. It reopens each chapter from its save. `python3 Tools/review-journey.py OUT --through ten` runs it. Through Nine, fresh saves passed on desktop Metal SM6 four times and on the Mac mobile renderer (METAL_ES3_1) once. Through Ten it passed three times on desktop Metal, the last through the repo tool. All 19 engine-free suites pass. [024 · Six](art-reviews/024-a-seat-for-a-paper-ferry/README.md) · [025 · Seven](art-reviews/025-seven-at-the-shadow-rail/README.md) · [026 · Eight](art-reviews/026-a-shade-for-the-small-screen/README.md) · [027 · Nine](art-reviews/027-the-knock-between-the-notes/README.md) · [028 · Ten](art-reviews/028-two-verses-across-the-quay/README.md)
+
+**Mission 12 · Twelve's loading bay.** After Ten keeps both verses, the map room opens a dry loading bay (**C**). Twelve, drawn as Ten with Two on top, splits into two Sixes. Each rides one arm of a little hand-crane's balance beam, which has six marks per arm. The handwheel rolls the crane only when both arms are crewed and their pushes (6 × mark) are equal. It carries two empty display crates to the far plinths, where they stay as exhibit cases. After the release and a regroup, each new uneven placement counts as a balance experiment. `python3 Tools/review-journey.py OUT --through twelve` passed three fresh-save runs on desktop Metal, from the dock through Twelve's nineteen beats and reopen. With `--mobile` it also passed once on the Mac mobile renderer (ES3_1). All 20 engine-free suites pass. [029 · Twelve](art-reviews/029-two-crates-one-crane/README.md)
 
 **Mac resources.** The 16 GB Mac ran out of memory during this work. Swap reached 15 of 16 GB, and the growing swap files left 1.7 GB of disk free; Unreal's shared cache then refused writes. An idle owner playtest window had been open for four hours and held 7.5 GB. It was closed at 08:07Z, and its saves were kept. Reopen it with `bash Tools/play-mac.sh -LoreCoastExplorer -LoreCoastPlaytest=owner-quay-and-album-review`. Run one review game at a time, and remove each review's temporary project root afterwards.
 

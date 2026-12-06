@@ -46,6 +46,10 @@ Choose a slot with **A/D**, the arrows or **◀ Slot / Slot ▶**. Place a rope 
 
 After a phrase is kept at Nine’s bench, the map room offers **T · Visit Ten’s duet windows**. Ten is two columns of five. **J** splits Ten into two Fives, one column each: 5 + 5 = 10. **1** and **2** lay a Five along the sill of the left or right window. Write the first verse at the left window with the same sounds and rule as Nine’s tray. When it is complete, **C** calls across the quay to write the reply at the right window. The reply must differ from the first verse. **L** plays both verses, **P** keeps them, and **J** rejoins Ten, who plays the duet, ten beats in all. Both kept verses stay on the sills.
 
+## Twelve’s loading bay
+
+After Ten keeps both verses, the map room offers **C · Visit Twelve’s loading bay**. Twelve is drawn as Ten with Two on top, two columns of six. **J** splits Twelve into two Sixes: the lower three rows and the upper three rows, 6 + 6 = 12. **1** and **2** send a Six up to the left or right arm of a little hand-crane’s balance beam. Each arm has six brass marks counted out from the mast, and a Six on mark M pushes the beam with 6 × M. **Z**/**X** move the left Six out or in, and **C**/**V** move the right Six in or out. One rider tips the beam toward her arm, and so does any uneven placement. The panel shows both pushes, and a needle on the mast leans with the beam. The handwheel (**W**) rolls the crane only when both arms are crewed and the beam is level. It carries two empty display crates across the dry bay. **R** releases them onto the far plinths, where they stay as exhibit cases and the shortcut gate opens. Bring the crane back, let both Sixes step off, and rejoin Twelve. After that, every new uneven placement counts as a balance experiment, with no timer. The bay keeps the delivered crates and the experiments in its save, and Twelve joins the crew album after the first experiment.
+
 ## Play either sibling’s opening
 
 Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)
@@ -118,10 +122,10 @@ It opens a live Metal window, walks the camera to the concourse, and uses the ga
 
 ```bash
 bash Tools/play-mac.sh --prepare-only
-python3 Tools/review-journey.py /tmp/lore-journey --through ten
+python3 Tools/review-journey.py /tmp/lore-journey --through twelve
 ```
 
-A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench and Ten's duet windows. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
+A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows and Twelve's loading bay. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
 
 ## Package a development build for iPad
 

@@ -8,7 +8,7 @@ walks the lookout, opens the map room, plays Seven's rail and then each later ch
 OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-only` first
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
-    python3 Tools/review-journey.py OUT [--through ten] [--mobile]
+    python3 Tools/review-journey.py OUT [--through twelve] [--mobile]
 """
 import argparse
 import os
@@ -26,13 +26,15 @@ CHAPTERS = {
     'eight': (['-LoreCoastEightReview'], 'Eight courtyard review'),
     'nine': (['-LoreCoastEightReview', '-LoreCoastNineReview'], 'Nine bench review'),
     'ten': (['-LoreCoastEightReview', '-LoreCoastNineReview', '-LoreCoastTenReview'], 'Ten duet review'),
+    'twelve': (['-LoreCoastEightReview', '-LoreCoastNineReview', '-LoreCoastTenReview', '-LoreCoastTwelveReview'],
+               'Twelve crane review'),
 }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out', type=Path)
-    parser.add_argument('--through', choices=CHAPTERS, default='ten')
+    parser.add_argument('--through', choices=CHAPTERS, default='twelve')
     parser.add_argument('--mobile', action='store_true', help='use the Mac mobile renderer (ES3.1)')
     parser.add_argument('--timeout', type=int, default=720)
     args = parser.parse_args()

@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastTwelveCrane.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // Scripted public review of mission 10 through the same actions as the keys and buttons.
 void ACoastTenWindows::Review(float Dt)
@@ -33,7 +36,15 @@ void ACoastTenWindows::Review(float Dt)
     {
         UE_LOG(LogTemp,Display,TEXT("Ten duet review %s beats=%d kept=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,int(Puzzle.HasKept),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Twelve's loading bay.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastTwelveReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastTwelveCrane::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>9.f) {Finish(false,TEXT("timed out"));return;}
     if (ReviewTime<.95f || PlayClock>=0.f) return;
