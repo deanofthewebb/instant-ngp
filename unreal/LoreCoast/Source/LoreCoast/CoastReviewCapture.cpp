@@ -3,6 +3,7 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 
 #include "CoastGameMode.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CoastNumberEncounter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Containers/Ticker.h"
@@ -30,10 +31,11 @@ DEFINE_LOG_CATEGORY_STATIC(LogCoastReview, Log, All);
 
 namespace
 {
-enum class EBeat { Approach, Concourse, Ones, Two, Three, Reach, Split, Stations, Count };
+enum class EBeat { Approach, Concourse, Ones, Two, Three, Reach, Split, Stations, OneAnswer, FerryAnswer, Return, Count };
 const TCHAR* const Names[] = {
     TEXT("01-approach"), TEXT("02-concourse"), TEXT("03-three-ones"), TEXT("04-two-and-one"),
-    TEXT("05-three"), TEXT("06-hand-on-lever"), TEXT("07-split"), TEXT("08-both-stations")};
+    TEXT("05-three"), TEXT("06-hand-on-lever"), TEXT("07-split"), TEXT("08-both-stations"),
+    TEXT("09-one-hears-the-signal"), TEXT("10-ferry-answer"), TEXT("11-return-to-play")};
 static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(EBeat::Count));
 
 bool HasVisibleHUD(const TSharedRef<SWidget>& Widget)
@@ -61,7 +63,10 @@ struct FReview
     bool bSecondPlacement = false;
     bool bHoldingContact = false;
     FVector SignalCamera = FVector::ZeroVector;
+    FTransform SignalLens;
+    float SignalFOV = 0.f;
     uint32 PreviousCRC = 0;
+    uint32 PreviousSceneCRC = 0;
 
     const TCHAR* Name() const { return Names[static_cast<int32>(Beat)]; }
 
@@ -75,8 +80,14 @@ struct FReview
         Notes += Reason + LINE_TERMINATOR;
         const FString Result = Directory / (bSuccess ? TEXT("COMPLETE.txt") : TEXT("FAILED.txt"));
         if (!FFileHelper::SaveStringToFile(Notes, *Result)) bSuccess = false;
-        if (bSuccess) UE_LOG(LogCoastReview, Display, TEXT("%s | %s"), *Reason, *Directory);
-        else UE_LOG(LogCoastReview, Error, TEXT("%s | %s"), *Reason, *Directory);
+        if (bSuccess)
+        {
+            UE_LOG(LogCoastReview, Display, TEXT("%s | %s"), *Reason, *Directory);
+        }
+        else
+        {
+            UE_LOG(LogCoastReview, Error, TEXT("%s | %s"), *Reason, *Directory);
+        }
         FPlatformMisc::RequestExitWithStatus(false, bSuccess ? 0 : 1, TEXT("LoreCoastReview"));
         return false;
     }
@@ -131,6 +142,8 @@ struct FReview
             case EBeat::Ones:
                 Pawn.ReturnToSignal();
                 SignalCamera = Pawn.GetActorLocation();
+                SignalLens = Pawn.ViewTransform();
+                SignalFOV = Pawn.ViewFOV();
                 break;
             case EBeat::Two: case EBeat::Three:
                 if (!Actor.CanJoin()) return false;
@@ -145,8 +158,14 @@ struct FReview
                 if (!Actor.CanSplit()) return false;
                 Actor.Split();
                 break;
+            case EBeat::OneAnswer: Pawn.LimitFerryReviewTo(1.62f); break;
+            case EBeat::FerryAnswer: Pawn.LimitFerryReviewTo(2.98f); break;
+            case EBeat::Return: Pawn.LimitFerryReviewTo(FCoastFerryAnswer::End); break;
             case EBeat::Stations:
                 if (!Actor.CanPlace()) return false;
+                // Hold real gameplay poses across Slate presents, including the
+                // landed wide shot before the first camera cut.
+                Pawn.LimitFerryReviewTo(.26f);
                 Actor.Place();
                 break;
             default: return false;
@@ -177,7 +196,17 @@ struct FReview
                 Actor.Place();
                 bSecondPlacement = true;
             }
-            return bSecondPlacement && !Actor.IsActorTickEnabled() && BothOnStations();
+            return bSecondPlacement && !Actor.IsActorTickEnabled() && BothOnStations() &&
+                Pawn.FerryAnswer().Active && Pawn.FerryAnswer().Seconds >= .26f;
+        case EBeat::OneAnswer:
+            return Pawn.FerryAnswer().Shot() == FCoastFerryAnswer::EShot::One &&
+                Pawn.FerryAnswer().Seconds >= 1.62f && Pawn.FerryAnswer().Turn() >= .999f;
+        case EBeat::FerryAnswer:
+            return Pawn.FerryAnswer().Shot() == FCoastFerryAnswer::EShot::Ferry &&
+                Pawn.FerryAnswer().Seconds >= 2.98f && Pawn.FerryAnswer().Lamp() >= .999f && Pawn.IssuedFerryHorn();
+        case EBeat::Return:
+            return !Pawn.FerryAnswer().Active && Pawn.FerryAnswer().Played && Actor.CanJoin() && Actor.CanSplit() &&
+                Pawn.ViewTransform().Equals(SignalLens, .001) && FMath::IsNearlyEqual(Pawn.ViewFOV(), SignalFOV);
         default: return false;
         }
     }
@@ -193,11 +222,13 @@ struct FReview
 
         // Check the play area above the HUD so a black renderer with live UI fails.
         int32 Minimum = 765, Maximum = 0;
+        TArray<FColor> SceneSamples;
         for (int32 Y = Size.Y / 6; Y < Size.Y * 2 / 3; Y += 8)
         {
             for (int32 X = Size.X / 6; X < Size.X * 5 / 6; X += 8)
             {
                 const FColor P = Pixels[Y * Size.X + X];
+                SceneSamples.Add(P);
                 const int32 RGB = int32(P.R) + P.G + P.B;
                 Minimum = FMath::Min(Minimum, RGB);
                 Maximum = FMath::Max(Maximum, RGB);
@@ -205,6 +236,10 @@ struct FReview
         }
         if (Maximum - Minimum < 24) return TEXT("The viewport readback was blank or nearly uniform.");
 
+        const uint32 SceneCRC = FCrc::MemCrc32(SceneSamples.GetData(), SceneSamples.Num() * sizeof(FColor));
+        if (Beat >= EBeat::OneAnswer && PreviousSceneCRC == SceneCRC)
+            return TEXT("The rendered play area repeated across a camera cut.");
+        PreviousSceneCRC = SceneCRC;
         for (FColor& P : Pixels) P.A = 255;
         const uint32 CRC = FCrc::MemCrc32(Pixels.GetData(), Pixels.Num() * sizeof(FColor));
         if (Beat != EBeat::Approach && PreviousCRC == CRC) return TEXT("Readback repeated the previous frame.");
@@ -241,12 +276,21 @@ struct FReview
         if (Beat >= EBeat::Ones)
         {
             const int32 Count = Beat == EBeat::Ones ? 3 :
-                (Beat == EBeat::Two || Beat == EBeat::Split || Beat == EBeat::Stations ? 1 : 0);
+                (Beat == EBeat::Two || Beat >= EBeat::Split ? 1 : 0);
             if (!Encounter->HasReviewedOnePose(Count))
                 return Finish(false, TEXT("The visible gameplay units did not match the grounded Face 03 art and group count."));
         }
         if (Beat >= EBeat::Ones && !Pawn->GetActorLocation().Equals(SignalCamera, 0.01))
             return Finish(false, TEXT("Gameplay camera moved during the fixed-angle sequence."));
+        if (Beat >= EBeat::Stations)
+        {
+            const APlayerCameraManager* Camera = PC->PlayerCameraManager;
+            const FTransform Intended = Pawn->ViewTransform();
+            if (!Camera || !Camera->GetCameraLocation().Equals(Intended.GetLocation(), 0.5) ||
+                !Camera->GetCameraRotation().Equals(Intended.Rotator(), 0.1) ||
+                !FMath::IsNearlyEqual(Camera->GetFOVAngle(), Pawn->ViewFOV(), 0.1f))
+                return true;
+        }
         if (ReadyFrames++ == 0) ReadySince = Now;
         const double Settle = Beat == EBeat::Approach ? 3.0 : 0.5;
         if (ReadyFrames < 4 || Now - ReadySince < Settle || !HasVisibleHUD(Client->GetWindow().ToSharedRef()))
@@ -261,7 +305,7 @@ struct FReview
             bHoldingContact = false;
         }
         Beat = static_cast<EBeat>(static_cast<int32>(Beat) + 1);
-        if (Beat == EBeat::Count) return Finish(true, TEXT("All eight real-time game frames saved."));
+        if (Beat == EBeat::Count) return Finish(true, TEXT("All eleven live frames saved, including the shore reaction, ferry reply and restored player camera."));
         bIssued = false;
         ReadyFrames = 0;
         Deadline = Now + 45.0;

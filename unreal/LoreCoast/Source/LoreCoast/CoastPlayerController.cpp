@@ -38,6 +38,7 @@ void ACoastPlayerController::SetupInputComponent()
     InputComponent->BindTouch(IE_Pressed, this, &ACoastPlayerController::TouchStarted);
     InputComponent->BindTouch(IE_Repeat, this, &ACoastPlayerController::TouchMoved);
     InputComponent->BindTouch(IE_Released, this, &ACoastPlayerController::TouchEnded);
+    InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ACoastPlayerController::SkipAnswer);
     InputComponent->BindKey(EKeys::Home, IE_Pressed, this, &ACoastPlayerController::ReturnToSignal);
     InputComponent->BindKey(EKeys::J, IE_Pressed, this, &ACoastPlayerController::Join);
     InputComponent->BindKey(EKeys::K, IE_Pressed, this, &ACoastPlayerController::Split);
@@ -48,6 +49,7 @@ void ACoastPlayerController::SetupInputComponent()
 void ACoastPlayerController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
+    if (!HasPierView()) { CancelCameraTouch(); return; }
     if (CameraFinger.IsSet())
     {
         float X, Y;
@@ -77,6 +79,7 @@ void ACoastPlayerController::PlayerTick(float DeltaSeconds)
 
 void ACoastPlayerController::TouchStarted(ETouchIndex::Type Finger, FVector Location)
 {
+    if (!HasPierView()) return;
     if (!CameraFinger.IsSet())
     {
         CameraFinger = Finger;
@@ -88,7 +91,7 @@ void ACoastPlayerController::TouchStarted(ETouchIndex::Type Finger, FVector Loca
 
 void ACoastPlayerController::TouchMoved(ETouchIndex::Type Finger, FVector Location)
 {
-    if (!CameraFinger.IsSet() || CameraFinger.GetValue() != Finger)
+    if (!HasPierView() || !CameraFinger.IsSet() || CameraFinger.GetValue() != Finger)
     {
         return;
     }
@@ -132,6 +135,7 @@ void ACoastPlayerController::FlushPressedKeys()
 
 void ACoastPlayerController::ReturnToSignal()
 {
+    if (!HasPierView()) return;
     CancelCameraTouch();
     if (auto* View = Cast<ACoastViewPawn>(GetPawn()))
     {
@@ -142,7 +146,7 @@ void ACoastPlayerController::ReturnToSignal()
 ACoastNumberEncounter* ACoastPlayerController::FindNearbyEncounter()
 {
     const auto* View = Cast<ACoastViewPawn>(GetPawn());
-    if (!View || !View->IsAtSignal())
+    if (!HasPierView() || !View || !View->IsAtSignal())
     {
         return nullptr;
     }
@@ -159,6 +163,7 @@ ACoastNumberEncounter* ACoastPlayerController::FindNearbyEncounter()
 
 void ACoastPlayerController::Join()
 {
+    SkipAnswer();
     if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         Target->Join();
@@ -167,6 +172,7 @@ void ACoastPlayerController::Join()
 
 void ACoastPlayerController::Split()
 {
+    SkipAnswer();
     if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         Target->Split();
@@ -175,6 +181,7 @@ void ACoastPlayerController::Split()
 
 void ACoastPlayerController::UseSignal()
 {
+    SkipAnswer();
     if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         if (Target->CanReach())
@@ -190,11 +197,30 @@ void ACoastPlayerController::UseSignal()
 
 void ACoastPlayerController::SwitchGroup()
 {
+    SkipAnswer();
     if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         if (Target->CanChooseSide()) Target->ChooseOtherSide();
         else Target->SwitchGroup();
     }
+}
+
+bool ACoastPlayerController::HasPierView() const
+{
+    // A second dock camera owns its own lens, input and controls while active.
+    return GetPawn() && GetViewTarget() == GetPawn();
+}
+
+bool ACoastPlayerController::IsCutVisible() const
+{
+    const auto* Pawn = Cast<ACoastViewPawn>(GetPawn());
+    return Pawn && Pawn->FerryAnswer().Shot() != FCoastFerryAnswer::EShot::Play;
+}
+
+void ACoastPlayerController::SkipAnswer()
+{
+    if (!HasPierView()) return;
+    if (auto* View = Cast<ACoastViewPawn>(GetPawn())) View->SkipFerryAnswer();
 }
 
 void ACoastPlayerController::AddPierControls()
@@ -242,7 +268,9 @@ void ACoastPlayerController::AddPierControls()
     const FLinearColor Sand(0.98f, 0.76f, 0.38f);
 
     PierControls = SNew(SSafeZone)
-        .Visibility(EVisibility::SelfHitTestInvisible)
+        .Visibility_Lambda([this] {
+            return HasPierView() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+        })
         .HAlign(HAlign_Center)
         .VAlign(VAlign_Bottom)
         .Padding(12.0f)
@@ -261,6 +289,7 @@ void ACoastPlayerController::AddPierControls()
                         SNew(STextBlock)
                         .ColorAndOpacity(FLinearColor(1.0f, 0.95f, 0.82f))
                         .Font(FCoreStyle::GetDefaultFontStyle("Regular", 17))
+                        .Visibility_Lambda([this] { return IsCutVisible() ? EVisibility::Collapsed : EVisibility::Visible; })
                         .WrapTextAt(365.0f)
                         .Text_Lambda([this]
                         {
@@ -287,12 +316,14 @@ void ACoastPlayerController::AddPierControls()
                             .VAlign(VAlign_Center)
                             .Text_Lambda([this]
                             {
+                                if (IsCutVisible()) return LOCTEXT("SkipFerry", "Skip");
                                 return FindNearbyEncounter() ? LOCTEXT("Recenter", "Reset view") :
                                     LOCTEXT("ViewSignal", "View signal");
                             })
                             .OnClicked_Lambda([this]
                             {
-                                ReturnToSignal();
+                                if (IsCutVisible()) SkipAnswer();
+                                else ReturnToSignal();
                                 return FReply::Handled();
                             })
                         ]
@@ -304,7 +335,8 @@ void ACoastPlayerController::AddPierControls()
                     SNew(SBox).MinDesiredHeight(52.0f)
                     .Visibility_Lambda([this]
                     {
-                        return FindNearbyEncounter() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+                        return !IsCutVisible() && FindNearbyEncounter()
+                            ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
                     })
                     [
                         SNew(SHorizontalBox)

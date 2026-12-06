@@ -8,6 +8,7 @@ from pathlib import Path
 import unreal
 
 from coast_character import import_one
+from coast_audio import import_ferry_answer
 from coast_ferry import import_ferry
 from coast_scans import import_source_asset, import_surface
 
@@ -196,6 +197,7 @@ def build():
     import_palm()
     import_ferry()
     import_one()
+    import_ferry_answer()
     unreal.log("Lore Coast terminal assets ready")
 
 

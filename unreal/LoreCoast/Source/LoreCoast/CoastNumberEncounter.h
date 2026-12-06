@@ -27,6 +27,7 @@ public:
     void SwitchGroup();
     void ChooseOtherSide();
     void Place();
+    bool IsSignalSolved() const { return Puzzle.bFerryCalled && MoveProgress >= 1.f; }
     bool CanReach() const;
     bool CanSwitchGroup() const;
     bool CanChooseSide() const;
@@ -34,6 +35,8 @@ public:
     bool CanJoin() const;
     bool CanSplit() const;
     FText GetObjective() const;
+    FVector DockedOneOrigin() const;
+    void SetOneSignalTurn(float Amount);
     bool HasReviewedOnePose(int32 ExpectedLooseOnes) const;
 
 private:
@@ -51,6 +54,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Seams;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Numberlings;
     bool bHasReviewedOne = false;
+    FRotator AisleFacing = FRotator::ZeroRotator;
+    FVector LookOffset = FVector::ZeroVector;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> DoubleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SingleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Lantern;

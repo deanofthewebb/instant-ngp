@@ -7,6 +7,9 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
+#include "Sound/SoundAttenuation.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
@@ -416,6 +419,15 @@ ACoastStage::ACoastStage()
     Sky->SetIntensity(.85f);
     Sky->SetCastShadows(false);
 
+    BoardingLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("FerryBoardingDoorLight"));
+    BoardingLight->SetupAttachment(Scene);
+    BoardingLight->SetMobility(EComponentMobility::Movable);
+    BoardingLight->SetLightColor(FLinearColor(FColor(255, 205, 141)));
+    BoardingLight->IntensityUnits = ELightUnits::Lumens;
+    BoardingLight->SetIntensity(0.f);
+    BoardingLight->SetAttenuationRadius(320.f);
+    BoardingLight->SetCastShadows(false);
+
     // Only two small unshadowed point lights cover the four opal fixtures.
     for (int32 I = 0; I < 2; ++I)
     {
@@ -445,10 +457,18 @@ void ACoastStage::BeginPlay()
     // already have their batches by this point.
     if (GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(), StageTag).IsEmpty())
         BuildStage();
+    FerryHorn = LoadObject<USoundWave>(nullptr, TEXT("/Game/Coast/Audio/S_FerryAnswer.S_FerryAnswer"));
+    FerryAttenuation = NewObject<USoundAttenuation>(this);
+    FerryAttenuation->Attenuation.bAttenuate = true;
+    FerryAttenuation->Attenuation.bSpatialize = true;
+    FerryAttenuation->Attenuation.AttenuationShapeExtents = FVector(850, 0, 0);
+    FerryAttenuation->Attenuation.FalloffDistance = 4100.f;
 }
 
 void ACoastStage::BuildStage()
 {
+    WaitingFerry = nullptr;
+    BoardingGlass = nullptr;
     for (UActorComponent *Old : GetComponentsByTag(UStaticMeshComponent::StaticClass(), StageTag))
         Old->DestroyComponent();
     if (!UnitBox || !UnitCylinder || !PreviewMaterial)
@@ -543,6 +563,26 @@ void ACoastStage::BuildStage()
                                                           : (Center.Y > 0 ? 90.0 : -90.0);
             Ferry->SetRelativeLocationAndRotation(FVector(-1960, 1532, -52), FRotator(0, 180.0 - ImportedBowYaw, 0));
             Ferry->RegisterComponent();
+            WaitingFerry = Ferry;
+
+            // Under the projecting eave over the actual aft, water-facing boarding door.
+            const FVector LampPosition = Ferry->GetRelativeLocation() + FVector(451, -207, 302);
+            auto* Lens = NewObject<UStaticMeshComponent>(this);
+            Lens->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+            Lens->ComponentTags.Add(StageTag);
+            Lens->SetupAttachment(GetRootComponent());
+            Lens->SetStaticMesh(UnitBox);
+            Lens->SetRelativeLocation(LampPosition);
+            Lens->SetRelativeScale3D(FVector(.33, .07, .085));
+            Lens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Lens->SetCastShadow(false);
+            auto* Glass = LoadObject<UMaterialInterface>(
+                nullptr, TEXT("/Game/Coast/Materials/M_CoastFinish.M_CoastFinish"));
+            BoardingGlass = UMaterialInstanceDynamic::Create(Glass ? Glass : PreviewMaterial.Get(), this);
+            Lens->SetMaterial(0, BoardingGlass);
+            Lens->RegisterComponent();
+            BoardingLight->SetRelativeLocation(LampPosition + FVector(0, -9, -8));
+            SetBoardingLamp(0);
         }
     }
 
@@ -570,4 +610,29 @@ void ACoastStage::BuildStage()
             Trees->RegisterComponent();
         }
     }
+}
+
+bool ACoastStage::HasWaitingFerry() const
+{
+    return WaitingFerry && WaitingFerry->IsRegistered() && BoardingGlass && FerryHorn;
+}
+
+FVector ACoastStage::FerryPosition() const
+{
+    return WaitingFerry->GetComponentLocation();
+}
+
+void ACoastStage::SetBoardingLamp(float Level)
+{
+    if (!BoardingGlass) return;
+    const auto Warm = FLinearColor(FColor(255, 207, 142));
+    BoardingGlass->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(FLinearColor(.16f,.18f,.17f), Warm, Level));
+    BoardingGlass->SetScalarParameterValue(TEXT("Glow"), 3.2f * Level);
+    BoardingLight->SetIntensity(520.f * Level);
+}
+
+UAudioComponent* ACoastStage::SoundFerryHorn()
+{
+    return UGameplayStatics::SpawnSoundAtLocation(this, FerryHorn, FerryPosition() + FVector(-305, 0, 320),
+        FRotator::ZeroRotator, .68f, 1.f, 0.f, FerryAttenuation);
 }

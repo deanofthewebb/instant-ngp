@@ -34,7 +34,7 @@ The Mac Development build also has a scripted stills pass. Run it from a clean c
 bash Tools/play-mac.sh -LoreCoastReview "-LoreCoastRevision=$(git rev-parse HEAD)"
 ```
 
-It opens a live Metal window, walks the camera to the concourse, and uses the gameplay actions to exercise the lantern. Each run writes eight numbered PNGs with the HUD and a completion or failure report under `Saved/LoreCoastReviews`. The contact frame slows and holds the hand on the lever. Label these as scripted Mac gameplay stills. Record the uncut motion sequence at normal speed in a separate interactive run.
+It opens a live Metal window, walks the camera to the concourse, and uses the gameplay actions to exercise the lantern. Each run writes eleven numbered PNGs with the live controls and a completion or failure report under `Saved/LoreCoastReviews`. Frame 06 holds the actual hand on the lever. Frame 08 holds the landed stations. Frames 09 and 10 hold the two response shots and frame 11 verifies the restored gameplay camera. Label these as scripted Mac gameplay stills. Record the uncut motion sequence at normal speed in a separate interactive run.
 
 1. Capture the opening view and another frame underneath the canopy with the game HUD visible. The walking camera uses a 65° horizontal field of view at 4:3 and maintains vertical framing on wider displays.
 2. At the lantern, record the continuous sequence of joining, reaching, splitting, placing and switching groups. Hold the same camera angle through the transforms. Capture a still showing the hand and lever at contact and one showing both occupied stations.
@@ -49,6 +49,12 @@ python3 Tools/package-ipad.py
 ```
 
 The command uses the existing material preparation step and Unreal AutomationTool to build and cook for iPad. It writes the Development package under `Saved/iPadDevelopment` and prints the path of the verified app. Verification checks the ARM64 device executable, iPad device family, signature, development profile and cooked game data. The project uses `com.deanwebb.LoreCoast`. Its first signed build still needs a matching provisioning profile. Install the verified app on the target iPad to measure touch response, frame times and thermal behavior.
+
+## The ferry answers
+
+When the last required pad settles, the player’s own view stays on the two groups for 0.55 seconds. The camera cuts to the actual loose One and the shore lantern. One turns 14° toward the light about her inside foot. At 2.20 seconds the lens cuts to the waiting catamaran from just above the water. The light over its boarding door comes on and the wheelhouse sounds one [original two-reed horn](SourceArt/Audio/S_FerryAnswer.wav). The hull stays moored. At 4.40 seconds the exact preceding camera transform and field of view return. Tap **Skip** or press **Space** to return early. Movement or a valid arithmetic command can interrupt the shot. Replay of the arithmetic keeps the response from retriggering in the same encounter.
+
+The two shots use the live gameplay meshes. Face 03 has been selected for the gameplay review. The performance uses a rigid planted turn, and the group characters retain their mechanics materials. The first Unreal review should check the eye catchlight, the practical at the waterline, the horn level, and the transition back to touch controls.
 
 ## Standalone mechanics check
 

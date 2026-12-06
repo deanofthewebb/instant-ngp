@@ -15,6 +15,10 @@ class LORECOAST_API ACoastStage : public AActor
 
 public:
     ACoastStage();
+    bool HasWaitingFerry() const;
+    FVector FerryPosition() const;
+    void SetBoardingLamp(float Level);
+    class UAudioComponent* SoundFerryHorn();
     virtual void OnConstruction(const FTransform& Transform) override;
 
 protected:
@@ -22,6 +26,12 @@ protected:
 
 private:
     void BuildStage();
+
+    UPROPERTY() TObjectPtr<class UStaticMeshComponent> WaitingFerry;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> BoardingLight;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> BoardingGlass;
+    UPROPERTY() TObjectPtr<class USoundWave> FerryHorn;
+    UPROPERTY() TObjectPtr<class USoundAttenuation> FerryAttenuation;
 
     UPROPERTY()
     TObjectPtr<UStaticMesh> UnitBox;

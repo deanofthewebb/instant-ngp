@@ -1,4 +1,7 @@
 #include "CoastNumberEncounter.h"
+#include "CoastGameMode.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -121,6 +124,7 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     Glow->SetupAttachment(GetRootComponent());
     Glow->SetRelativeLocation(LeverAnchor + FVector(0, -15, 19));
     Glow->SetCastShadows(false);
+    Glow->IntensityUnits = ELightUnits::Lumens;
     Glow->SetAttenuationRadius(420);
     Glow->SetIntensity(0.0f);
 }
@@ -129,6 +133,12 @@ void ACoastNumberEncounter::BeginPlay()
 {
     Super::BeginPlay();
     LoadReviewedOne();
+    const TCHAR* FinishPath = TEXT("/Game/Coast/Materials/M_CoastFinish");
+    if (FPackageName::DoesPackageExist(FinishPath))
+    {
+        auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Coast/Materials/M_CoastFinish.M_CoastFinish"));
+        if (Finish) Lantern->CreateDynamicMaterialInstance(0, Finish);
+    }
     ShowResult();
 }
 
@@ -148,7 +158,7 @@ void ACoastNumberEncounter::LoadReviewedOne()
 
     const FVector Front = Detail->GetBoundingBox().GetCenter();
     const double ImportYaw = FMath::RadiansToDegrees(FMath::Atan2(Front.Y, Front.X));
-    const FRotator FacingAisle(0, -90.0 - ImportYaw, 0);
+    AisleFacing = FRotator(0, -90.0 - ImportYaw, 0);
     for (int32 Id = 0; Id < Units.Num(); ++Id)
     {
         // Unit remains the logical anchor sampled by the puzzle and capture.
@@ -156,8 +166,8 @@ void ACoastNumberEncounter::LoadReviewedOne()
         Units[Id]->SetStaticMesh(nullptr);
         Bodies[Id]->SetStaticMesh(Body);
         Features[Id]->SetStaticMesh(Detail);
-        Bodies[Id]->SetRelativeRotation(FacingAisle);
-        Features[Id]->SetRelativeRotation(FacingAisle);
+        Bodies[Id]->SetRelativeRotation(AisleFacing);
+        Features[Id]->SetRelativeRotation(AisleFacing);
     }
 }
 
@@ -179,6 +189,29 @@ void ACoastNumberEncounter::PoseUnit(int32 Id, FCoastNumberPuzzle::FVisualPose P
         Bodies[Id]->SetMaterial(0, nullptr);
 }
 
+FVector ACoastNumberEncounter::DockedOneOrigin() const
+{
+    return GetActorTransform().TransformPosition(FVector(PadX, PadY, FCoastNumberPuzzle::ContactHeight));
+}
+
+void ACoastNumberEncounter::SetOneSignalTurn(float Amount)
+{
+    // Only the reviewed, landed One moves. The same rigid transform turns the
+    // entire character around her planted inside sole, keeping the pad contact.
+    const double Yaw = -14.0 * Amount;
+    const FRotator Turn(0, Yaw, 0);
+    const FVector Foot(-16, 3.5, 0);
+    LookOffset = Foot - Turn.RotateVector(Foot);
+    for (int32 Id = 0; Id < Units.Num(); ++Id)
+    {
+        if (!Puzzle.IsLooseOne(Id)) continue;
+        const FVector Sole = Units[Id]->GetRelativeLocation() - FVector(0, 0, UnitSize/2) + LookOffset;
+        const FRotator Facing(0, AisleFacing.Yaw + Yaw, 0);
+        Bodies[Id]->SetRelativeLocationAndRotation(Sole, Facing);
+        Features[Id]->SetRelativeLocationAndRotation(Sole, Facing);
+    }
+}
+
 bool ACoastNumberEncounter::HasReviewedOnePose(int32 ExpectedLooseOnes) const
 {
     if (!bHasReviewedOne) return false;
@@ -188,7 +221,7 @@ bool ACoastNumberEncounter::HasReviewedOnePose(int32 ExpectedLooseOnes) const
         if (Units[Id]->GetStaticMesh() || !Bodies[Id]->IsVisible() || !Bodies[Id]->GetStaticMesh()) return false;
         if (Features[Id]->IsVisible())
         {
-            const FVector Sole = Units[Id]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.0f);
+            const FVector Sole = Units[Id]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.0f) + LookOffset;
             if (!Puzzle.IsLooseOne(Id) || !Features[Id]->GetStaticMesh() ||
                 !Features[Id]->GetRelativeScale3D().Equals(FVector::OneVector, 0.001) ||
                 !Features[Id]->GetRelativeLocation().Equals(Sole, 0.01) ||
@@ -356,6 +389,11 @@ void ACoastNumberEncounter::Tick(float DeltaSeconds)
         bOperatingLever = false;
         ShowResult();
         SetActorTickEnabled(false);
+        if (Puzzle.bFerryCalled && !Previous.bFerryCalled && Puzzle.bSinglePlaced && Puzzle.bDoublePlaced)
+        {
+            if (auto* PC = GetWorld()->GetFirstPlayerController())
+                if (auto* View = Cast<ACoastViewPawn>(PC->GetPawn())) View->StartFerryAnswer(*this);
+        }
     }
 }
 
@@ -390,7 +428,7 @@ void ACoastNumberEncounter::ShowResult()
         Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1 && !(bHasReviewedOne && bOne));
     }
 
-    const FLinearColor LampColor = Puzzle.bFerryCalled ? SeaGreen :
+    const FLinearColor LampColor = Puzzle.bFerryCalled ? FLinearColor(FColor(255, 207, 142)) :
         (Puzzle.bLanternReached ? Yellow : FLinearColor(0.12f, 0.14f, 0.17f));
     const FLinearColor UnlitContact(0.08f, 0.16f, 0.19f);
     SetColor(DoubleContact, Puzzle.bDoublePlaced ? SeaGreen : UnlitContact);
@@ -403,6 +441,8 @@ void ACoastNumberEncounter::ShowResult()
     SetColor(ReachArm, Yellow);
     SetColor(ReachHand, Yellow);
     SetColor(Lantern, LampColor);
+    if (auto* Lens = Cast<UMaterialInstanceDynamic>(Lantern->GetMaterial(0)))
+        Lens->SetScalarParameterValue(TEXT("Glow"), Puzzle.bLanternReached ? 2.6f : 0.f);
     SetColor(SignalArm, Puzzle.bFerryCalled ? SeaGreen : Red);
     Glow->SetLightColor(LampColor);
     Glow->SetIntensity(Puzzle.bLanternReached ? 800.0f : 0.0f);

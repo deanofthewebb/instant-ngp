@@ -28,6 +28,9 @@ private:
     void SwitchGroup();
     void AddPierControls();
     void ReturnToSignal();
+    void SkipAnswer();
+    bool IsCutVisible() const;
+    bool HasPierView() const;
     void TouchStarted(ETouchIndex::Type Finger, FVector Location);
     void TouchMoved(ETouchIndex::Type Finger, FVector Location);
     void TouchEnded(ETouchIndex::Type Finger, FVector Location);
