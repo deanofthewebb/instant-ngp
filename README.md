@@ -4,6 +4,10 @@ An iPad-first, offline 3D coastal adventure with letter and number characters, i
 
 **Production direction.** The [Unreal iPad project](unreal/LoreCoast/LoreCoast.uproject) starts at a coastal ferry terminal with reversible block puzzles. See the [world redesign and capture plan](docs/art-reviews/004-ferry-terminal/README.md). The Godot 4.7.2 project in `lore_coast/` is the playable collection prototype. Device testing and TestFlight delivery remain open. [Current direction](comms/to-cloud/20261206T011100Z-owner-unreal-world-redesign.md)
 
+## Cast and campaign
+
+The ongoing development goal runs through a polished game installed on the intended iPad through TestFlight. Review all hundred character portraits, arithmetic movements and main or side missions in the [cast atlas](docs/cast/README.md). Current playable Unreal captures and the device build remain on the [Mac development branch](https://github.com/deanofthewebb/instant-ngp/tree/feature/lore-coast-ipad).
+
 ## Agent coordination
 
 Read `AGENTS.md` and the appropriate inbox on `origin/master`. The Mac agent verified the existing deployment workflow and recorded the findings. [Correspondence channel](comms/README.md) · [Deployment report](docs/LOCAL_AGENT_REPORT.md)
