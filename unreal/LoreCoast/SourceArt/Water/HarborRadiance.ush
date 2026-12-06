@@ -1,0 +1,77 @@
+// The nearest intercepted structure replaces sky radiance before the Fresnel
+// mix. All dimensions are in meters in the terminal's world coordinates.
+struct FHarborReflection
+{
+    void Box(float3 o, float3 r, float3 c, float3 e, float3 tint, inout float nearest, inout float3 reflected)
+    {
+        float3 inv = rcp(sign(r+.000001)*max(abs(r),.00001));
+        float3 a = (c-e-o)*inv, b = (c+e-o)*inv;
+        float3 n = min(a,b), f = max(a,b);
+        float start = max(n.x,max(n.y,n.z)), end = min(f.x,min(f.y,f.z));
+        if (end >= max(.015,start) && start > .0 && start < nearest)
+        {
+            nearest = start;
+            float z = saturate((o.z+start*r.z-(c.z-e.z))/(2.*e.z));
+            reflected = tint * (.72+.28*z);
+        }
+    }
+};
+FHarborReflection scene;
+float3 o = WorldCm*.01;
+float3 r = reflect(-normalize(V), WavesFoam.xyz);
+float3 reflected = SkyRGB;
+float nearest = 350.;
+if (abs(o.x)<75. && o.y < 75. && o.y>-65.)
+{
+    // The two distinct banks keep the actual open mouth of the inlet.
+    scene.Box(o,r,float3(-32.60,55.50,-.23),float3(22.10,7.10,.57),float3(.095,.126,.123),nearest,reflected);
+    scene.Box(o,r,float3(37.30,58.20,-.23),float3(25.80,7.10,.57),float3(.109,.140,.132),nearest,reflected);
+    scene.Box(o,r,float3(21.20,57.32,3.27),float3(7.45,3.43,3.00),float3(.32,.30,.25),nearest,reflected);
+    scene.Box(o,r,float3(37.95,60.45,4.71),float3(8.19,3.43,4.45),float3(.37,.34,.28),nearest,reflected);
+    scene.Box(o,r,float3(-22.40,54.90,1.83),float3(3.50,4.,1.69),float3(.102,.089,.074),nearest,reflected);
+    scene.Box(o,r,float3(-32.70,57.45,2.22),float3(4.30,4.65,2.02),float3(.100,.092,.078),nearest,reflected);
+    // Timber, sandstone and shaded undersides continue below the actual piers.
+    scene.Box(o,r,float3(-1.90,.90,-.25),float3(7.27,5.60,.25),float3(.23,.17,.115),nearest,reflected);
+    scene.Box(o,r,float3(7.85,3.25,-.15),float3(2.49,.275,.06),float3(.13,.088,.049),nearest,reflected);
+    scene.Box(o,r,float3(7.85,6.90,-.15),float3(2.49,.275,.06),float3(.13,.088,.049),nearest,reflected);
+    scene.Box(o,r,float3(-9.65,18.50,.13),float3(5.90,.29,.155),float3(.12,.079,.044),nearest,reflected);
+    // The moored wheelhouse launch occupies the gap between both timber aprons.
+    scene.Box(o,r,float3(8.02,4.85,-.26),float3(1.54,.42,.19),float3(.23,.25,.24),nearest,reflected);
+    scene.Box(o,r,float3(8.19,4.85,.33),float3(.52,.29,.28),float3(.094,.120,.118),nearest,reflected);
+    scene.Box(o,r,float3(8.19,4.85,.65),float3(.67,.40,.04),float3(.45,.45,.36),nearest,reflected);
+    // A ray hitting either row of pilings selects the nearest real vertical timber.
+    [unroll] for (int row=0; row<2; ++row)
+    {
+        float y = row==0 ? 3.50 : 7.15;
+        float t = (y-o.y)/(abs(r.y)>.00001 ? r.y : .00001);
+        float x = o.x+r.x*t;
+        float post = 5.61 + clamp(round((x-5.61)/1.08),0.,4.)*1.08;
+        scene.Box(o,r,float3(post,y,-.28),float3(.065,.065,.385),float3(.12,.075,.042),nearest,reflected);
+    }
+
+    // Side and end elevations are ray-projected from the same 14.9 m vessel as
+    // the visible mesh. Sampling a silhouette preserves air between rails and hulls.
+    float3 fo = o-float3(-19.60,15.32,-.52);
+    bool side = abs(r.y) > .34*abs(r.x);
+    float origin = side ? fo.y : fo.x;
+    float axis = side ? r.y : r.x;
+    float nearSide = origin>=0. ? 1. : -1.;
+    float t = (nearSide*(side ? 1.98 : 6.93)-origin)/(abs(axis)>.00001 ? axis : .00001);
+    float3 hit = fo + t*r;
+    float2 uv = float2(.5+(side ? hit.x/16. : hit.y/6.),(5.30-hit.z)/6.20);
+    if (t>.01 && t<nearest && min(uv.x,uv.y)>=0. && max(uv.x,uv.y)<=1.)
+    {
+        float2 atlas = .5*(uv+float2(nearSide>0. ? 1. : 0.,side ? 0. : 1.));
+        // The nearby hull must stay legible even where adjacent waves reflect sky.
+        float4 boat = Texture2DSampleLevel(Profiles,ProfilesSampler,atlas,1.1);
+        reflected = lerp(reflected,boat.rgb*.97,boat.a);
+    }
+}
+float ndv = saturate(dot(WavesFoam.xyz,normalize(V)));
+float g = 1.-ndv;
+float fresnel = .021+.979*g*g*g*g*g;
+// Limit reflection intensity at grazing angles to account for masking by neighboring crests.
+// A green-blue water body absorbs red over the short path beneath this sheltered quay.
+float3 deep = lerp(float3(.021,.078,.087),float3(.035,.123,.132),saturate(ndv*1.9));
+float3 color = lerp(deep, reflected*.83, fresnel*(.81+.19*ndv));
+return lerp(color,float3(.43,.56,.53),WavesFoam.w*.70);

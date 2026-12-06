@@ -1,0 +1,39 @@
+// World XY in meters. One periodic spectrum sampled at three independent rotations,
+// speeds and wavelengths. Mip filtering narrows unresolved slopes towards the horizon.
+float2 p = WorldCm.xy * .01;
+float2x2 wind = float2x2(.940,-.342,.342,.940);
+float2x2 crosswind = float2x2(.438,.899,-.899,.438);
+float2x2 catspaw = float2x2(-.770,-.638,.638,-.770);
+float4 swell = Texture2DSample(Waves, WavesSampler, mul(wind,p)/28. + T*float2(.008,.003));
+float2 warp = (swell.rg-.5) * .14;
+float4 chop = Texture2DSample(Waves, WavesSampler, mul(crosswind,p)/7.3 + warp + T*float2(-.020,.009));
+float4 fine = Texture2DSample(Waves, WavesSampler, mul(catspaw,p)/1.53 + (chop.rg-.5)*.13 + T*float2(.034,-.047));
+float gust = .54 + .70*chop.b;
+float2 slope = mul(swell.rg-.5,wind)*.42 + mul(chop.rg-.5,crosswind)*.48
+             + mul(fine.rg-.5,catspaw)*(.32*gust);
+
+// Re-use the timber apron and ferry locations authored in ACoastStage::BuildHarbor.
+// Short pressure rings curl around an individual piling. Hull wash runs along the
+// two catamaran hulls. These quiet moored boats have no perpetual travelling wake.
+float2 pile = float2(5.61 + clamp(round((p.x-5.61)/1.08),0.,4.)*1.08, p.y<5.3 ? 3.5 : 7.15);
+float2 toPile = p-pile;
+float pileDist = length(toPile);
+float dist = max(pileDist,.001);
+float2 radial = toPile/dist;
+float rim = saturate(1.-dist/.97);
+float wrinkle = sin(dist*25. - 2.4*T + 5.*chop.b + .8*pile.x);
+slope += radial * (.055*rim*rim*wrinkle);
+float2 toHull = p-float2(-19.6,15.32);
+float2 hullLocal = float2(toHull.x-clamp(toHull.x,-5.9,5.9), abs(toHull.y)-1.67);
+float hullDist = length(hullLocal)-.67;
+float2 hullDir = hullLocal/max(.01,length(hullLocal));
+hullDir.y *= sign(toHull.y);
+float wash = saturate(1.-abs(hullDist)/1.7);
+slope += hullDir * (.052*wash*wash*sin(hullDist*12. - 1.7*T + 5.*swell.b));
+float waterline = max(1.-smoothstep(.035,.19,abs(pileDist-.075)),
+                      .8*(1.-smoothstep(.015,.18,abs(hullDist))));
+float quay = (1.-smoothstep(.02,.27,abs(p.x-5.37)))*
+              (1.-smoothstep(5.60,5.86,abs(p.y-.90)));
+waterline = max(waterline,quay);
+float flecks = waterline*smoothstep(.43,.72,.65*fine.a+.35*chop.a);
+return float4(normalize(float3(-slope,1.)),flecks);

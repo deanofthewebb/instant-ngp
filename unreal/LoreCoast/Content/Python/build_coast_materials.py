@@ -150,41 +150,40 @@ return 2. * Texture2DSampleGrad(Clouds, CloudsSampler, uv, dx, dy).rgb;
 
 
 def water(material, clouds):
-    material.set_editor_property("tangent_space_normal", False)
-    pos = terminal_position(material, -860, -180)
-    time = node(material, unreal.MaterialExpressionTime, -860, 70)
-    # Two crossing capillary trains vary the reflection. Use opaque lit shading
-    # and ordinary specular highlights to avoid a second underwater scene pass.
-    normal = expression(material, "Crossing harbor ripples", OUTPUT.CMOT_FLOAT3, """
-float2 uv = clamp(WorldCm.xy, -32000., 32000.);
-float footprint = max(length(ddx(uv)), length(ddy(uv)));
-// Filter the longer trains as their crests collapse into the same pixels.
-// The close ferry retains the original normals and photograph reflections.
-float harbor = 1. - smoothstep(24000., 32000., max(abs(uv.x), abs(uv.y)));
-float longWaves = harbor * (1. - smoothstep(24., 155., footprint));
-float swell = sin(dot(uv, float2(.0035,.012)) + T*.63);
-float across = cos(dot(uv,float2(-.015,.007)) - T*.83);
-float bend = 1.1*sin(uv.x*.007 + uv.y*.002 + T*.18) + .48*across;
-float a = cos(dot(uv,float2(.038,.086)) + bend + T*1.15);
-float b = sin(dot(uv,float2(-.089,.037)) - bend*.64 - T*.91);
-float small = harbor * saturate(1. - footprint * .049);
-return normalize(float3((.035*swell + .041*across)*longWaves + (.018*a - .028*b)*small,
-                        (.054*swell - .018*across)*longWaves + (.037*a + .015*b)*small, 1.));
-""", [("WorldCm", pos, ""), ("T", time, "")], -310, -100)
-    publish(normal, PROP.MP_NORMAL)
-    finish(material)
-    # A single panorama sample follows the world-space ripples. It supplies
-    # grazing reflections on the mobile forward path without a planar capture.
-    eye = node(material, unreal.MaterialExpressionCameraVectorWS, -690, 370)
-    ray = expression(material, "Water reflection toward the sky", OUTPUT.CMOT_FLOAT3,
-                     "return reflect(-V, N);", [("V", eye, ""), ("N", normal, "")], -180, 250)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    material.set_editor_property("float_precision_mode", unreal.MaterialFloatPrecisionMode.MFPM_FULL)
+    project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+    folder = project / "SourceArt/Water"
+    masks = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
+    color = unreal.MaterialSamplerType.SAMPLERTYPE_COLOR
+
+    def texture_input(name, sampler, mask, y):
+        tex = import_source_asset(folder / (name + ".png"), DIRECTORY + "/Water", unreal.Texture2D)
+        tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS
+                                if mask else unreal.TextureCompressionSettings.TC_DEFAULT)
+        tex.set_editor_property("srgb", not mask)
+        tex.set_editor_property("virtual_texture_streaming", False)
+        if not unreal.EditorAssetLibrary.save_loaded_asset(tex, only_if_is_dirty=False):
+            raise RuntimeError(f"Could not save {name}")
+        return node(material, unreal.MaterialExpressionTextureObject, -1110, y, texture=tex, sampler_type=sampler)
+
+    waves = texture_input("HarborWaveField", masks, True, -530)
+    ferry = texture_input("FerryReflectionProfiles", color, False, 570)
+    pos = terminal_position(material, -1090, -180)
+    time = node(material, unreal.MaterialExpressionTime, -1090, 60)
+    slopes = expression(material, "Wind swell, cross-chop and piling wash", OUTPUT.CMOT_FLOAT4,
+                        (folder / "HarborSlopes.ush").read_text(),
+                        [("Waves", waves, ""), ("WorldCm", pos, ""), ("T", time, "")], -670, -380)
+    eye = node(material, unreal.MaterialExpressionCameraVectorWS, -850, 290)
+    ray = expression(material, "Sky direction between the crests", OUTPUT.CMOT_FLOAT3,
+                     "float3 R=reflect(-V, Field.xyz); R.z=sqrt(R.z*R.z+.0004); return normalize(R);",
+                     [("V", eye, ""), ("Field", slopes, "")], -440, -70)
     reflected = harbor_clouds(material, ray, clouds)
-    glint = expression(material, "Sky radiance reflected by water", OUTPUT.CMOT_FLOAT3, """
-float grazing = 1. - saturate(dot(N, V));
-float g2 = grazing * grazing;
-return SkyRGB * (.0204 + .9796 * g2 * g2 * grazing);
-""", [("SkyRGB", reflected, ""), ("V", eye, ""), ("N", normal, "")], 370, -20)
-    publish(glint, PROP.MP_EMISSIVE_COLOR)
+    optics = expression(material, "Water scattering, harbor reflections and contact foam", OUTPUT.CMOT_FLOAT3,
+                        (folder / "HarborRadiance.ush").read_text(),
+                        [("WorldCm", pos, ""), ("V", eye, ""), ("WavesFoam", slopes, ""),
+                         ("SkyRGB", reflected, ""), ("Profiles", ferry, "")], 440, -40)
+    publish(optics, PROP.MP_EMISSIVE_COLOR)
 
 
 def sky(material, clouds):
