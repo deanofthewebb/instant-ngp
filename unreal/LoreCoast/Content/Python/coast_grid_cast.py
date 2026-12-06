@@ -74,3 +74,4 @@ def import_grid_cast():
     import_grid("FortyTwo", "SM_CoastFortyTwo_Routes01.glb", 7, 42)
     import_grid("Thirty", "SM_CoastThirty_Canopy01.glb", 6, 30)
     import_grid("TwentyFour", "SM_CoastTwentyFour_Trolley01.glb", 4, 24)
+    import_grid("FortyFive", "SM_CoastFortyFive_Forest01.glb", 5, 45)
