@@ -1,4 +1,6 @@
 /Binaries/
+/Build/IOS/UBTGenerated/
+/Build/IOS/*.PackageVersionCounter
 /DerivedDataCache/
 /Intermediate/
 /Saved/

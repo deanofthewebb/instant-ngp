@@ -365,23 +365,115 @@ void BuildHarbor(FStageGeometry &G)
     G.Canopy(F::Stucco, 819, 485, 65, 135, 80, 7);
     G.Bar(F::Bronze, {819, 485, 68}, {819, 485, 112}, 3, 3);
 
-    // The silhouette is layered across the water at two distances. Instance groups
-    // share a finish; the far wharf deliberately stays darker than the playable pier.
-    for (int32 I = 0; I < 16; ++I)
+    // The cut in the opposite quay leads back into the inlet. Leave its mouth
+    // open behind the arithmetic stage and gather the architecture on its banks.
+    for (const FVector& Quay : {FVector(-3260, 4840, 4420), FVector(3730, 5110, 5160)})
     {
-        const float X = -2460 + I * 317.f;
-        const float H = 62.f + 31.f * ((I * 7) % 5);
-        G.Box(F::HorizonFar, {X, 2480, H / 2 - 55}, {145 + float((I * 29) % 106), 135, H});
-        G.Box(F::HorizonFar, {X + 13, 2480, H - 46}, {88, 99, 19});
+        G.Box(F::Curb, {Quay.X, Quay.Y + 710, -37}, {Quay.Z, 1420, 135});
+        G.Box(F::Horizon, {Quay.X, Quay.Y, -15}, {Quay.Z, 38, 90});
+        G.Box(F::Sandstone, {Quay.X, Quay.Y - 8, 32}, {Quay.Z, 51, 10});
     }
-    // Extend the existing wharf west to meet the passenger boarding opening.
-    G.Box(F::Horizon, {-965, 1850, 13}, {1180, 45, 31});
-    for (int32 I = 0; I < 12; ++I)
-        G.Box(F::Horizon, {-1510 + I * 100.f, 1850, -21}, {11, 23, 43});
-    for (float X : {-1080.f, -724.f})
+
+    // Two connected walk-up wings sit behind a deep shaded gallery. Recessed
+    // glazing, open end bays and return rails give the balconies actual depth.
+    auto GalleryWing = [&G](float X, float Y, float Width, int32 Floors, int32 Bays)
     {
-        G.Bar(F::Horizon, {X, 1850, 22}, {X, 1850, 181}, 8, 8);
-        G.Bar(F::Horizon, {X, 1850, 172}, {X + 87, 1850, 94}, 5, 5);
+        constexpr float Ground = 36, Storey = 283, Depth = 630;
+        const float Bay = Width / Bays;
+        const float Height = Floors * Storey;
+        G.Box(F::Curb, {X, Y + Depth * .5f, Ground + Height * .5f}, {Width, Depth, Height});
+        for (int32 Level = 0; Level < Floors; ++Level)
+        {
+            const float Slab = Ground + Level * Storey;
+            G.Box(F::Glazing, {X, Y - 2, Slab + 135}, {Width - 62, 9, 207});
+            G.Box(F::Stucco, {X, Y - 60, Slab + 3}, {Width + 24, 156, 16});
+            for (int32 I = 0; I <= Bays; ++I)
+            {
+                const float Axis = X - Width * .5f + I * Bay;
+                G.Box(F::Curb, {Axis, Y - 76, Slab + Storey * .5f}, {19, 114, Storey});
+                if (I == Bays) continue;
+                const float Center = Axis + Bay * .5f;
+                G.Box(F::Timber, {Center + Bay * .23f, Y - 10, Slab + 136}, {Bay * .19f, 17, 209});
+                if (!Level) continue;
+                G.Box(F::SeaGlass, {Center, Y - 132, Slab + 52}, {Bay - 18, 5, 83});
+                G.Box(F::RailPaint, {Center, Y - 134, Slab + 97}, {Bay - 13, 7, 5});
+            }
+            if (Level)
+                for (float Side : {-1.f, 1.f})
+                    G.Box(F::RailPaint, {X + Side * Width * .5f, Y - 77, Slab + 97}, {7, 117, 5});
+        }
+        const float Roof = Ground + Height;
+        G.Box(F::Stucco, {X, Y + 233, Roof + 8}, {Width + 36, Depth + 202, 20});
+        G.Box(F::Curb, {X + Width * .24f, Y + 363, Roof + 58}, {179, 149, 87});
+    };
+    GalleryWing(2120, 5420, 1480, 2, 4);
+    GalleryWing(3795, 5730, 1630, 3, 5);
+
+    // A pair of neighboring boat sheds have open gable ends and deep jambs.
+    // Their asymmetric heights break the roofline; the slip between them is clear.
+    auto BoatShed = [&G](float X, float Y, float Width, float Depth, float Eave, float Rise)
+    {
+        constexpr float Ground = 36;
+        const float Span = Width * .5f + 22;
+        const float Pitch = FMath::RadiansToDegrees(FMath::Atan2(Rise, Span));
+        const float Slope = FMath::Sqrt(Span * Span + Rise * Rise);
+        G.Box(F::HorizonFar, {X, Y + Depth * .68f, (Ground + Eave) * .5f},
+              {Width, Depth * .62f, Eave - Ground});
+        for (float Side : {-1.f, 1.f})
+        {
+            G.Box(F::Timber, {X + Side * (Width * .5f - 6), Y + Depth * .5f, (Ground + Eave) * .5f},
+                  {16, Depth, Eave - Ground});
+            G.Piece(EShape::Box, F::RailPaint, {X + Side * Span * .5f, Y + Depth * .5f, Eave + Rise * .5f},
+                    {Slope + 6, Depth + 77, 13}, FRotator(-Side * Pitch, 0, 0));
+            G.Bar(F::Timber, {X + Side * Span, Y - 25, Eave}, {X, Y - 25, Eave + Rise}, 13, 13);
+            G.Box(F::Timber, {X + Side * Width * .29f, Y, (Ground + Eave) * .5f}, {16, 18, Eave - Ground});
+        }
+        G.Box(F::Stucco, {X, Y - 13, Eave - 4}, {Width + 32, 19, 15});
+        G.Bar(F::Timber, {X, Y - 22, Eave}, {X, Y - 22, Eave + Rise}, 9, 9);
+    };
+    BoatShed(-2240, 5110, 690, 790, 304, 107);
+    BoatShed(-3270, 5300, 850, 925, 382, 121);
+
+    // A low finger pier and two tied sailing dinghies sit in front of the sheds.
+    G.Box(F::Timber, {-1720, 4460, 13}, {95, 760, 16});
+    for (int32 I = 0; I < 4; ++I)
+        G.Drum(F::Timber, {-1775, 4100 + I * 192.f, -7}, {18, 18, 94});
+    for (const FVector& Berth : {FVector(-1848, 4270, 442), FVector(-1590, 4570, 355)})
+    {
+        const float Length = Berth.Z;
+        auto HullLayer = [&](F Finish, float Z, float Long, float Beam, float Height)
+        {
+            const float End = (Long - Beam) * .5f;
+            G.Box(Finish, {Berth.X, Berth.Y, Z}, {Beam, Long - Beam, Height});
+            for (float Side : {-1.f, 1.f})
+                G.Drum(Finish, {Berth.X, Berth.Y + Side * End, Z}, {Beam, Beam, Height});
+        };
+        HullLayer(F::Horizon, -47, Length - 12, 97, 26);
+        HullLayer(F::Stucco, -32, Length, 109, 14);
+        HullLayer(F::Timber, -25, Length - 25, 89, 6);
+        const FVector Heel(Berth.X, Berth.Y + 48, -21), Mast = Heel + FVector(0, 0, Length * 1.13f);
+        G.Bar(F::RailPaint, Heel, Mast, 7, 7);
+        G.Bar(F::Timber, Heel + FVector(0, 0, 73), Heel + FVector(0, -Length * .39f, 80), 8, 8);
+        G.Bar(F::RailPaint, Mast, {Berth.X, Berth.Y + Length * .47f, -20}, 3, 3);
+        G.Bar(F::RailPaint, Mast, {Berth.X, Berth.Y - Length * .45f, -20}, 3, 3);
+        G.Bar(F::Timber, {Berth.X, Berth.Y + Length * .45f, -20}, {-1720, Berth.Y + Length * .6f, 20}, 3, 3);
+    }
+
+    // Preserve the berth and boarding opening of the passenger catamaran. Rubber
+    // fenders and pairs of low mooring bitts mark the outside of its working wharf.
+    G.Box(F::Timber, {-965, 1850, 13}, {1180, 58, 31});
+    for (int32 I = 0; I < 7; ++I)
+    {
+        const float X = -1510 + I * 180.f;
+        G.Drum(F::Timber, {X, 1841, -23}, {20, 20, 72});
+        G.Box(F::Grille, {X, 1814, -3}, {23, 14, 51});
+    }
+    for (float X : {-1450.f, -892.f, -482.f})
+    {
+        G.Box(F::RailPaint, {X, 1844, 32}, {43, 21, 6});
+        for (float Offset : {-12.f, 12.f})
+            G.Drum(F::Grille, {X + Offset, 1844, 43}, {13, 13, 23});
+        G.Box(F::RailPaint, {X, 1844, 56}, {43, 15, 5});
     }
     // The two-sided sky samples the same directional environment as the skylight.
     G.Box(F::Sky, {0, 0, 0}, {40000, 40000, 40000});
@@ -406,7 +498,7 @@ ACoastStage::ACoastStage()
     auto *Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("DuskKey"));
     Sun->SetupAttachment(Scene);
     Sun->SetMobility(EComponentMobility::Movable);
-    Sun->SetRelativeRotation(FRotator(-28, 49, 0));
+    Sun->SetRelativeRotation(FRotator(-12, 49, 0));
     Sun->SetLightColor(FLinearColor(FColor(255, 212, 172)));
     Sun->SetIntensity(2.8f);
     Sun->SetLightSourceAngle(1.4f);
@@ -418,7 +510,7 @@ ACoastStage::ACoastStage()
     Sky->SetMobility(EComponentMobility::Movable);
     Sky->SourceType = SLS_SpecifiedCubemap;
     Sky->SetLowerHemisphereColor(FLinearColor(.12f, .105f, .095f));
-    Sky->SetIntensity(1.1f);
+    Sky->SetIntensity(.14f);
     Sky->SetCastShadows(false);
 
     BoardingLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("FerryBoardingDoorLight"));

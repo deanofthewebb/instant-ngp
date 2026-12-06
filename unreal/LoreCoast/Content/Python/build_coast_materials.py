@@ -147,7 +147,10 @@ def sky(material):
     sky_map = node(material, unreal.MaterialExpressionTextureSample, -210, -160,
                    texture=texture, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     connect(direction, "", sky_map, "UVs")
-    publish(sky_map, PROP.MP_EMISSIVE_COLOR, "RGB")
+    # Preserve the photographed horizon at the fixed player-camera exposure.
+    exposed = expression(material, "Dusk background exposure", OUTPUT.CMOT_FLOAT3,
+                         "return SkyLight * .14;", [("SkyLight", sky_map, "RGB")], 80, -160)
+    publish(exposed, PROP.MP_EMISSIVE_COLOR)
 
 
 

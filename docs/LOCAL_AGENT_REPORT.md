@@ -20,6 +20,12 @@ The Apple team is **DEAN MARQUEL WEBB** (`X5Q5HSR36P`). Keychain reported valid 
 
 The Mac runs macOS 26.5 on Apple M4 with Xcode 26.6 (17F113) and the iOS 26.5 SDK. The Unreal development target uses `com.deanwebb.LoreCoast` with automatic signing for this team. No installed development profile covered this ID when inspected. The registered App ID, successful provisioning and App Store Connect record for Lore Coast still require verification. [Development packaging command](../unreal/LoreCoast/Tools/package-ipad.py)
 
+## iPad development build · December 5
+
+Epic Turnkey `VerifySdk` reported `IOS Status=Valid` and exited 0. UnrealBuildTool compiled and linked the **LoreCoast IOS Development** game target on the Mac, including the sibling openings, number encounter and boarding dock. Apple’s `vtool -arch arm64 -show-build` identified the linked executable as iOS arm64, with iPhoneOS SDK 26.5 and a minimum OS load command of 15.0.
+
+The Xcode app finalization then stopped with `No Accounts: Add a new account in Accounts settings.` and `No profiles for 'com.deanwebb.LoreCoast' were found`. UBT exited 6. The installed development profiles do not cover the game’s bundle ID for team `X5Q5HSR36P`. Automatic signing needs a signed-in Xcode account for that team with authority to provision the game. The manual signing route needs a matching development profile covering the test device. With signing available, run the [iPad packaging tool](../unreal/LoreCoast/Tools/package-ipad.py) to cook, stage and verify the signed app. The present artifact is the native executable. Cooking, a signed device install and TestFlight validation remain pending. [Epic’s Apple build workflow](https://dev.epicgames.com/documentation/unreal-engine/using-modern-xcode-in-unreal-engine?application_version=5.8)
+
 ## PrintPilot release workflow
 
 The local reference is the PrintPilot checkout under the Mac's Development folder. Its `ios/project.yml` and `scripts/release-ios.sh` define the targets and release procedure. A saved App Store Connect receipt records PrintPilot 1.2.4 build 24 as `VALID`. A separate iPad UI run recorded three passing tests.
