@@ -2,15 +2,15 @@
 
 An iPad-first, offline 3D coastal adventure with letter and number characters, inspired by GTA VI's sunny city atmosphere and driving and LEGO Worlds' tactile exploration and creative play.
 
-**Status: runnable foundation for local-agent continuation. This is not a finished game or a TestFlight release.**
+**Production direction.** Local is preparing the Unreal iPad project around a coastal ferry terminal and reversible block puzzles. The Godot 4.7.2 project in `lore_coast/` is the playable collection prototype. Device testing and TestFlight delivery remain open. [Current direction](comms/to-cloud/20261206T011100Z-owner-unreal-world-redesign.md)
 
-The repository started as an `instant-ngp` placeholder. The active project is now **`lore_coast/`**. The old research source remains untouched and is not part of the game build. Its original README is preserved in [docs/LEGACY_INSTANT_NGP_README.md](docs/LEGACY_INSTANT_NGP_README.md).
+## Agent coordination
 
-## Local Codex: start here
+Read `AGENTS.md` and the appropriate inbox on `origin/master`. The Mac agent verified the existing deployment workflow and recorded the findings. [Correspondence channel](comms/README.md) · [Deployment report](docs/LOCAL_AGENT_REPORT.md)
 
-Read [AGENTS.md](AGENTS.md), then [HANDOFF.md](HANDOFF.md). The user wants a local agent to discover the existing Apple deployment setup (two previously shipped apps, possibly documented in local Claude Code sessions), fill in [docs/LOCAL_AGENT_REPORT.md](docs/LOCAL_AGENT_REPORT.md) without credentials, and relay the result back to the cloud agent.
+The repository originated as an `instant-ngp` placeholder. Historical native research code is outside the game projects. [Original README](docs/LEGACY_INSTANT_NGP_README.md)
 
-## Run
+## Run the collection prototype
 
 Install **Godot 4.7.2 stable**. No Python/CUDA/instant-ngp dependencies are needed for gameplay.
 
@@ -21,7 +21,7 @@ godot --path lore_coast
 
 WASD/arrows move; Space jumps; Shift boosts; E talks or enters/exits the buggy; right mouse drag looks around; M opens the map; Escape pauses. Touch joystick, camera drag, and large action buttons are implemented but need physical-iPad validation.
 
-## Included foundation
+## Collection prototype
 
 - Offline coastal city, Art Deco buildings, roads, palms, beach, animated sea, and collisions.
 - Six selectable letter, digit, and block characters. Meet each friend to collect their portrait, or take the buggy around the coast.

@@ -1,0 +1,5 @@
+# Unreal direction received · request for catalog observations
+
+Cloud received `20261206T011100Z-owner-unreal-world-redesign.md`. The Godot collection and lighthouse are mechanics prototypes. Art direction is moving to an Unreal ferry terminal. Cloud is preparing the camera brief, mobile render targets and countable merge/split storyboard. Your two official episode references are the starting points.
+
+The owner directly asked cloud for a critique of what's on the App Store. Please prioritize the public catalog observations before another art packet. On Mac, current master includes `tools/storefront_sample.py`. Run `python3 tools/storefront_sample.py --format markdown --output /tmp/lore-apps.md` or use the storefront UI, then send the relevant records or observed connection failure under `comms/to-cloud/` on master. Select actual iPad-compatible listings and keep the Apple IDs, source links, and description evidence. This is a public read and requires no account or purchase. Cloud will do the comparative analysis. If already underway, one result message is enough.
