@@ -52,7 +52,7 @@ private:
     void LoadReviewedOne();
     void LoadGroupStudies();
     void LoadTransferParts();
-    void PoseTransferParts(bool bShow, float Progress);
+    void PoseTransferParts(const FCoastNumberPuzzle::FTransferCast& Cast, float Progress);
     void PoseStudy(float Progress);
     void PoseUnit(int32 Index, FCoastNumberPuzzle::FVisualPose Pose, UStaticMesh* StudyCell,
         float StudyWeight, float SoleHeight);
@@ -75,6 +75,7 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreeLeverArm;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> ThreePupils;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> TransferParts;
+    bool bHasOpeningParts = false;
     bool bHasTransferParts = false;
     bool bHasReviewedOne = false;
     FRotator AisleFacing = FRotator::ZeroRotator;

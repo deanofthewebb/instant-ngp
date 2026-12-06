@@ -258,15 +258,19 @@ void ACoastNumberEncounter::LoadGroupStudies()
 void ACoastNumberEncounter::PoseStudy(float Progress)
 {
     const auto Blend = Puzzle.StudyBlend(Previous, Progress);
-    const auto& Group = Blend.FromPrevious ? Previous : Puzzle;
+    const auto Cast = Puzzle.TransferCast(Previous, Blend, Progress, bHasOpeningParts, bHasTransferParts);
+    const bool bJoined = Cast.JoinedHeight > 0;
+    const bool FromPrevious = bJoined ? Previous.StackHeight == Cast.JoinedHeight : Blend.FromPrevious;
+    const auto& Group = FromPrevious ? Previous : Puzzle;
+    const int32 BodyHeight = bJoined ? Cast.JoinedHeight : Blend.BodyHeight;
     auto* Cell = Group.StackHeight == 2 ? TwoCell.Get() : Group.StackHeight == 3 ? ThreeCell.Get() : nullptr;
     auto* Detail = Group.StackHeight == 2 ? TwoFeatures.Get() : ThreeFeatures.Get();
-    const bool bShow = Cell && Blend.Weight > 0.f;
+    const bool bShow = Cell && (Blend.Weight > 0.f || bJoined);
     const float SoleHeight = Cell ? Detail->GetStaticMesh()->GetBoundingBox().Min.Z : 0.f;
     for (int32 Id = 0; Id < Units.Num(); ++Id)
     {
         const auto Pose = Puzzle.VisualPose(Previous, Id, Blend.Motion);
-        const int Height = Blend.CellHeight(Group.StackRank(Id));
+        const int Height = Group.StackRank(Id) < BodyHeight ? BodyHeight : 1;
         auto* Body = Height == 2 ? TwoCell.Get() : Height == 3 ? ThreeCell.Get() : nullptr;
         PoseUnit(Id, Pose, Body, Blend.Weight, SoleHeight);
     }
@@ -275,15 +279,12 @@ void ACoastNumberEncounter::PoseStudy(float Progress)
     ThreeLeverArm->SetVisibility(ThreeFeatures->IsVisible());
     ThreePupils->SetVisibility(ThreeFeatures->IsVisible());
     if (!bOperatingLever) ThreePupils->SetRelativeLocation(FVector::ZeroVector);
-    const bool bTransfer = bHasTransferParts && Progress > 0.f && Progress < 1.f &&
-        Previous.StackHeight + Puzzle.StackHeight == 5 && Previous.StackHeight != Puzzle.StackHeight;
-    PoseTransferParts(bTransfer && Blend.BodyHeight == 2, Progress);
-    if (!bShow || (bTransfer && Blend.BodyHeight == 2)) return;
-    // Three owns the joined silhouette from contact. Keep her face on the yellow
-    // tower while her feet extend, including the first frame of a reverse split.
-    const bool bJoined = bTransfer && Blend.BodyHeight == 3;
-    const float FullHeight = UnitSize * 3.f + (Cell->GetBoundingBox().Min.Z - SoleHeight);
-    const float VerticalScale = bJoined ? FMath::Lerp(UnitSize * 3.f / FullHeight, 1.f, Blend.Weight) : Blend.Weight;
+    PoseTransferParts(Cast, Progress);
+    if (!bShow || Cast.AnchorHeight) return;
+    // The joined character owns the newly aligned tower while its feet unfold.
+    const float TowerHeight = UnitSize * Group.StackHeight;
+    const float FullHeight = TowerHeight + (Cell->GetBoundingBox().Min.Z - SoleHeight);
+    const float VerticalScale = bJoined ? FMath::Lerp(TowerHeight / FullHeight, 1.f, Blend.Weight) : Blend.Weight;
     const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.f + SoleHeight * VerticalScale);
     const FRotator StudyFacing(0, FMath::GridSnap(AisleFacing.Yaw, 90.0), 0);
     Detail->SetRelativeLocationAndRotation(Sole, StudyFacing);

@@ -28,6 +28,7 @@ struct FLanternFilm
     int32 Step = 0;
     bool Alternate = false;
     bool StudyBerth = false;
+    bool StudyFirstPair = false;
     double BerthStart = 0.;
     bool BerthReleased = false;
 
@@ -36,6 +37,43 @@ struct FLanternFilm
         UE_LOG(LogLanternFilm, Error, TEXT("Lantern film failed at action %d: %s"), Step, Why);
         if (FilmStart > 0.) LoreCoastPlayRecording::FinishPublicFilm(false);
         return false;
+    }
+
+    bool ReviewFirstPair(double Age, ACoastNumberEncounter& Signal)
+    {
+        using S = ACoastNumberEncounter;
+        struct FAction { double At; bool (S::*Can)() const; void (S::*Act)(); const TCHAR* Label; };
+        const FAction Inputs[] = {
+            {1.5, &S::CanJoin, &S::Join, TEXT("default outer One joins the center")},
+            {4.0, &S::CanSplit, &S::Split, TEXT("Two splits directly back to the default side")},
+            {6.6, &S::CanChooseSide, &S::ChooseOtherSide, TEXT("choose the other outer One")},
+            {7.5, &S::CanJoin, &S::Join, TEXT("opposite outer One joins the center")},
+            {10.0, &S::CanSplit, &S::Split, TEXT("Two splits directly back to the opposite side")},
+        };
+        if (Step < UE_ARRAY_COUNT(Inputs))
+        {
+            auto& Input = Inputs[Step];
+            if (Age < Input.At) return true;
+            const bool bTwo = Step == 1 || Step == 4;
+            if (!(Signal.*Input.Can)() || !Signal.HasReviewedOnePose(bTwo ? 1 : 3) ||
+                (bTwo && !Signal.HasStudyGroupPose(2)) || Signal.CanReach() || Signal.IsSignalSolved())
+                return Fail(Input.Label);
+            const FText Before = Signal.GetObjective();
+            (Signal.*Input.Act)();
+            if (Step == 2 && Before.EqualTo(Signal.GetObjective()))
+                return Fail(TEXT("Pair choice did not switch sides"));
+            LoreCoastPlayRecording::ScriptedAction(Input.Label);
+            ++Step;
+        }
+        else if (Age >= 15.5)
+        {
+            if (!Signal.HasReviewedOnePose(3) || Signal.CanSplit() || Signal.CanReach() || Signal.IsSignalSolved())
+                return Fail(TEXT("Three separate Ones expected after both direct splits"));
+            LoreCoastPlayRecording::ScriptedAction(TEXT("verified three loose Ones after the second split"));
+            LoreCoastPlayRecording::FinishPublicFilm(true);
+            return false;
+        }
+        return true;
     }
 
     bool Tick()
@@ -72,6 +110,7 @@ struct FLanternFilm
         const double Age = Now - FilmStart;
         if (Age >= (StudyBerth ? 29. : 23.)) return Fail(TEXT("Signal or ferry failed to finish"));
         if (Signal.IsChangingShape()) return true;
+        if (StudyFirstPair) return ReviewFirstPair(Age, Signal);
         using S = ACoastNumberEncounter;
         struct FInput { double At; bool (S::*Ready)() const; void (S::*Do)(); const TCHAR* Name; };
         // The two takes make opposite initial pairs, send the loose One to opposite
@@ -141,6 +180,7 @@ void LoreCoastLanternFilm::StartIfRequested(UWorld& World)
     auto Run = MakeShared<FLanternFilm>();
     Run->World = &World;
     Run->Alternate = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastOtherBank"));
+    Run->StudyFirstPair = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastPairSplitStudy"));
     Run->StudyBerth = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastBerthStudy"));
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Run](float) { return Run->Tick(); }));
 }

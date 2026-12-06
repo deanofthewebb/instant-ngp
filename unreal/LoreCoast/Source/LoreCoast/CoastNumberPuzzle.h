@@ -151,6 +151,34 @@ struct FCoastNumberPuzzle
         return {(Progress - Settle) / (1.f - 2.f * Settle), 0.f, false, SmallerHeight};
     }
 
+    struct FTransferCast
+    {
+        int TravelerId = -1;  // The selected outer One.
+        int AnchorHeight = 0; // The individual(s) drawn at the base: One or Two.
+        int JoinedHeight = 0; // The single joined character drawn at contact.
+    };
+
+    FTransferCast TransferCast(const FCoastNumberPuzzle& Before, const FStudyBlend& Blend,
+                               float Progress, bool HasOpeningParts, bool HasTowerParts) const
+    {
+        if (Progress <= 0.f || Progress >= 1.f || StackHeight == Before.StackHeight) return {};
+        const auto& Higher = StackHeight > Before.StackHeight ? *this : Before;
+        const int Smaller = Higher.StackHeight - 1;
+        if (!(Smaller == 1 ? HasOpeningParts : HasTowerParts)) return {};
+        if (Blend.BodyHeight == Higher.StackHeight) return {-1, 0, Higher.StackHeight};
+        const int Traveler = Smaller == 1 ? Higher.PartnerId : 3 - Higher.PartnerId;
+        if (Smaller == 1)
+        {
+            // A reverse split may first withdraw a still-assembled Two from a pad.
+            const auto Base = VisualPose(Before, 0, Blend.Motion).Cell;
+            const auto Top = VisualPose(Before, Traveler, Blend.Motion).Cell;
+            const float Lift = Top.Z - Base.Z;
+            if (Top.X == Base.X && Top.Y == Base.Y && Lift > CellSize - .001f && Lift < CellSize + .001f)
+                return {-1, 0, 2};
+        }
+        return {Traveler, Smaller, 0};
+    }
+
     FVisualPose VisualPose(const FCoastNumberPuzzle& Before, int Id, float Progress) const
     {
         // Fold the authored face, limbs and numeral into their own persistent

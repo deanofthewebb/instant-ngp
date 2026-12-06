@@ -13,24 +13,36 @@ constexpr const TCHAR* PartNames[] = { TEXT("SignalFace"), TEXT("SignalNumber"),
 
 void ACoastNumberEncounter::LoadTransferParts()
 {
-    if (!bHasReviewedOne || !TwoCell || !ThreeCell) return;
-    // Each mesh is a disjoint set of triangles from the original Face03 / Study01
-    // export. Reuse the dock limb pivots and keep the eyes separate from the 2.
-    for (const TCHAR* Role : {TEXT("One"), TEXT("Two")})
+    if (!bHasReviewedOne || !TwoCell) return;
+    // A traveler and its anchor need independent transforms in the opening.
+    // Give the second One five instances of the same meshes, with no extra asset loads.
+    for (int32 Slot = 0; Slot < 3; ++Slot)
     {
+        const bool bTwo = Slot == 2;
+        if (bTwo && !ThreeCell) return;
+        const TCHAR* Role = bTwo ? TEXT("Two") : TEXT("One");
         for (int32 Index = 0; Index < PartCount; ++Index)
         {
-            if (Index == Pupils && FCString::Strcmp(Role, TEXT("One")) == 0)
+            if (Index == Pupils && !bTwo)
             {
                 TransferParts.Add(nullptr);
                 continue;
             }
             const FString Name = FString::Printf(TEXT("SM_Coast%s_Dock_%s"), Role, PartNames[Index]);
-            const FString Package = FString::Printf(TEXT("/Game/Coast/Characters/%s/%s"), Role, *Name);
-            UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package) ?
-                LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name)) : nullptr;
+            UStaticMesh* Mesh = nullptr;
+            if (Slot == 1)
+            {
+                Mesh = TransferParts[Index]->GetStaticMesh();
+            }
+            else
+            {
+                const FString Package = FString::Printf(TEXT("/Game/Coast/Characters/%s/%s"), Role, *Name);
+                if (FPackageName::DoesPackageExist(Package))
+                    Mesh = LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name));
+            }
             if (!Mesh) return;
-            auto* Part = NewObject<UStaticMeshComponent>(this, FName(*Name));
+            const FName InstanceName(Slot == 1 ? Name + TEXT("_OpeningAnchor") : Name);
+            auto* Part = NewObject<UStaticMeshComponent>(this, InstanceName);
             Part->SetupAttachment(GetRootComponent());
             Part->SetMobility(EComponentMobility::Movable);
             Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -40,26 +52,29 @@ void ACoastNumberEncounter::LoadTransferParts()
             Part->RegisterComponent();
             TransferParts.Add(Part);
         }
+        if (Slot == 1) bHasOpeningParts = true;
     }
     bHasTransferParts = true;
 }
 
-void ACoastNumberEncounter::PoseTransferParts(bool bShow, float Progress)
+void ACoastNumberEncounter::PoseTransferParts(const FCoastNumberPuzzle::FTransferCast& Cast, float Progress)
 {
-    if (!bHasTransferParts) return;
-    if (!bShow)
+    for (int32 Index = 0; Index < TransferParts.Num(); ++Index)
     {
-        for (const auto& Part : TransferParts)
-            if (Part && Part->IsVisible()) Part->SetVisibility(false);
-        return;
+        const int32 Slot = Index / PartCount;
+        if (Cast.AnchorHeight && (Slot == 0 || Slot == Cast.AnchorHeight)) continue;
+        auto* Part = TransferParts[Index].Get();
+        if (Part && Part->IsVisible()) Part->SetVisibility(false);
     }
-    const auto& Pair = Previous.StackHeight == 2 ? Previous : Puzzle;
-    const int32 LooseId = 3 - Pair.PartnerId;
+    if (!Cast.AnchorHeight) return;
+    const int32 LooseId = Cast.TravelerId;
     Features[LooseId]->SetVisibility(false);
-    TwoFeatures->SetVisibility(false);
+    if (Cast.AnchorHeight == 1) Features[0]->SetVisibility(false);
+    else TwoFeatures->SetVisibility(false);
     const FVector Solo = Bodies[LooseId]->GetRelativeLocation() +
         FVector::UpVector * SoloCell->GetBoundingBox().GetCenter().Z;
-    const FVector PairBase = Bodies[0]->GetRelativeLocation() + FVector::UpVector * TwoCell->GetBoundingBox().GetCenter().Z;
+    const FVector PairBase = Bodies[0]->GetRelativeLocation() +
+        FVector::UpVector * Bodies[0]->GetStaticMesh()->GetBoundingBox().GetCenter().Z;
     const FVector Delta = Solo - PairBase;
     const float Separation = FMath::Max(FMath::Abs(Delta.X), FMath::Abs(Delta.Y));
     const float Room = FMath::SmoothStep(67.f, 105.f, Separation);
@@ -72,24 +87,26 @@ void ACoastNumberEncounter::PoseTransferParts(bool bShow, float Progress)
     // tuck into their cells before the top block can cross through the 2.
     for (int32 Role = 0; Role < 2; ++Role)
     {
-        const bool bOne = Role == 0;
-        const FVector Lower = bOne ? Solo : PairBase;
-        const FVector Upper = bOne ? Solo : PairBase + FVector::UpVector * FCoastNumberPuzzle::CellSize;
-        const FRotator Facing = Bodies[bOne ? LooseId : 0]->GetRelativeRotation();
+        const bool bTraveler = Role == 0;
+        const bool bOne = bTraveler || Cast.AnchorHeight == 1;
+        const int32 Slot = bTraveler ? 0 : Cast.AnchorHeight;
+        const FVector Lower = bTraveler ? Solo : PairBase;
+        const FVector Upper = bOne ? Lower : Lower + FVector::UpVector * FCoastNumberPuzzle::CellSize;
+        const FRotator Facing = Bodies[bTraveler ? LooseId : 0]->GetRelativeRotation();
         const float Half = FCoastNumberPuzzle::CellSize / 2.f;
         const FVector FootHinge = Lower - FVector::UpVector * Half;
-        const float FootLength = -TransferParts[Role * PartCount + Feet]->GetStaticMesh()->GetBoundingBox().Min.Z;
+        const float FootLength = -TransferParts[Slot * PartCount + Feet]->GetStaticMesh()->GetBoundingBox().Min.Z;
         // Allow for the raised pad on a return trip. The original feet always
         // fit the offset already provided by their own body pose.
-        const float LooseAnchor = Units[LooseId]->GetRelativeLocation().Z;
-        const float LooseRoom = Solo.Z - LooseAnchor +
-            FMath::Max(0.f, float(LooseAnchor - Half - FCoastNumberPuzzle::ContactHeight));
+        const float AnchorZ = Units[bTraveler ? LooseId : 0]->GetRelativeLocation().Z;
+        const float LooseRoom = Lower.Z - AnchorZ +
+            FMath::Max(0.f, float(AnchorZ - Half - FCoastNumberPuzzle::ContactHeight));
         const float FeetScale = bOne ? Room * FMath::Clamp(LooseRoom / FootLength, 0.f, 1.f) :
             FMath::Clamp(float((FootHinge.Z - PairFloor) / FootLength), 0.f, 1.f);
         const float FaceScale = FMath::Lerp(.86f, 1.f, Room);
         for (int32 Index = 0; Index < PartCount; ++Index)
         {
-            auto* Part = TransferParts[Role * PartCount + Index].Get();
+            auto* Part = TransferParts[Slot * PartCount + Index].Get();
             if (!Part) continue;
             FVector Pivot = Upper;
             FVector Scale(1., 1., FaceScale);

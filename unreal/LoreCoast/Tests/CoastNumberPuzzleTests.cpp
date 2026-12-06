@@ -108,12 +108,56 @@ void VerifyArtPose(const Puzzle& Before, const Puzzle& After, float Progress)
     }
 }
 
+void VerifyTransferFaces(const Puzzle& Before, const Puzzle& After, float Progress,
+                         const Puzzle::FStudyBlend& Blend)
+{
+    const bool Opening = Before.StackHeight + After.StackHeight == 3;
+    const bool Tower = Before.StackHeight + After.StackHeight == 5;
+    for (bool HasOpeningParts : {false, true})
+        for (bool HasTowerParts : {false, true})
+        {
+            const auto Cast = After.TransferCast(Before, Blend, Progress, HasOpeningParts, HasTowerParts);
+            const bool Active = Progress > 0 && Progress < 1 &&
+                ((Opening && HasOpeningParts) || (Tower && HasTowerParts));
+            if (!Active)
+            {
+                assert(Cast.TravelerId == -1 && !Cast.AnchorHeight && !Cast.JoinedHeight);
+                continue;
+            }
+            const auto& Higher = Before.StackHeight > After.StackHeight ? Before : After;
+            const int ExpectedTraveler = Opening ? Higher.PartnerId : 3 - Higher.PartnerId;
+            const auto Top = After.VisualPose(Before, ExpectedTraveler, Blend.Motion).Cell;
+            const auto Base = After.VisualPose(Before, 0, Blend.Motion).Cell;
+            const bool Registered = Top.X == Base.X && Top.Y == Base.Y &&
+                std::abs(Top.Z - Base.Z - Puzzle::CellSize * (Higher.StackHeight - 1)) < Tolerance;
+            if (Cast.JoinedHeight)
+            {
+                assert(Cast.JoinedHeight == Higher.StackHeight && Cast.TravelerId == -1 && !Cast.AnchorHeight);
+                assert(Registered);
+            }
+            else
+            {
+                // Cover both outer travelers and the anchored One. The remaining
+                // third unit keeps its native face and stays outside these slots.
+                assert(Cast.AnchorHeight == Higher.StackHeight - 1 && Cast.TravelerId == ExpectedTraveler);
+                assert(Cast.TravelerId != 0);
+                if (Opening)
+                {
+                    assert(!Registered);
+                    const auto Bystander = After.VisualPose(Before, 3 - Cast.TravelerId, Blend.Motion);
+                    assert(Bystander.OneWeight == 1.f);
+                }
+            }
+        }
+}
+
 void VerifyTransition(const Puzzle& Before, const Puzzle& After)
 {
     for (int Frame = 0; Frame <= 1000; ++Frame)
     {
         const float Progress = static_cast<float>(Frame) / 1000.0f;
         const auto Blend = After.StudyBlend(Before, Progress);
+        VerifyTransferFaces(Before, After, Progress, Blend);
         const auto& Source = Blend.FromPrevious ? Before : After;
         assert(Blend.Weight >= -Tolerance && Blend.Weight <= 1.f + Tolerance);
         if (Before.StackHeight != After.StackHeight && Blend.Weight > 0)

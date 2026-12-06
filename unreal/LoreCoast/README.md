@@ -60,6 +60,8 @@ Each run starts a fresh isolated save and frames the signal from the player’s 
 
 Add `-LoreCoastBerthStudy` for a water inspection. After the ferry horn, the review camera holds the same view for six more seconds as the world runs, then returns to the pier. The flag applies only to the scripted lantern film.
 
+Use `-LoreCoastLanternFilm -LoreCoastPairSplitStudy` to film the first puzzle move in isolation. The middle and right Ones join, Two splits, the other outer One is selected, and the move repeats from the left. The action log verifies three separate Ones after the final split.
+
 ### Record the public Five and workshop film
 
 Run `bash Tools/play-mac.sh -LoreCoastCrewFilm` for the standalone Mac Development replay. The game earns the shore crew through the lantern actions in a fresh review save. Recording starts at the dock with Two and Three ready to board. The script boards both, welcomes Five, takes the paper ferry apart into 2 and 3, then splits the last three again to make the sound postcard’s 2, 2 and 1. Both kept arrangements play through the game mixer.
