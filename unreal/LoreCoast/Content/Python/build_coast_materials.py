@@ -205,6 +205,22 @@ def palm(material):
     publish(scalar(material, "Roughness", .66, 100), PROP.MP_ROUGHNESS)
 
 
+def import_cab():
+    project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+    destination = "/Game/Coast/Materials/Props/Cab"
+    mesh = import_source_asset(project / "SourceArt/Cab/SM_CoastCab.glb", destination, unreal.StaticMesh)
+    keep_authored_geometry(mesh)
+    bounds = mesh.get_bounding_box()
+    length = max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y)
+    if not 320 < length < 350 or abs(bounds.min.z) > 3:
+        raise RuntimeError("CAB import changed the road pivot or real dimensions.")
+    for slot in mesh.get_editor_property("static_materials"):
+        if not slot.material_interface or not slot.material_interface.get_path_name().startswith(destination + "/"):
+            raise RuntimeError("CAB imported without its authored finish.")
+    if not unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False):
+        raise RuntimeError("Could not save the CAB mesh.")
+
+
 def import_palm():
     destination = f"{DIRECTORY}/Props"
     name = "SM_CoastPalm"
@@ -270,6 +286,7 @@ def build():
         unreal.log(f"Lore Coast material prepared: {path}")
     import_palm()
     import_ferry()
+    import_cab()
     import_one()
     import_group_studies()
     import_dock_cast()
