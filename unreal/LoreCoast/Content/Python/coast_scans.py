@@ -1,7 +1,42 @@
-"""Import the terminal's CC0 source maps into the Unreal Editor material graph."""
+"""Import the terminal's source art into generated Unreal packages."""
+import hashlib
+import json
 from pathlib import Path
 
 import unreal
+
+
+def import_source_asset(filename, destination, asset_class, expected_digest=None):
+    digest = hashlib.sha256(filename.read_bytes()).hexdigest()
+    if expected_digest is not None and digest != expected_digest:
+        raise ValueError(f"Source checksum mismatch: {filename}")
+
+    assets = unreal.EditorAssetLibrary
+    asset_path = f"{destination}/{filename.stem}"
+    if assets.does_asset_exist(asset_path):
+        existing = assets.load_asset(asset_path)
+        if not isinstance(existing, asset_class):
+            raise TypeError(f"Expected {asset_class.__name__} at {asset_path}")
+        if assets.get_metadata_tag(existing, "CoastSourceSHA256") == digest:
+            return existing
+
+    task = unreal.AssetImportTask()
+    task.filename = str(filename)
+    task.destination_path = destination
+    task.automated = True
+    task.replace_existing = True
+    task.save = True
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    matches = [asset for asset in task.get_objects() if isinstance(asset, asset_class)]
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected one {asset_class.__name__} from {filename}, got {len(matches)}")
+    asset = matches[0]
+    if asset.get_path_name().split(".")[0] != asset_path:
+        if not assets.rename_loaded_asset(asset, asset_path):
+            raise RuntimeError(f"Could not name the imported asset {asset_path}")
+    # The caller saves after checking the mesh or applying texture settings.
+    assets.set_metadata_tag(asset, "CoastSourceSHA256", digest)
+    return asset
 
 
 def import_surface(material, surface_name, uv=None):
@@ -16,26 +51,19 @@ def import_surface(material, surface_name, uv=None):
          (("R", props.MP_AMBIENT_OCCLUSION), ("G", props.MP_ROUGHNESS), ("B", props.MP_METALLIC))),
     )
     source = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())) / "SourceArt" / "Surfaces" / surface_name
+    manifest = json.loads((source.parent / "sources.json").read_text(encoding="utf-8"))
     destination = f"/Game/Coast/Materials/Scans/{surface_name}"
     samples = {}
     for row, (name, srgb, compression, sampler, outputs) in enumerate(maps):
         filename = source / f"{name}.jpg"
-        if not filename.is_file():
-            raise FileNotFoundError(filename)
         asset_path = f"{destination}/{name}"
-        texture = unreal.EditorAssetLibrary.load_asset(asset_path) if unreal.EditorAssetLibrary.does_asset_exist(asset_path) else None
-        if texture is None:
-            task = unreal.AssetImportTask()
-            task.filename = str(filename)
-            task.destination_path = destination
-            task.automated = True
-            task.save = True
-            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-            texture = next((obj for obj in task.get_objects() if isinstance(obj, unreal.Texture2D)), None)
-        if not isinstance(texture, unreal.Texture2D):
-            raise RuntimeError(f"Expected Texture2D at {asset_path}")
+        texture = import_source_asset(filename, destination, unreal.Texture2D,
+                                      manifest[surface_name]["maps"][name]["sha256"])
         texture.set_editor_property("compression_settings", compression)
         texture.set_editor_property("srgb", srgb)
+        if name == "Normal":
+            # The source normals already use Unreal's DirectX convention.
+            texture.set_editor_property("flip_green_channel", False)
         if not unreal.EditorAssetLibrary.save_loaded_asset(texture, only_if_is_dirty=False):
             raise RuntimeError(f"Could not save {asset_path}")
         sample = library.create_material_expression(material, unreal.MaterialExpressionTextureSample, -380, row * 240)

@@ -6,6 +6,7 @@
 #include "CoastNumberEncounter.generated.h"
 
 class UMaterialInterface;
+class USceneComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
@@ -22,6 +23,12 @@ public:
 
     void Join();
     void Split();
+    void Reach();
+    void SwitchGroup();
+    void Place();
+    bool CanReach() const;
+    bool CanSwitchGroup() const;
+    bool CanPlace() const;
     bool CanJoin() const;
     bool CanSplit() const;
     FText GetObjective() const;
@@ -29,6 +36,7 @@ public:
 private:
     FVector GetUnitPosition(int32 Index) const;
     void StartMove();
+    void AnimateReach(float Progress);
     void ShowResult();
     void SetColor(UStaticMeshComponent* Mesh, FLinearColor Color);
 
@@ -38,10 +46,16 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SingleContact;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Lantern;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SignalArm;
+    UPROPERTY() TObjectPtr<USceneComponent> LeverPivot;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> LeverGrip;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ReachArm;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ReachHand;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> StationDots;
     UPROPERTY() TObjectPtr<UPointLightComponent> Glow;
     UPROPERTY() TObjectPtr<UMaterialInterface> ColorMaterial;
 
     FCoastNumberPuzzle Puzzle;
-    TArray<FVector> MoveStarts;
+    FCoastNumberPuzzle Previous;
+    bool bOperatingLever = false;
     float MoveProgress = 1.0f;
 };

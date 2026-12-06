@@ -16,20 +16,27 @@ protected:
     virtual void BeginPlay() override;
     virtual void PlayerTick(float DeltaSeconds) override;
     virtual void SetupInputComponent() override;
+    virtual void FlushPressedKeys() override;
+    virtual bool ShouldFlushKeysWhenViewportFocusChanges() const override { return true; }
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
-    ACoastNumberEncounter* FindEncounter();
+    ACoastNumberEncounter* FindNearbyEncounter();
     void Join();
     void Split();
+    void UseSignal();
+    void SwitchGroup();
     void AddPierControls();
     void ReturnToSignal();
     void TouchStarted(ETouchIndex::Type Finger, FVector Location);
     void TouchMoved(ETouchIndex::Type Finger, FVector Location);
     void TouchEnded(ETouchIndex::Type Finger, FVector Location);
+    void CancelCameraTouch();
 
     TOptional<ETouchIndex::Type> CameraFinger;
+    FVector2D TouchAnchor = FVector2D::ZeroVector;
     FVector2D PreviousTouch = FVector2D::ZeroVector;
+    FVector2D HeldTravel = FVector2D::ZeroVector;
 
     TWeakObjectPtr<ACoastNumberEncounter> Encounter;
     TSharedPtr<SWidget> PierControls;

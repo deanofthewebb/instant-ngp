@@ -35,8 +35,8 @@ ACoastViewPawn::ACoastViewPawn()
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("ViewRoot")));
     PierCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("PierCamera"));
     PierCamera->SetupAttachment(GetRootComponent());
-    PierCamera->SetRelativeLocation(FVector(0, 0, 132));
-    PierCamera->SetFieldOfView(92.0f);
+    PierCamera->SetRelativeLocation(FVector(0, 0, 150));
+    PierCamera->SetFieldOfView(65.0f);
     PierCamera->SetAspectRatio(4.0f / 3.0f);
     PierCamera->SetConstraintAspectRatio(false);
     PierCamera->bOverrideAspectRatioAxisConstraint = true;
@@ -52,23 +52,28 @@ void ACoastViewPawn::BeginPlay()
 void ACoastViewPawn::Travel(float RightCm, float ForwardCm)
 {
     // The camera faces +Y, so moving screen-right decreases world X.
-    ViewOffset.X = FMath::Clamp(ViewOffset.X - RightCm, -200.0, 200.0);
-    ViewOffset.Y = FMath::Clamp(ViewOffset.Y + ForwardCm, -25.0, 65.0);
+    FeetXY.X = FMath::Clamp(FeetXY.X - RightCm, -230.0, 230.0);
+    FeetXY.Y = FMath::Clamp(FeetXY.Y + ForwardCm, -2520.0, -520.0);
     UpdateView();
 }
 
 void ACoastViewPawn::ReturnToSignal()
 {
-    ViewOffset = FVector2D::ZeroVector;
+    FeetXY = FVector2D(155, -540);
     UpdateView();
+}
+
+bool ACoastViewPawn::IsAtSignal() const
+{
+    return FeetXY.Y >= -700;
 }
 
 void ACoastViewPawn::UpdateView()
 {
-    // The promenade surface is at Z=0; its south edge is Y=-470.
-    // Keep the pawn on the open approach, clear of the seawall and the pressure pads.
-    const FVector Feet(ViewOffset.X, -415.0 + ViewOffset.Y, 0);
-    SetActorLocationAndRotation(Feet, FRotator::ZeroRotator);
-    const FVector LookAt(ViewOffset.X * 0.03, 0, 116);
+    // Stay inside the clear aisle. As the player walks through the hall, the
+    // view settles from its distant horizon onto the signal behind the units.
+    SetActorLocationAndRotation(FVector(FeetXY.X, FeetXY.Y, 0), FRotator::ZeroRotator);
+    const double Approach = FMath::Clamp((-FeetXY.Y - 700.0) / 1500.0, 0.0, 1.0);
+    const FVector LookAt(0, 0, FMath::Lerp(116.0, 278.0, Approach));
     PierCamera->SetWorldRotation((LookAt - PierCamera->GetComponentLocation()).Rotation());
 }

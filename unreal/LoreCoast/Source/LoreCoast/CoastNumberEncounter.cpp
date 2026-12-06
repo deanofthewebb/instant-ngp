@@ -13,7 +13,12 @@
 
 namespace
 {
-    constexpr float UnitSize = 80.0f;
+    constexpr float UnitSize = FCoastNumberPuzzle::CellSize;
+    constexpr float PadX = FCoastNumberPuzzle::ContactX;
+    constexpr float PadY = FCoastNumberPuzzle::ContactY;
+    const FVector LeverAnchor(102, -88, 231);
+    const FVector Shoulder(36, -88, 201);
+    FVector EnginePosition(FCoastCellPosition P) { return FVector(P.X, P.Y, P.Z); }
     constexpr float TransitionSeconds = 0.85f;
     const FLinearColor Red(0.71f, 0.035f, 0.055f);
     const FLinearColor Orange(0.99f, 0.30f, 0.025f);
@@ -31,6 +36,7 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Material(
         TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     ColorMaterial = Material.Object;
 
     auto MakePart = [&](FName Name, UStaticMesh* Mesh, FVector Position, FVector Size)
@@ -47,7 +53,16 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     for (int32 Index = 0; Index < FCoastNumberPuzzle::UnitCount; ++Index)
     {
         Units.Add(MakePart(*FString::Printf(TEXT("Unit%d"), Index + 1), Cube.Object,
-            GetUnitPosition(Index), FVector(UnitSize - 1.0f)));
+            GetUnitPosition(Index), FVector(UnitSize)));
+
+        // A narrow inset on the front of each cell keeps a stacked body countable.
+        auto* Seam = CreateDefaultSubobject<UStaticMeshComponent>(
+            *FString::Printf(TEXT("CellSeam%d"), Index + 1));
+        Seam->SetupAttachment(Units[Index]);
+        Seam->SetStaticMesh(Cube.Object);
+        Seam->SetRelativeLocation(FVector(0, -50.1f, -47));
+        Seam->SetRelativeScale3D(FVector(0.86f, 0.008f, 0.016f));
+        Seam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
         auto* Numeral = CreateDefaultSubobject<UTextRenderComponent>(
             *FString::Printf(TEXT("Numberling%d"), Index + 1));
@@ -60,15 +75,38 @@ ACoastNumberEncounter::ACoastNumberEncounter()
         Numberlings.Add(Numeral);
     }
 
-    DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(-130, 0, 3), FVector(115, 138, 6));
-    SingleContact = MakePart(TEXT("SingleContact"), Cube.Object, FVector(130, 0, 3), FVector(115, 138, 6));
-    MakePart(TEXT("SignalPost"), Cube.Object, FVector(205, 60, 135), FVector(9, 9, 270));
-    MakePart(TEXT("LanternBracket"), Cube.Object, FVector(102, 60, 270), FVector(214, 9, 9));
-    Lantern = MakePart(TEXT("Lantern"), Sphere.Object, FVector(0, 50, 250), FVector(33));
-    SignalArm = MakePart(TEXT("SemaphoreBlade"), Cube.Object, FVector(205, 60, 275), FVector(12, 12, 90));
+    DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(-PadX, PadY, 3), FVector(134, 122, 6));
+    SingleContact = MakePart(TEXT("SingleContact"), Cylinder.Object, FVector(PadX, PadY, 3), FVector(148, 138, 6));
+    // Markings are in front of the footprint, visible with a group on the pad.
+    for (int32 I = 0; I < 3; ++I)
+    {
+        const float X = I == 2 ? PadX : -PadX + (I == 0 ? -13.0f : 13.0f);
+        StationDots.Add(MakePart(*FString::Printf(TEXT("Inset%d"), I), Cylinder.Object,
+            FVector(X, PadY - 51, 6.2), FVector(14, 14, 0.4)));
+    }
+
+    MakePart(TEXT("SignalPost"), Cube.Object, FVector(210, 80, 132), FVector(9, 9, 264));
+    MakePart(TEXT("SignalJib"), Cube.Object, FVector(156, 80, 260), FVector(116, 8, 8));
+    MakePart(TEXT("SignalReturn"), Cube.Object, FVector(102, -4, 260), FVector(8, 176, 8));
+    MakePart(TEXT("LeverHousing"), Cube.Object, LeverAnchor + FVector(0, 0, 14), FVector(12, 10, 29));
+    Lantern = MakePart(TEXT("Lantern"), Sphere.Object, LeverAnchor + FVector(0, 0, 19), FVector(27));
+    SignalArm = MakePart(TEXT("SemaphoreBlade"), Cube.Object, FVector(210, 80, 273), FVector(12, 12, 90));
+
+    LeverPivot = CreateDefaultSubobject<USceneComponent>(TEXT("LeverPivot"));
+    LeverPivot->SetupAttachment(GetRootComponent());
+    LeverPivot->SetRelativeLocation(LeverAnchor);
+    auto* Lever = MakePart(TEXT("Lever"), Cube.Object, FVector(-13, 0, 0), FVector(26, 6, 6));
+    Lever->SetupAttachment(LeverPivot);
+    LeverGrip = MakePart(TEXT("LeverGrip"), Sphere.Object, FVector(-26, 0, 0), FVector(12));
+    LeverGrip->SetupAttachment(LeverPivot);
+    ReachArm = MakePart(TEXT("ReachArm"), Cylinder.Object, Shoulder, FVector(8, 8, 10));
+    ReachHand = MakePart(TEXT("ReachHand"), Sphere.Object, Shoulder, FVector(14));
+    ReachArm->SetVisibility(false);
+    ReachHand->SetVisibility(false);
+
     Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("SignalGlow"));
     Glow->SetupAttachment(GetRootComponent());
-    Glow->SetRelativeLocation(FVector(0, 30, 250));
+    Glow->SetRelativeLocation(LeverAnchor + FVector(0, -15, 19));
     Glow->SetCastShadows(false);
     Glow->SetAttenuationRadius(420);
     Glow->SetIntensity(0.0f);
@@ -82,13 +120,22 @@ void ACoastNumberEncounter::BeginPlay()
 
 FVector ACoastNumberEncounter::GetUnitPosition(int32 Index) const
 {
-    const float FloorCenter = 6.0f + UnitSize * 0.5f;
-    if (Index < Puzzle.StackHeight)
-    {
-        const float StackX = Puzzle.StackHeight == 3 ? 0.0f : -130.0f;
-        return FVector(StackX, 0, FloorCenter + UnitSize * Index);
-    }
-    return FVector(Index == 1 ? 0 : 130, 0, FloorCenter);
+    return EnginePosition(Puzzle.GetCell(Index));
+}
+
+bool ACoastNumberEncounter::CanReach() const
+{
+    return MoveProgress >= 1.0f && Puzzle.CanReach();
+}
+
+bool ACoastNumberEncounter::CanSwitchGroup() const
+{
+    return MoveProgress >= 1.0f && Puzzle.CanSwitchGroup();
+}
+
+bool ACoastNumberEncounter::CanPlace() const
+{
+    return MoveProgress >= 1.0f && Puzzle.CanPlace();
 }
 
 bool ACoastNumberEncounter::CanJoin() const
@@ -103,16 +150,48 @@ bool ACoastNumberEncounter::CanSplit() const
 
 void ACoastNumberEncounter::Join()
 {
-    if (CanJoin() && Puzzle.Join())
+    if (CanJoin())
     {
+        Previous = Puzzle;
+        Puzzle.Join();
         StartMove();
     }
 }
 
 void ACoastNumberEncounter::Split()
 {
-    if (CanSplit() && Puzzle.Split())
+    if (CanSplit())
     {
+        Previous = Puzzle;
+        Puzzle.Split();
+        StartMove();
+    }
+}
+
+void ACoastNumberEncounter::Reach()
+{
+    if (CanReach())
+    {
+        Previous = Puzzle;
+        bOperatingLever = true;
+        StartMove();
+    }
+}
+
+void ACoastNumberEncounter::SwitchGroup()
+{
+    if (CanSwitchGroup())
+    {
+        Puzzle.SwitchGroup();
+    }
+}
+
+void ACoastNumberEncounter::Place()
+{
+    if (CanPlace())
+    {
+        Previous = Puzzle;
+        Puzzle.Place();
         StartMove();
     }
 }
@@ -120,33 +199,62 @@ void ACoastNumberEncounter::Split()
 void ACoastNumberEncounter::StartMove()
 {
     MoveProgress = 0.0f;
-    MoveStarts.Reset();
-    for (int32 Index = 0; Index < Units.Num(); ++Index)
+    if (!bOperatingLever)
     {
-        MoveStarts.Add(Units[Index]->GetRelativeLocation());
-        Numberlings[Index]->SetVisibility(false);
+        for (int32 Index = 0; Index < Units.Num(); ++Index)
+        {
+            if (Previous.StackHeight != Puzzle.StackHeight || !GetUnitPosition(Index).Equals(Units[Index]->GetRelativeLocation()))
+            {
+                Numberlings[Index]->SetVisibility(false);
+            }
+        }
     }
     SetActorTickEnabled(true);
+}
+
+void ACoastNumberEncounter::AnimateReach(float Progress)
+{
+    const float Extend = FMath::SmoothStep(0.0f, 0.40f, Progress);
+    const float Pull = FMath::SmoothStep(0.40f, 0.70f, Progress);
+    const float Withdraw = FMath::SmoothStep(0.74f, 1.0f, Progress);
+    LeverPivot->SetRelativeRotation(FRotator(32.0f * Pull, 0, 0));
+
+    const FVector Grip = LeverAnchor + LeverPivot->GetRelativeRotation().RotateVector(FVector(-26, 0, 0));
+    const FVector Hand = FMath::Lerp(Shoulder, Grip, Extend * (1.0f - Withdraw));
+    const FVector Span = Hand - Shoulder;
+    ReachArm->SetVisibility(Span.SizeSquared() > 1.0f);
+    ReachHand->SetVisibility(Progress > 0.0f && Progress < 1.0f);
+    ReachHand->SetRelativeLocation(Hand);
+    if (!Span.IsNearlyZero())
+    {
+        ReachArm->SetRelativeLocation((Shoulder + Hand) * 0.5);
+        ReachArm->SetRelativeRotation(FRotationMatrix::MakeFromZ(Span).Rotator());
+        ReachArm->SetRelativeScale3D(FVector(0.08, 0.08, Span.Size() / 100.0));
+    }
+    if (Progress >= 0.70f && Puzzle.Reach())
+    {
+        ShowResult();
+    }
 }
 
 void ACoastNumberEncounter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     MoveProgress = FMath::Min(1.0f, MoveProgress + DeltaSeconds / TransitionSeconds);
-    const float Blend = FMath::SmoothStep(0.0f, 1.0f, MoveProgress);
-    for (int32 Index = 0; Index < Units.Num(); ++Index)
+    if (bOperatingLever)
     {
-        const FVector Target = GetUnitPosition(Index);
-        FVector Position = FMath::Lerp(MoveStarts[Index], Target, Blend);
-        // An outside arc lifts a moving unit above its neighbor on the way in.
-        if (!Target.Equals(MoveStarts[Index]))
+        AnimateReach(MoveProgress);
+    }
+    else
+    {
+        for (int32 Index = 0; Index < Units.Num(); ++Index)
         {
-            Position.Z += (24.0 + 32.0 * Index) * FMath::Sin(PI * Blend);
+            Units[Index]->SetRelativeLocation(EnginePosition(Puzzle.MovingCell(Previous, Index, MoveProgress)));
         }
-        Units[Index]->SetRelativeLocation(Position);
     }
     if (MoveProgress >= 1.0f)
     {
+        bOperatingLever = false;
         ShowResult();
         SetActorTickEnabled(false);
     }
@@ -182,8 +290,15 @@ void ACoastNumberEncounter::ShowResult()
     const FLinearColor LampColor = Puzzle.bFerryCalled ? SeaGreen :
         (Puzzle.bLanternReached ? Yellow : FLinearColor(0.12f, 0.14f, 0.17f));
     const FLinearColor UnlitContact(0.08f, 0.16f, 0.19f);
-    SetColor(DoubleContact, Puzzle.StackHeight == 2 ? SeaGreen : UnlitContact);
-    SetColor(SingleContact, Puzzle.StackHeight < 3 ? SeaGreen : UnlitContact);
+    SetColor(DoubleContact, Puzzle.bDoublePlaced ? SeaGreen : UnlitContact);
+    SetColor(SingleContact, Puzzle.bSinglePlaced ? SeaGreen : UnlitContact);
+    for (auto& Dot : StationDots)
+    {
+        SetColor(Dot, FLinearColor(0.94f, 0.87f, 0.60f));
+    }
+    SetColor(LeverGrip, FLinearColor(0.82f, 0.28f, 0.06f));
+    SetColor(ReachArm, Yellow);
+    SetColor(ReachHand, Yellow);
     SetColor(Lantern, LampColor);
     SetColor(SignalArm, Puzzle.bFerryCalled ? SeaGreen : Red);
     Glow->SetLightColor(LampColor);
@@ -193,18 +308,27 @@ void ACoastNumberEncounter::ShowResult()
 
 FText ACoastNumberEncounter::GetObjective() const
 {
-    if (MoveProgress < 1.0f)
+    if (bOperatingLever) return LOCTEXT("Pull", "Three is pulling the shore lantern lever.");
+    if (MoveProgress < 1.0f) return LOCTEXT("Moving", "Follow the three blocks.");
+    if (Puzzle.bFerryCalled) return LOCTEXT("Cleared", "Ferry cleared! You can still join and split.");
+    if (Puzzle.bLanternReached && Puzzle.StackHeight == 2)
     {
-        return LOCTEXT("Moving", "Follow the three blocks.");
-    }
-    if (Puzzle.bFerryCalled)
-    {
-        return LOCTEXT("Cleared", "Ferry cleared! Try another formation.");
+        if (Puzzle.bSingleActive)
+        {
+            return Puzzle.bSinglePlaced
+                ? LOCTEXT("OneDocked", "One is on the single dot. Switch to Two.")
+                : LOCTEXT("OneSelected", "One is selected. Place One on the single dot.");
+        }
+        return Puzzle.bDoublePlaced
+            ? LOCTEXT("TwoDocked", "Two is on the double dots. Switch to One.")
+            : LOCTEXT("TwoSelected", "Two is selected. Place Two on the double dots.");
     }
     if (Puzzle.bLanternReached)
     {
-        return LOCTEXT("Contacts", "Lantern lit. Split onto both pier contacts.");
+        return Puzzle.StackHeight == 3 ? LOCTEXT("SplitForContacts", "Lantern lit. Split Three into Two and One.")
+                                     : LOCTEXT("Reform", "Join two Ones to work the two-dot station.");
     }
+    if (Puzzle.StackHeight == 3) return LOCTEXT("ReachHandle", "Three can reach the lever. Pull it to light the lantern.");
     return LOCTEXT("Lantern", "Join the three blocks to reach the signal lantern.");
 }
 

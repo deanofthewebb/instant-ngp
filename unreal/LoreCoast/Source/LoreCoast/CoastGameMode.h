@@ -26,9 +26,10 @@ public:
     virtual void BeginPlay() override;
     void Travel(float RightCm, float ForwardCm);
     void ReturnToSignal();
+    bool IsAtSignal() const;
 
 private:
     void UpdateView();
     UPROPERTY() TObjectPtr<class UCameraComponent> PierCamera;
-    FVector2D ViewOffset = FVector2D::ZeroVector;
+    FVector2D FeetXY{110, -2520};
 };

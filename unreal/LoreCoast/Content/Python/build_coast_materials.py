@@ -1,13 +1,13 @@
 """Generate the terminal materials in the Unreal Editor before preview or cook.
 
-Run from the project's editor Python console or with -ExecutePythonScript.
+Run in the editor or with -run=pythonscript -AllowCommandletRendering.
 The /Game/Coast/Materials/M_Coast* assets are generated from this source.
 """
 from pathlib import Path
 
 import unreal
 
-from coast_scans import import_surface
+from coast_scans import import_source_asset, import_surface
 
 
 DIRECTORY = "/Game/Coast/Materials"
@@ -51,20 +51,29 @@ def scalar(material, name, default, y):
                 parameter_name=name, default_value=default)
 
 
+def terminal_position(material, x, y):
+    # The stage is within 100 m of the origin. Keep its absolute centimeter
+    # coordinates stable as the camera moves, and feed float3 to the custom HLSL.
+    world = node(material, unreal.MaterialExpressionWorldPosition, x - 200, y)
+    position = node(material, unreal.MaterialExpressionTruncateLWC, x, y)
+    connect(world, "", position, "")
+    return position
+
+
 def finish(material):
     color = node(material, unreal.MaterialExpressionVectorParameter, -680, -240,
                  parameter_name="Color", default_value=unreal.LinearColor(.6, .55, .45, 1))
-    publish(color, PROP.MP_BASE_COLOR, "RGB")
+    publish(color, PROP.MP_BASE_COLOR)
     publish(scalar(material, "Roughness", .53, 0), PROP.MP_ROUGHNESS)
     publish(scalar(material, "Metallic", 0., 220), PROP.MP_METALLIC)
     emission = node(material, unreal.MaterialExpressionMultiply, -240, 410)
-    connect(color, "RGB", emission, "A")
+    connect(color, "", emission, "A")
     connect(scalar(material, "Glow", 0., 410), "", emission, "B")
     publish(emission, PROP.MP_EMISSIVE_COLOR)
 
 
 def scanned(material, kind):
-    pos = node(material, unreal.MaterialExpressionWorldPosition, -1120, -310)
+    pos = terminal_position(material, -1120, -310)
     # Choose the dominant geometric projection in the pixel shader. Sampling the
     # normal map itself to choose the axis would introduce a material dependency cycle.
     uv = expression(material, "Metered surface coordinates", OUTPUT.CMOT_FLOAT2, """
@@ -75,27 +84,31 @@ return meters / TileCm;
 """, [("WorldCm", pos, ""), ("TileCm", scalar(material, "TileSizeCm",
            145. if kind == "Terrazzo" else 190., -590), "")], -750, -300)
     samples = import_surface(material, kind, uv=uv)
-    if kind != "Terrazzo" or not samples:
+    if kind != "Terrazzo":
         return
-    # Smooth, wide irregular patches across the original scan. The aggregate and
-    # physical relief remain continuous across the drier edge and wet center.
+    # Rain collects beside the mapped bronze drain and the exposed seawall.
+    # The encounter, arcade and path under the canopy stay dry.
     wetness = expression(material, "Rain collecting in shallow depressions", OUTPUT.CMOT_FLOAT1, """
-float2 q = WorldCm.xy * float2(.018, .023);
+float2 drain = float2(292., clamp(WorldCm.y, -155., 485.));
+float runoff = 1. - smoothstep(8., 46., distance(WorldCm.xy, drain));
+float harborEdge = smoothstep(465., 520., WorldCm.x);
+float top = 1. - smoothstep(.5, 3., abs(WorldCm.z));
+float2 q = (WorldCm.xy - float2(292., 0.)) * float2(.018, .023);
 float low = sin(q.x + .72*sin(q.y)) + .69*cos(q.y * .87 - q.x * .61);
-return smoothstep(.50, 1.16, low);
+return top * max(runoff, harborEdge) * smoothstep(-.65, .30, low);
 """, [("WorldCm", pos, "")], -375, -540)
     damp = expression(material, "Darken the wet aggregate", OUTPUT.CMOT_FLOAT3,
-                      "return BaseTint * lerp(1., .67, Wet);",
+                      "return BaseTint * lerp(1., .80, Wet);",
                       [("BaseTint", samples["BaseColor"], "RGB"), ("Wet", wetness, "")], 0, -150)
     gloss = expression(material, "Remaining water film", OUTPUT.CMOT_FLOAT1,
-                       "return lerp(DryGloss, max(.10, DryGloss*.24), Wet);",
+                       "return lerp(DryGloss, clamp(DryGloss*.32, .18, .35), Wet);",
                        [("DryGloss", samples["ORM"], "G"), ("Wet", wetness, "")], 0, 180)
     publish(damp, PROP.MP_BASE_COLOR)
     publish(gloss, PROP.MP_ROUGHNESS)
 
 
 def water(material):
-    pos = node(material, unreal.MaterialExpressionWorldPosition, -860, -180)
+    pos = terminal_position(material, -860, -180)
     time = node(material, unreal.MaterialExpressionTime, -860, 70)
     # Two crossing capillary trains vary the reflection. Use opaque lit shading
     # and ordinary specular highlights to avoid a second underwater scene pass.
@@ -113,7 +126,7 @@ return normalize(float3((a*.077 + b*.041)*filterWeight,
 
 def sky(material):
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    pos = node(material, unreal.MaterialExpressionWorldPosition, -750, -140)
+    pos = terminal_position(material, -750, -140)
     sky_color = expression(material, "Coastal evening sky", OUTPUT.CMOT_FLOAT3, """
 float up = saturate((WorldCm.z + 75.) / 3000.);
 float west = 1. - smoothstep(0., 1., abs((WorldCm.x-1800.) / 5200.));
@@ -135,22 +148,12 @@ def import_palm():
     destination = f"{DIRECTORY}/Props"
     name = "SM_CoastPalm"
     asset_path = f"{destination}/{name}"
-    if unreal.EditorAssetLibrary.does_asset_exist(asset_path):
-        return
     project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
-    task = unreal.AssetImportTask()
-    task.filename = str(project / "SourceArt" / "Terminal" / (name + ".glb"))
-    task.destination_path = destination
-    task.automated = True
-    task.save = True
-    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-    meshes = [obj for obj in task.get_objects() if isinstance(obj, unreal.StaticMesh)]
-    if len(meshes) != 1:
-        raise RuntimeError(f"Expected one terminal palm StaticMesh, got {len(meshes)}")
-    mesh = meshes[0]
-    if mesh.get_path_name().split(".")[0] != asset_path:
-        if not unreal.EditorAssetLibrary.rename_loaded_asset(mesh, asset_path):
-            raise RuntimeError(f"Could not name palm mesh {asset_path}")
+    mesh = import_source_asset(project / "SourceArt" / "Terminal" / (name + ".glb"),
+                               destination, unreal.StaticMesh)
+    mesh_editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    if not mesh_editor.has_vertex_colors(mesh):
+        raise RuntimeError(f"Palm import lost its trunk and frond vertex colors: {asset_path}")
     if not unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False):
         raise RuntimeError(f"Could not save {asset_path}")
 
@@ -178,12 +181,18 @@ def build():
             if material is None:
                 raise RuntimeError(f"Could not create {path}")
         builder(material)
-        GRAPH.set_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        GRAPH.recompile_material(material)
+        usage = unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES
+        GRAPH.set_base_material_usage(material, usage)
+        errors = GRAPH.recompile_material(material)
+        if errors:
+            raise RuntimeError(f"Failed to compile {path}:\n" + "\n".join(errors))
+        if not GRAPH.has_material_usage(material, usage):
+            raise RuntimeError(f"Instanced static mesh usage missing from {path}")
         if not unreal.EditorAssetLibrary.save_loaded_asset(material, only_if_is_dirty=False):
             raise RuntimeError(f"Could not save {path}")
         unreal.log(f"Lore Coast material prepared: {path}")
     import_palm()
+    unreal.log("Lore Coast terminal assets ready")
 
 
 if __name__ == "__main__":

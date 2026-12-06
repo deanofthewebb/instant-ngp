@@ -1,45 +1,42 @@
-# Lore Coast · ferry signal
+# Lore Coast · ferry terminal
 
-This Unreal Engine 5.8 C++ project stages a small playable encounter on the ferry pier. The terminal, camera, signal, and three persistent units are built at runtime. The colored unit meshes are gameplay prototypes. An owner-reviewed character model and in-engine rendering review are still outstanding.
+The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. The three colored cells and temporary reach arm are mechanics prototypes. Character likeness, material appearance and iPad performance are awaiting visual review.
 
-## Run the Mac development build
+## Start the Mac game window
 
-Use Xcode and an installed Unreal Engine 5.8 with the Mac editor. From this directory, set `UE_ROOT` to the engine installation containing the `Engine` folder. Build the editor target, generate the scanned material assets, and launch the game window:
+Install the Mac Unreal Engine 5.8 editor and use Xcode with the Metal toolchain. From this folder, run the following command. Set `UE_ROOT` if the editor is installed elsewhere.
 
 ```bash
-project="$PWD/LoreCoast.uproject"
-editor="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
-"$UE_ROOT/Engine/Build/BatchFiles/Mac/Build.sh" LoreCoastEditor Mac Development -Project="$project"
-"$editor" "$project" -run=pythonscript -script="$PWD/Content/Python/build_coast_materials.py" -unattended
-"$editor" "$project" -game -windowed -ResX=1280 -ResY=960 -log
+bash Tools/play-mac.sh
 ```
 
-Wait for the material-generation process to finish and check its output for failures before launching. It imports source textures and saves material assets under `/Game/Coast/Materials`. Run it on a fresh checkout before preview or cook. For an interactive editor session, open the same project without `-game` and press Play. The default map, `/Engine/Maps/Entry`, is configured for both startup and cook. `ACoastGameMode` creates the terminal and encounter there.
+The script builds `LoreCoastEditor`, imports the source textures and palm mesh, compiles the materials, and opens a 1280 × 960 standalone game window. It checks the asset-preparation result before launching. Material logs are under `Saved/Logs`. The default map is `/Engine/Maps/Entry`, where `ACoastGameMode` spawns the architecture and encounter.
 
-## Play and capture
+## Play
 
 | Action | Mac | iPad |
 | --- | --- | --- |
-| Explore the pier camera positions | WASD | Drag on the scene |
-| Join adjacent units | J or click Join | Tap Join |
-| Separate the last unit | K or click Split | Tap Split |
-| Return to the opening view | Home or click Reset view | Tap Reset view |
+| Walk through the passenger hall | WASD | Drag on the scene, then hold to keep walking |
+| Frame the signal directly | Home or View signal | Tap View signal |
+| Join or split | J or K | Tap Join or Split |
+| Operate the lever as Three | E | Tap Reach |
+| Choose between Two and One | Q | Tap Switch |
+| Move the selected group to its station | E | Tap Place |
 
-The pawn starts on the terrazzo promenade at (0, −415, 0) cm with a 132 cm eye height. It can move across a clear 4 m × 0.9 m viewing strip (X ±200, Y −440 to −350) facing the signal. The 92° horizontal field of view is composed for 4:3; wider windows retain the vertical framing. Reset view returns to the center of the approach.
+Start on the forecourt, pass beneath the timber-lined canopy and walk out to the two shore stations. Three persistent 80 cm cells begin on the dry deck. Join twice, then use Three to pull the raised lever. Split and place one group, switch to the other group and place it. Each group travels to its own marked station. The signal clears after both placements. Split and join remain reversible. Pair selection, free group movement and a saved keepsake are outstanding in this implementation.
 
-Join twice. The red Ones form an orange Two and One, then a yellow Three whose height reaches the amber signal. Split once to place Two and One on the two contacts. The lamp turns green and the semaphore pivots to clear the ferry. Split again to return to three Ones, or recombine. The same three unit meshes travel throughout the sequence.
+## Capture for review
 
-For review, capture the opening three Ones with the controls visible, a side view of Two and One, the lit high lantern, and the green semaphore after the return split. Record a short clip of each transformation at the same camera angle so individual blocks can be followed. On Mac, capture the running game window using macOS Screenshot; on iPad, use an actual device screen recording. Label each capture with commit, device, resolution, controls used, and any fallback materials or rendering defects. The Mac game window and iPad build each need a separate playthrough.
+1. Capture the opening view and another frame underneath the canopy with the game HUD visible. The walking camera uses a 65° horizontal field of view at 4:3 and maintains vertical framing on wider displays.
+2. At the lantern, record the continuous sequence of joining, reaching, splitting, placing and switching groups. Hold the same camera angle through the transforms. Capture a still showing the hand and lever at contact and one showing both occupied stations.
+3. Use macOS Screenshot on the live game window or iPad screen recording on the physical device. Record the Git revision, actual device, resolution, renderer and input. Inspect the signal against the harbor, all three cell boundaries, the landing of each group and whether the HUD covers a foot or station. Record the owner's decision with the game frames.
 
-## Verification status
-
-The standalone C++ mission test passed locally with Apple Clang. It exercises early split/rejoin, the height limit, lantern activation, contact completion, and reversing the formation again. To repeat it:
+## Standalone mechanics check
 
 ```bash
 number_test=$(mktemp -t coast-numbers)
-xcrun clang++ -std=c++20 -Wall -Wextra -Werror Tests/CoastNumberPuzzleTests.cpp -o "$number_test"
-"$number_test"
+xcrun clang++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined Tests/CoastNumberPuzzleTests.cpp -o "$number_test" && "$number_test"
 rm "$number_test"
 ```
 
-The full UE compiler, asset import, Metal rendering, touch input, iPad packaging/signing, and physical device performance await verification using the engine and target hardware.
+The test checks both station orders, invalid actions and the travel of all three cells across joins, splits and placements. It runs without the engine. Unreal rendering, native touch, physical-device frame times and signing each require their own run.

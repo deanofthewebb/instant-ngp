@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "InputCoreTypes.h"
+#include "Misc/CoreDelegates.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -26,6 +27,7 @@ void ACoastPlayerController::BeginPlay()
         FInputModeGameAndUI Mode;
         Mode.SetHideCursorDuringCapture(false);
         SetInputMode(Mode);
+        FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ACoastPlayerController::CancelCameraTouch);
         AddPierControls();
     }
 }
@@ -39,18 +41,35 @@ void ACoastPlayerController::SetupInputComponent()
     InputComponent->BindKey(EKeys::Home, IE_Pressed, this, &ACoastPlayerController::ReturnToSignal);
     InputComponent->BindKey(EKeys::J, IE_Pressed, this, &ACoastPlayerController::Join);
     InputComponent->BindKey(EKeys::K, IE_Pressed, this, &ACoastPlayerController::Split);
+    InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ACoastPlayerController::UseSignal);
+    InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ACoastPlayerController::SwitchGroup);
 }
 
 void ACoastPlayerController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
+    if (CameraFinger.IsSet())
+    {
+        float X, Y;
+        bool bDown;
+        GetInputTouchState(CameraFinger.GetValue(), X, Y, bDown);
+        if (!bDown)
+        {
+            CancelCameraTouch();
+        }
+    }
     if (auto* View = Cast<ACoastViewPawn>(GetPawn()))
     {
-        FVector2D Input(IsInputKeyDown(EKeys::D) - IsInputKeyDown(EKeys::A),
-                        IsInputKeyDown(EKeys::W) - IsInputKeyDown(EKeys::S));
+        const FVector2D Keys(IsInputKeyDown(EKeys::D) - IsInputKeyDown(EKeys::A),
+                             IsInputKeyDown(EKeys::W) - IsInputKeyDown(EKeys::S));
+        FVector2D Input = Keys.GetSafeNormal() + HeldTravel;
         if (!Input.IsNearlyZero())
         {
-            Input = Input.GetSafeNormal() * (145.0f * DeltaSeconds);
+            if (Input.SizeSquared() > 1.0)
+            {
+                Input.Normalize();
+            }
+            Input *= 145.0f * DeltaSeconds;
             View->Travel(Input.X, Input.Y);
         }
     }
@@ -61,7 +80,9 @@ void ACoastPlayerController::TouchStarted(ETouchIndex::Type Finger, FVector Loca
     if (!CameraFinger.IsSet())
     {
         CameraFinger = Finger;
-        PreviousTouch = FVector2D(Location.X, Location.Y);
+        TouchAnchor = FVector2D(Location.X, Location.Y);
+        PreviousTouch = TouchAnchor;
+        HeldTravel = FVector2D::ZeroVector;
     }
 }
 
@@ -80,6 +101,12 @@ void ACoastPlayerController::TouchMoved(ETouchIndex::Type Finger, FVector Locati
     {
         const float CmPerPixel = 245.0f / Height;
         View->Travel(Drag.X * CmPerPixel, -Drag.Y * CmPerPixel);
+
+        // Small swipes position the camera precisely. A longer drag keeps walking
+        // while held, so the approach can be crossed without repeated swipes.
+        const FVector2D Offset = (Current - TouchAnchor) / static_cast<double>(Height);
+        const double Walk = FMath::Clamp((Offset.Size() - 0.04) / 0.10, 0.0, 1.0);
+        HeldTravel = FVector2D(Offset.X, -Offset.Y).GetSafeNormal() * Walk;
     }
 }
 
@@ -87,20 +114,38 @@ void ACoastPlayerController::TouchEnded(ETouchIndex::Type Finger, FVector Locati
 {
     if (CameraFinger.IsSet() && CameraFinger.GetValue() == Finger)
     {
-        CameraFinger.Reset();
+        CancelCameraTouch();
     }
+}
+
+void ACoastPlayerController::CancelCameraTouch()
+{
+    CameraFinger.Reset();
+    HeldTravel = FVector2D::ZeroVector;
+}
+
+void ACoastPlayerController::FlushPressedKeys()
+{
+    Super::FlushPressedKeys();
+    CancelCameraTouch();
 }
 
 void ACoastPlayerController::ReturnToSignal()
 {
+    CancelCameraTouch();
     if (auto* View = Cast<ACoastViewPawn>(GetPawn()))
     {
         View->ReturnToSignal();
     }
 }
 
-ACoastNumberEncounter* ACoastPlayerController::FindEncounter()
+ACoastNumberEncounter* ACoastPlayerController::FindNearbyEncounter()
 {
+    const auto* View = Cast<ACoastViewPawn>(GetPawn());
+    if (!View || !View->IsAtSignal())
+    {
+        return nullptr;
+    }
     if (!Encounter.IsValid())
     {
         for (TActorIterator<ACoastNumberEncounter> It(GetWorld()); It; ++It)
@@ -114,7 +159,7 @@ ACoastNumberEncounter* ACoastPlayerController::FindEncounter()
 
 void ACoastPlayerController::Join()
 {
-    if (ACoastNumberEncounter* Target = FindEncounter())
+    if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         Target->Join();
     }
@@ -122,9 +167,32 @@ void ACoastPlayerController::Join()
 
 void ACoastPlayerController::Split()
 {
-    if (ACoastNumberEncounter* Target = FindEncounter())
+    if (ACoastNumberEncounter* Target = FindNearbyEncounter())
     {
         Target->Split();
+    }
+}
+
+void ACoastPlayerController::UseSignal()
+{
+    if (ACoastNumberEncounter* Target = FindNearbyEncounter())
+    {
+        if (Target->CanReach())
+        {
+            Target->Reach();
+        }
+        else if (Target->CanPlace())
+        {
+            Target->Place();
+        }
+    }
+}
+
+void ACoastPlayerController::SwitchGroup()
+{
+    if (ACoastNumberEncounter* Target = FindNearbyEncounter())
+    {
+        Target->SwitchGroup();
     }
 }
 
@@ -136,36 +204,41 @@ void ACoastPlayerController::AddPierControls()
         return;
     }
 
-    auto ActionButton = [this](bool bJoin)
+    auto ActionButton = [this](FText Label, const FLinearColor& Color,
+        bool (ACoastNumberEncounter::*CanAct)() const,
+        void (ACoastPlayerController::*Act)())
     {
         return SNew(SBox)
-            .MinDesiredWidth(104.0f)
+            .MinDesiredWidth(88.0f)
             .MinDesiredHeight(52.0f)
+            .Padding(FMargin(3.0f, 6.0f, 3.0f, 0.0f))
+            .Visibility_Lambda([this, CanAct]
+            {
+                ACoastNumberEncounter* Target = FindNearbyEncounter();
+                return Target && (Target->*CanAct)() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+            })
             [
                 SNew(SButton)
                 .IsFocusable(false)
                 .HAlign(HAlign_Center)
                 .VAlign(VAlign_Center)
-                .ButtonColorAndOpacity(bJoin ? FLinearColor(0.92f, 0.31f, 0.20f) : FLinearColor(0.29f, 0.68f, 0.65f))
-                .IsEnabled_Lambda([this, bJoin]
+                .ButtonColorAndOpacity(Color)
+                .OnClicked_Lambda([this, Act]
                 {
-                    ACoastNumberEncounter* Target = FindEncounter();
-                    return Target && (bJoin ? Target->CanJoin() : Target->CanSplit());
-                })
-                .OnClicked_Lambda([this, bJoin]
-                {
-                    if (bJoin) { Join(); }
-                    else { Split(); }
+                    (this->*Act)();
                     return FReply::Handled();
                 })
                 [
                     SNew(STextBlock)
                     .ColorAndOpacity(FLinearColor(0.01f, 0.025f, 0.035f))
                     .Font(FCoreStyle::GetDefaultFontStyle("Bold", 17))
-                    .Text(bJoin ? LOCTEXT("Join", "Join") : LOCTEXT("Split", "Split"))
+                    .Text(Label)
                 ]
             ];
     };
+    const FLinearColor Coral(0.92f, 0.38f, 0.26f);
+    const FLinearColor SeaGlass(0.36f, 0.72f, 0.69f);
+    const FLinearColor Sand(0.98f, 0.76f, 0.38f);
 
     PierControls = SNew(SSafeZone)
         .Visibility(EVisibility::SelfHitTestInvisible)
@@ -179,35 +252,76 @@ void ACoastPlayerController::AddPierControls()
             .Padding(FMargin(22, 12))
             [
                 SNew(SVerticalBox)
-                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 8)
-                [
-                    SNew(STextBlock)
-                    .ColorAndOpacity(FLinearColor(1.0f, 0.95f, 0.82f))
-                    .Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
-                    .Text_Lambda([this]
-                    {
-                        ACoastNumberEncounter* Target = FindEncounter();
-                        return Target ? Target->GetObjective() : FText::GetEmpty();
-                    })
-                ]
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
                 [
                     SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 6, 0)[ActionButton(true)]
-                    + SHorizontalBox::Slot().AutoWidth().Padding(6, 0, 0, 0)[ActionButton(false)]
-                    + SHorizontalBox::Slot().AutoWidth().Padding(12, 0, 0, 0)
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
                     [
-                        SNew(SButton)
-                        .IsFocusable(false)
-                        .ContentPadding(FMargin(12, 0))
-                        .HAlign(HAlign_Center)
-                        .VAlign(VAlign_Center)
-                        .Text(LOCTEXT("Recenter", "Reset view"))
-                        .OnClicked_Lambda([this]
+                        SNew(STextBlock)
+                        .ColorAndOpacity(FLinearColor(1.0f, 0.95f, 0.82f))
+                        .Font(FCoreStyle::GetDefaultFontStyle("Regular", 17))
+                        .WrapTextAt(365.0f)
+                        .Text_Lambda([this]
                         {
-                            ReturnToSignal();
-                            return FReply::Handled();
+                            ACoastNumberEncounter* Target = FindNearbyEncounter();
+                            if (Target)
+                            {
+                                return Target->GetObjective();
+                            }
+#if PLATFORM_IOS
+                            return LOCTEXT("ApproachTouch", "Drag up and hold to follow the canopy to the shore lantern.");
+#else
+                            return LOCTEXT("ApproachKeys", "Use WASD to follow the canopy to the shore lantern.");
+#endif
                         })
+                    ]
+                    + SHorizontalBox::Slot().AutoWidth().Padding(10, 0, 0, 0)
+                    [
+                        SNew(SBox).MinDesiredHeight(44.0f)
+                        [
+                            SNew(SButton)
+                            .IsFocusable(false)
+                            .ContentPadding(FMargin(10, 0))
+                            .HAlign(HAlign_Center)
+                            .VAlign(VAlign_Center)
+                            .Text_Lambda([this]
+                            {
+                                return FindNearbyEncounter() ? LOCTEXT("Recenter", "Reset view") :
+                                    LOCTEXT("ViewSignal", "View signal");
+                            })
+                            .OnClicked_Lambda([this]
+                            {
+                                ReturnToSignal();
+                                return FReply::Handled();
+                            })
+                        ]
+                    ]
+                ]
+                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+                [
+                    // Keep the action row in place while a transformation temporarily locks inputs.
+                    SNew(SBox).MinDesiredHeight(52.0f)
+                    .Visibility_Lambda([this]
+                    {
+                        return FindNearbyEncounter() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+                    })
+                    [
+                        SNew(SHorizontalBox)
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("Join", "Join"), Coral,
+                            &ACoastNumberEncounter::CanJoin, &ACoastPlayerController::Join)]
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("Split", "Split"), SeaGlass,
+                            &ACoastNumberEncounter::CanSplit, &ACoastPlayerController::Split)]
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("Switch", "Switch"), SeaGlass,
+                            &ACoastNumberEncounter::CanSwitchGroup, &ACoastPlayerController::SwitchGroup)]
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("Reach", "Reach"), Sand,
+                            &ACoastNumberEncounter::CanReach, &ACoastPlayerController::UseSignal)]
+                        + SHorizontalBox::Slot().AutoWidth()
+                        [ActionButton(LOCTEXT("Place", "Place"), Sand,
+                            &ACoastNumberEncounter::CanPlace, &ACoastPlayerController::UseSignal)]
                     ]
                 ]
             ]
@@ -217,6 +331,7 @@ void ACoastPlayerController::AddPierControls()
 
 void ACoastPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
+    FCoreDelegates::ApplicationWillDeactivateDelegate.RemoveAll(this);
     if (PierControls.IsValid() && GetWorld() && GetWorld()->GetGameViewport())
     {
         GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(PierControls.ToSharedRef());

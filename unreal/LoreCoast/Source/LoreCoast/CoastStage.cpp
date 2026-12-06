@@ -119,6 +119,98 @@ struct FStageGeometry
 
 using F = EFinish;
 
+// Landward passenger hall. The timber ceiling rises toward the harbor, with a
+// clear central aisle. All load-bearing piers and furniture sit outside it.
+void BuildPassengerHall(FStageGeometry &G)
+{
+    // Butt the approach slab up to the existing apron at Y=-470, at the same level.
+    G.Box(F::Terrazzo, {0, -1555, -12}, {1820, 2170, 24}, true);
+    for (float Side : {-1.f, 1.f})
+    {
+        G.Box(F::Sandstone, {Side * 900, -1555, -36}, {20, 2170, 72}, true);
+        // Long inset aggregate strips lead from the forecourt to the unlit lantern.
+        G.Box(F::Sandstone, {Side * 250, -1555, .12}, {18, 2170, .24});
+        G.Box(F::Bronze, {Side * 238, -1555, .2}, {2.2, 2170, .4});
+    }
+    for (int32 Joint = 0; Joint < 10; ++Joint)
+        G.Box(F::Curb, {0, -535 - 225.f * Joint, .08}, {1770, 1.6, .16});
+
+    // An asymmetric gull-wing section has a low landward eave and slender,
+    // upturned tips. Each transverse strip follows the same continuous roof.
+    auto RoofHeight = [](float X)
+    {
+        const float T = X / 860.f;
+        return 420.f + 86.f * T * T + 19.f * T;
+    };
+    constexpr int32 RoofBays = 28;
+    const float BayWidth = 1720.f / RoofBays;
+    for (int32 I = 0; I < RoofBays; ++I)
+    {
+        const float X0 = -860.f + I * BayWidth, X1 = X0 + BayWidth;
+        const float Z0 = RoofHeight(X0), Z1 = RoofHeight(X1);
+        const float X = .5f * (X0 + X1), Z = .5f * (Z0 + Z1);
+        const float Pitch = FMath::RadiansToDegrees(FMath::Atan2(Z1 - Z0, BayWidth));
+        const float Span = FMath::Sqrt(BayWidth * BayWidth + FMath::Square(Z1 - Z0));
+        // In plan the forecourt edge sweeps forward at the asymmetric west wing.
+        const float Front = -1730.f - 185.f * FMath::Square((860.f - X) / 1720.f);
+        const float Back = -920.f + 82.f * FMath::Square(X / 860.f);
+        const float Mid = (Front + Back) * .5f;
+        const FRotator Tilt(Pitch, 0, 0);
+        G.Piece(EShape::Box, F::Stucco, {X, Mid, Z}, {Span + .5f, Back - Front, 20}, Tilt);
+        G.Piece(EShape::Box, F::Ceramic, {X, Front, Z + 3}, {Span + .5f, 9, 18}, Tilt);
+        G.Piece(EShape::Box, F::Bronze, {X, Front - 4, Z - 6}, {Span + .5f, 4, 3}, Tilt);
+        // Battens read at grazing angles in the shade without twenty-eight unique meshes.
+        for (float Offset : {-.25f, .25f})
+            G.Box(F::Timber, {X + Offset * BayWidth, Mid, Z - 15}, {7, Back - Front - 20, 11});
+    }
+    for (float Side : {-1.f, 1.f})
+    {
+        for (float Y : {-1650.f, -1320.f, -1000.f})
+        {
+            const float X = Side * 490.f;
+            G.Drum(F::Sandstone, {X, Y, 11}, {49, 49, 22});
+            G.Drum(F::SeaGlass, {X, Y, 164}, {29, 29, 300});
+            for (float Wing : {-1.f, 1.f})
+            {
+                const float TopX = X + Wing * 118;
+                G.Bar(F::SeaGlass, {X, Y, 301}, {TopX, Y, RoofHeight(TopX) - 13}, 17, 21);
+            }
+        }
+        // A recessed waiting bay, with slatted back and seat on two stone shoes.
+        const float SeatX = Side * 615;
+        for (float Y : {-1475.f, -1185.f})
+        {
+            for (float End : {-77.f, 77.f})
+                G.Box(F::Sandstone, {SeatX, Y + End, 20}, {45, 13, 40}, true);
+            for (int32 Slat = 0; Slat < 4; ++Slat)
+                G.Box(F::Timber, {SeatX + Side * (Slat * 10 - 15), Y, 43}, {8, 184, 6});
+            for (float End : {-69.f, 69.f})
+                G.Bar(F::Bronze, {SeatX + Side * 15, Y + End, 37}, {SeatX + Side * 27, Y + End, 86}, 4, 4);
+            for (float Z : {62.f, 73.f, 84.f})
+                G.Box(F::Timber, {SeatX + Side * (20 + (Z - 62) * .18), Y, Z}, {5, 184, 8});
+        }
+    }
+    // Clerestory and glazing behind the waiting bay stop below the roof so the
+    // shadow gap remains visible. The seaward side stays open to the water.
+    for (int32 Pane = 0; Pane < 5; ++Pane)
+    {
+        const float Y = -1585 + 125.f * Pane;
+        G.Box(F::Sandstone, {-752, Y, 36}, {20, 125, 72}, true);
+        G.Box(F::Glazing, {-754, Y, 183}, {8, 121, 219});
+        G.Box(F::Bronze, {-746, Y - 62, 185}, {12, 5, 230});
+        G.Box(F::Bronze, {-746, Y, 250}, {12, 125, 4});
+    }
+    // Seawall stanchions frame the side view without crossing the player aisle.
+    for (int32 I = 0; I <= 12; ++I)
+    {
+        const float Y = -2580 + 169.f * I;
+        G.Drum(F::RailPaint, {877, Y, 52}, {8, 8, 104});
+        if (I < 12)
+            for (float Z : {57.f, 103.f})
+                G.Bar(F::RailPaint, {877, Y, Z}, {877, Y + 169, Z}, 4, 4);
+    }
+}
+
 void BuildPromenade(FStageGeometry &G)
 {
     // East seawall ends at X=535. The central promenade stays flush for wheels and feet.
@@ -360,6 +452,7 @@ void ACoastStage::BuildStage()
     if (!UnitBox || !UnitCylinder || !PreviewMaterial)
         return;
     FStageGeometry Geometry;
+    BuildPassengerHall(Geometry);
     BuildPromenade(Geometry);
     BuildArcade(Geometry);
     BuildTideTower(Geometry);
