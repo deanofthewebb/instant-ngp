@@ -27,11 +27,11 @@ const FLinearColor Ink(0.055f, 0.12f, 0.16f);
 const FLinearColor Paper(0.965f, 0.945f, 0.885f);
 const FLinearColor Card(0.995f, 0.985f, 0.95f);
 const FLinearColor Quiet(0.87f, 0.90f, 0.855f);
-const FLinearColor Muted(0.25f, 0.34f, 0.35f);
-const FLinearColor Mint(0.20f, 0.48f, 0.38f);
-const FLinearColor Blue(0.21f, 0.40f, 0.63f);
-const FLinearColor Gold(0.61f, 0.37f, 0.14f);
-const FLinearColor Selection(0.20f, 0.43f, 0.57f);
+const FLinearColor Muted(0.08f, 0.12f, 0.13f);
+const FLinearColor Mint(0.035f, 0.14f, 0.085f);
+const FLinearColor Blue(0.045f, 0.12f, 0.22f);
+const FLinearColor Gold(0.17f, 0.095f, 0.025f);
+const FLinearColor Selection(0.06f, 0.19f, 0.28f);
 
 FButtonStyle FlatButton(const FLinearColor& Normal, const FLinearColor& Hover)
 {
@@ -63,7 +63,13 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
     DecadeIndex = (SelectedNumber - 1) / 10;
     QuietButtonStyle = FlatButton(Quiet, FLinearColor(0.78f, 0.85f, 0.84f));
     CardButtonStyle = FlatButton(Card, FLinearColor(0.92f, 0.95f, 0.91f));
-    PrimaryButtonStyle = FlatButton(Ink, FLinearColor(0.12f, 0.25f, 0.30f));
+    PrimaryButtonStyle = FlatButton(Ink, FLinearColor(0.07f, 0.16f, 0.19f));
+
+#if PLATFORM_IOS
+    const FText FooterHint = LOCTEXT("TouchHint", "Tap a portrait to look closer. Swipe its story to read more. Bookmark a place to return to next time.");
+#else
+    const FText FooterHint = LOCTEXT("KeyboardHint", "Tap a portrait to look closer.  /  Arrows: browse   Page Up/Down: decades   Tab: controls   Esc: back");
+#endif
 
     TSharedRef<SHorizontalBox> DecadeRow = SNew(SHorizontalBox);
     DecadeRow->AddSlot().AutoWidth().Padding(0, 0, 7, 0)
@@ -189,7 +195,7 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
                             + SVerticalBox::Slot().AutoHeight().Padding(5, 14, 0, 0)
                             [
                                 SNew(STextBlock)
-                                .Text(LOCTEXT("KeyboardHint", "Tap a portrait to look closer.  /  Arrows: browse   Page Up/Down: decades   Tab: controls   Esc: back"))
+                                .Text(FooterHint)
                                 .Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(Muted)
                             ]
                         ]
@@ -299,9 +305,12 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
             [SNew(STextBlock).Text_Lambda([this] { return StatusText(SelectedNumber); })
                 .Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
                 .ColorAndOpacity_Lambda([this] { return StatusColor(SelectedNumber); })]
+            + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+            [SNew(STextBlock).Text_Lambda([this] { return StatusExplanation(SelectedNumber); })
+                .WrapTextAt(310).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15)).ColorAndOpacity(Muted)]
             + SVerticalBox::Slot().FillHeight(1)
             [
-                SNew(SScrollBox)
+                SAssignNew(DetailScroll, SScrollBox)
                 + SScrollBox::Slot().HAlign(HAlign_Center).Padding(0, 0, 0, 10)
                 [BuildPortrait(0, 205)]
                 + SScrollBox::Slot().Padding(0, 0, 8, 8)
@@ -312,9 +321,6 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
                         return Entry ? ContentText(Entry->Title) : FText::GetEmpty();
                     })
                     .WrapTextAt(293).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).ColorAndOpacity(Ink)]
-                + SScrollBox::Slot().Padding(0, 0, 8, 10)
-                [SNew(STextBlock).Text_Lambda([this] { return StatusExplanation(SelectedNumber); })
-                    .WrapTextAt(293).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15)).ColorAndOpacity(Muted)]
                 + SScrollBox::Slot().Padding(0, 0, 8, 12)
                 [SNew(STextBlock)
                     .Text_Lambda([this]
@@ -354,6 +360,7 @@ void SCoastCrewAlbum::SelectNumber(int32 Number)
 {
     SelectedNumber = FMath::Clamp(Number, 1, 100);
     BookmarkFeedback = FText::GetEmpty();
+    if (DetailScroll.IsValid()) DetailScroll->SetScrollOffset(0.0f);
     const int32 NewPage = (SelectedNumber - 1) / 10;
     if (NewPage != DecadeIndex)
     {
@@ -374,6 +381,7 @@ void SCoastCrewAlbum::ChangePage(int32 NewPage)
         DecadeIndex = Clamped;
         SelectedNumber = DecadeIndex * 10 + WithinPage + 1;
         BookmarkFeedback = FText::GetEmpty();
+        if (DetailScroll.IsValid()) DetailScroll->SetScrollOffset(0.0f);
         RebuildPage();
     }
     FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::SetDirectly);
@@ -517,8 +525,8 @@ FReply SCoastCrewAlbum::OnKeyDown(const FGeometry&, const FKeyEvent& Event)
     if (Key == EKeys::Tab) return CycleFocus(Event.IsShiftDown());
     if (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left) SelectNumber(SelectedNumber - 1);
     else if (Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right) SelectNumber(SelectedNumber + 1);
-    else if (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up) SelectNumber(SelectedNumber - 5);
-    else if (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down) SelectNumber(SelectedNumber + 5);
+    else if (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up) { if (SelectedNumber > 5) SelectNumber(SelectedNumber - 5); }
+    else if (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down) { if (SelectedNumber <= 95) SelectNumber(SelectedNumber + 5); }
     else if (Key == EKeys::PageUp) ChangePage(DecadeIndex - 1);
     else if (Key == EKeys::PageDown) ChangePage(DecadeIndex + 1);
     else if (Key == EKeys::Home) SelectNumber(1);

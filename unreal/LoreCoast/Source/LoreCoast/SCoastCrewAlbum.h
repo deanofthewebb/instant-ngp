@@ -7,6 +7,7 @@
 
 class SButton;
 class SUniformGridPanel;
+class SScrollBox;
 
 /** Read-only story/crew album. Crew flags come from the existing dock save;
  * browsing and bookmarking never change encounter or recruitment progress.
@@ -70,6 +71,7 @@ private:
     FButtonStyle CardButtonStyle;
     FButtonStyle PrimaryButtonStyle;
     TSharedPtr<SUniformGridPanel> CardGrid;
+    TSharedPtr<SScrollBox> DetailScroll;
     TSharedPtr<SButton> BackButton;
     TSharedPtr<SButton> PreviousButton;
     TSharedPtr<SButton> NextButton;
