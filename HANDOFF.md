@@ -16,7 +16,7 @@ Additional user direction:
 
 ## Start here on the local machine
 
-1. Check out the `codex/lore-coast-bootstrap` branch from the existing `deanofthewebb/instant-ngp` remote and read `AGENTS.md`.
+1. Check out the `feature/lore-coast-ipad` branch from the existing `deanofthewebb/instant-ngp` remote and read `AGENTS.md`.
 2. Inspect the local machine for the existing deployment projects and relevant Claude Code session notes the user referenced. Limit inspection to deployment-relevant context. Do not copy raw session history, credentials, signing material, or unrelated personal data into the repo/chat.
 3. Verify macOS/Xcode availability, Apple team, existing trusted signing/upload workflow, and whether an existing CI runner can build this new app. Preserve the two production apps.
 4. Establish the intended **new game bundle identifier**, target iPad model/iPadOS, available Godot version/templates, and how signing secrets are provided securely. Nonsecret Team/bundle IDs may be reported; secret values must not be.
