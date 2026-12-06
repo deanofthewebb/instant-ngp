@@ -1,6 +1,6 @@
 # Lore Coast · ferry terminal
 
-The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. The three colored cells and temporary reach arm are mechanics prototypes. Character likeness, material appearance and iPad performance are awaiting visual review.
+The Unreal Engine 5.8 C++ project stages a walk through the passenger hall to a playable shore lantern. A static [One model under review](../../docs/art-reviews/005-one-study/README.md) stands near the seaward exit of the hall. The three colored cells and temporary reach arm at the lantern are mechanics prototypes. Character likeness, material appearance and iPad performance are awaiting visual review.
 
 ## Start the Mac game window
 

@@ -8,6 +8,10 @@ The owner rejected the Godot world treatment and requested Unreal gameplay rende
 
 Epic Games Launcher was present and opened to its sign-in screen. The installed-engine manifest was empty. Xcode's Metal compiler component was missing initially. Local installed Metal Toolchain 17F109 with Xcode and verified it by compiling an iOS Metal shader and linking a metallib. The standalone C++ arithmetic test passed. The Unreal Editor build, imported materials, recorded gameplay, and iPad frame times still require verification. The first device pass needs the specific iPad model and OS.
 
+Epic sign-in subsequently succeeded. Local selected the Mac 5.8.0 installer. The current [Unreal play instructions](../unreal/LoreCoast/README.md) cover the approach, concourse and player-operated lantern. Apple Clang with AddressSanitizer and UndefinedBehaviorSanitizer passed the revised interaction and cell-clearance tests at `e82da1b`. [One's studio study](art-reviews/005-one-study/README.md) records the source measurements and the review questions for her first static mesh.
+
+Once the signed iPad development build exists, Epic's 5.8 workflow can launch that build on a registered Apple Silicon Mac through **Designed for iPad**. Use that run for layout, input and mobile rendering review. Use the physical iPad for frame times, touch ergonomics and thermal behavior. [Epic's Designed for iPad workflow](https://dev.epicgames.com/documentation/unreal-engine/test-on-mac-with-designed-for-ipad-in-unreal-engine?application_version=5.8)
+
 ## Apple team and Mac
 
 The Apple team is **DEAN MARQUEL WEBB** (`X5Q5HSR36P`). Keychain reported valid Apple Development and Apple Distribution signing identities. The distribution profiles for PrintPilot and ScanFold identify the same team. The certificates and inspected profiles expire July 31, 2027. The membership renewal date and current App Store Connect role have not been checked online.
@@ -18,7 +22,7 @@ The Mac runs macOS 26.5 on Apple M4 with Xcode 26.6 (17F113), the iOS 26.5 SDK, 
 
 The local reference is the PrintPilot checkout under the Mac's Development folder. Its `ios/project.yml` and `scripts/release-ios.sh` define the targets and release procedure. A saved App Store Connect receipt records PrintPilot 1.2.4 build 24 as `VALID`. A separate iPad UI run recorded three passing tests.
 
-1. PrintPilot generates its Xcode project with XcodeGen, then runs unit and UI tests and checks that tests actually executed. For Lore Coast, generate the Xcode project using the [Godot iOS export helper](../lore_coast/tools/export_ios.sh) and exercise the game on iPad.
+1. PrintPilot generates its Xcode project with XcodeGen, then runs unit and UI tests and checks that tests actually executed. Lore Coast uses Unreal's Apple build tools to cook the content and produce the iOS game build. Exercise the generated game on iPad.
 2. PrintPilot signs Release manually. Its script installs a named App Store profile per target and checks the app and share extension entitlements. Lore Coast needs its own explicit bundle ID and matching profile under the verified team. The extension and App Group belong to PrintPilot.
 3. Archive for a generic iOS device with `xcodebuild archive`. Verify the distribution signature and embedded profile, then export the IPA with `xcodebuild -exportArchive`. PrintPilot selects the system tools for export to avoid a local Homebrew rsync conflict.
 4. Validate the IPA with `xcrun altool --validate-app` using the Mac's existing App Store Connect authentication workflow. PrintPilot runs the upload step only with its explicit `--upload` option. For Lore Coast, record the build number, processing result, and TestFlight installation on the target iPad when those steps occur.

@@ -5,6 +5,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -447,7 +448,7 @@ void ACoastStage::BeginPlay()
 
 void ACoastStage::BuildStage()
 {
-    for (UActorComponent *Old : GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(), StageTag))
+    for (UActorComponent *Old : GetComponentsByTag(UStaticMeshComponent::StaticClass(), StageTag))
         Old->DestroyComponent();
     if (!UnitBox || !UnitCylinder || !PreviewMaterial)
         return;
@@ -488,6 +489,33 @@ void ACoastStage::BuildStage()
                                  Batch.Finish != F::HorizonFar);
         Instances->AddInstances(Batch.Transforms, false, false, false);
         Instances->RegisterComponent();
+    }
+
+    // Review One at player eye height under the open edge of the passenger hall.
+    // The three puzzle cells farther up the pier have independent unit identities.
+    const TCHAR *OnePackage = TEXT("/Game/Coast/Characters/One/SM_CoastOne");
+    if (FPackageName::DoesPackageExist(OnePackage))
+    {
+        UStaticMesh *OneMesh = LoadObject<UStaticMesh>(
+            nullptr, TEXT("/Game/Coast/Characters/One/SM_CoastOne.SM_CoastOne"));
+        if (OneMesh)
+        {
+            auto *One = NewObject<UStaticMeshComponent>(this);
+            One->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+            One->ComponentTags.Add(StageTag);
+            One->SetupAttachment(GetRootComponent());
+            One->SetMobility(EComponentMobility::Static);
+            One->SetStaticMesh(OneMesh);
+            One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            One->SetCanEverAffectNavigation(false);
+            // The cell and limbs are symmetric in plan. Eye relief shifts the
+            // authored mesh's bounds center 4.5 cm towards its face. This also
+            // accounts for the Interchange coordinate conversion at import.
+            const FVector Center = OneMesh->GetBoundingBox().GetCenter();
+            const double FaceYaw = FMath::RadiansToDegrees(FMath::Atan2(Center.Y, Center.X));
+            One->SetRelativeLocationAndRotation(FVector(-314, -1000, 0), FRotator(0, -70.0 - FaceYaw, 0));
+            One->RegisterComponent();
+        }
     }
 
     const TCHAR *PalmPackage = TEXT("/Game/Coast/Materials/Props/SM_CoastPalm");
