@@ -35,6 +35,10 @@ bool FCoastAlbumPortraitTest::RunTest(const FString& Parameters)
         else
         {
             Pages[Region.Page] = Texture;
+#if WITH_EDITOR
+            // A freshly loaded editor texture exposes a 32px placeholder until its build completes.
+            Texture->BlockOnAnyAsyncBuild();
+#endif
             TestEqual(Label + TEXT(" texture width"), Texture->GetSizeX(), Layout::AtlasSize);
             TestEqual(Label + TEXT(" texture height"), Texture->GetSizeY(), Layout::AtlasSize);
         }
