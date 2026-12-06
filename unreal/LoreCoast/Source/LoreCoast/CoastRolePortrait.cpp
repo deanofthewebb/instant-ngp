@@ -46,8 +46,8 @@ bool ACoastRoleSession::PoseWithRecorder(UCoastExplorerComponent& Performer, con
     const FVector Elbow=ListeningPose->GetBoneLocationByName(Lower,Space);
     if (FVector::Distance(Shoulder,Elbow)<8.) { ListeningPose->SetVisibility(false); return false; }
     const double Out=FMath::Sign(Shoulder.X);
-    const FVector UpperLine=FVector(Out*.32,.48,-.82).GetSafeNormal();
-    const FVector LowerLine=FVector(-Out*.10,.35,.93).GetSafeNormal();
+    const FVector UpperLine=FVector(-Out*.18,.43,-.89).GetSafeNormal();
+    const FVector LowerLine=FVector(-Out*.65,.39,.65).GetSafeNormal();
     const FQuat UpperTurn=FQuat::FindBetweenNormals((Elbow-Shoulder).GetSafeNormal(),UpperLine);
     auto TurnBone=[&](FName Bone,const FQuat& Change)
     {
@@ -64,11 +64,59 @@ bool ACoastRoleSession::PoseWithRecorder(UCoastExplorerComponent& Performer, con
     TurnBone(Lower,FQuat(LowerLine,FMath::DegreesToRadians(Out*51.)));
     const FVector PosedElbow=ListeningPose->GetBoneLocationByName(Lower,Space);
     const double UpperLength=FVector::Distance(Shoulder,Elbow);
-    const FVector Grip=PosedElbow+LowerLine*(UpperLength*1.08)+FVector(-Out*3.15,4.8,0);
     const FTransform Body=ListeningPose->GetComponentTransform();
-    const FVector Microphones=Body.TransformVectorNoScale(FVector(Out*.19,-.12,.97).GetSafeNormal());
-    const FVector Display=Body.TransformVectorNoScale(FVector(-Out*.21,.978,0).GetSafeNormal());
-    Handset->SetWorldLocationAndRotation(Body.TransformPosition(Grip),FRotationMatrix::MakeFromYZ(Microphones,Display).Rotator());
+    const FVector Up=FVector(-Out*.24,-.09,.97).GetSafeNormal();
+    const FQuat DeviceBasis=FRotationMatrix::MakeFromYZ(Up,FVector(-Out*.13,.98,.09)).ToQuat();
+    const FVector Right=DeviceBasis.GetAxisX(), Front=DeviceBasis.GetAxisZ();
+    const FString Suffix=Side==0 ? TEXT("_L") : TEXT("_R");
+    auto Joint=[&](const FString& Name) { return FName(*(Name+Suffix)); };
+    auto Point=[&](FName Name) { return ListeningPose->GetBoneLocationByName(Name,Space); };
+    const FName GripJoint=Joint(TEXT("Grip")), Wrist=Joint(TEXT("Wrist"));
+    FVector Origin=PosedElbow+LowerLine*(UpperLength*1.10)+Front*1.6;
+    if (ListeningPose->GetBoneIndex(Wrist)!=INDEX_NONE &&
+        ListeningPose->GetBoneIndex(GripJoint)!=INDEX_NONE &&
+        ListeningPose->GetBoneIndex(Joint(TEXT("Digit1")))!=INDEX_NONE &&
+        ListeningPose->GetBoneIndex(Joint(TEXT("Digit4")))!=INDEX_NONE)
+    {
+        auto HandBasis=[&]()
+        {
+            const FVector Index=Point(Joint(TEXT("Digit1"))), Little=Point(Joint(TEXT("Digit4")));
+            return FRotationMatrix::MakeFromXY(Little-Index,.5*(Index+Little)-Point(GripJoint)).ToQuat();
+        };
+        const double FarSide=FVector::DotProduct(Right,Shoulder)>0. ? -1. : 1.;
+        const FQuat To=FRotationMatrix::MakeFromXY(-Up,FarSide*Right).ToQuat();
+        // Most palm-up rotation happens along the forearm. The wrist supplies the
+        // remaining flexion while the hand stays attached to its forearm silhouette.
+        FQuat Swing,Twist;
+        (To*HandBasis().Inverse()).ToSwingTwist(LowerLine,Swing,Twist);
+        TurnBone(Lower,FQuat::Slerp(FQuat::Identity,Twist,.76));
+        const FQuat WristTurn=To*HandBasis().Inverse();
+        const double Angle=WristTurn.AngularDistance(FQuat::Identity);
+        const double WristShare=FMath::Min(1.,FMath::DegreesToRadians(60.)/FMath::Max(Angle,.0001));
+        TurnBone(Wrist,FQuat::Slerp(FQuat::Identity,WristTurn,WristShare));
+        Origin=Point(GripJoint)+Right*(FarSide*.92)+Front*1.35+Up*1.3;
+        // Preserve both phalanx lengths. Bend each finger around the long edge,
+        // then lay the pad over the bezel, keeping the display visible.
+        for (int I=1;I<=5;++I)
+        {
+            const bool Thumb=I==5;
+            const FString Prefix=Thumb ? FString(TEXT("Thumb")) : FString::Printf(TEXT("Digit%d"),I);
+            const FName Base=Joint(Prefix), Mid=Joint(Prefix+TEXT("Mid")), Tip=Joint(Prefix+TEXT("Tip"));
+            if (ListeningPose->GetBoneIndex(Base)==INDEX_NONE || ListeningPose->GetBoneIndex(Mid)==INDEX_NONE ||
+                ListeningPose->GetBoneIndex(Tip)==INDEX_NONE) continue;
+            const double SideSign=Thumb ? -FarSide : FarSide;
+            const FVector BasePoint=Point(Base);
+            const double Height=FVector::DotProduct(BasePoint-Origin,Up);
+            const FVector Edge=Origin+SideSign*Right*2.95+Up*Height+Front*.92;
+            const FVector Pad=Origin+SideSign*Right*(Thumb ? .88 : 1.62)+Up*(Height-.20)+Front*2.55;
+            TurnBone(Base,FQuat::FindBetweenNormals((Point(Mid)-BasePoint).GetSafeNormal(),
+                (Edge-BasePoint).GetSafeNormal()));
+            const FVector CurledMid=Point(Mid);
+            TurnBone(Mid,FQuat::FindBetweenNormals((Point(Tip)-CurledMid).GetSafeNormal(),
+                (Pad-CurledMid).GetSafeNormal()));
+        }
+    }
+    Handset->SetWorldLocationAndRotation(Body.TransformPosition(Origin),Body.GetRotation()*DeviceBasis);
     Handset->SetLightingChannels(false,true,false);
     ListeningPose->SetVisibility(true);
     Performer.SetVisibility(false);
@@ -82,6 +130,9 @@ void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, do
     if (InPortrait()) FinishPortrait();
     if (!Driver->GetViewTarget()) return;
     PortraitStarted = FPlatformTime::Seconds();
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (bCameraReviewRunning) ReturnBy = PortraitStarted + 3.;
+#endif
     if (!HoldForReview && PortraitStarted >= ReturnBy) return;
 
     const bool AtOpening = HoldForReview || !HasMetSibling();
@@ -160,7 +211,7 @@ void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, do
     // The staged face maps already carry the approved key and catchlights. A near-axis diffuse
     // bounce carries their colour without doubling the hard directional key or adding glare.
     PortraitBounce->SetLightingChannels(!AtOpening, AtOpening, false);
-    PortraitBounce->SetIntensity(AtOpening ? (AtBench ? 39.f : 53.f) : 18.f);
+    PortraitBounce->SetIntensity(AtOpening ? (AtBench ? 39.f : 40.f) : 18.f);
     PortraitBounce->SetWorldLocation(Feet + FVector::UpVector * (Height * 1.01) +
         ToCamera * 92. - ScreenRight * 9.);
     PortraitBounce->SetVisibility(true);

@@ -11,6 +11,12 @@ inline FString CoastSaveSlot(const TCHAR* Base)
 {
 #if UE_BUILD_DEVELOPMENT
 #if PLATFORM_MAC
+    FString CameraLead;
+    if (FParse::Value(FCommandLine::Get(), TEXT("LoreCoastCameraLead="), CameraLead))
+    {
+        static const FString CameraRun = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        return FString(Base) + TEXT("_CameraQA_") + CameraRun;
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastAlbumReview")))
     {
         static const FString AlbumRun = FGuid::NewGuid().ToString(EGuidFormats::Digits);

@@ -35,6 +35,10 @@ public:
 
 private:
     friend struct FCoastAlbumReview;
+    friend struct FCoastCameraReview;
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    bool bCameraReviewRunning = false;
+#endif
     static constexpr double RadioInsertSeconds = .90;
     static FName RoleKey(ECoastSibling Sibling);
     void LoadDisplayNames();

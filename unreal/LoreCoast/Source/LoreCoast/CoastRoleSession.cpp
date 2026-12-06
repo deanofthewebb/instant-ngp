@@ -1,5 +1,6 @@
 #include "CoastRoleSession.h"
 #include "CoastCrewFilm.h"
+#include "CoastCameraReview.h"
 #include "CoastSaveSlot.h"
 
 #include "Camera/CameraComponent.h"
@@ -135,6 +136,7 @@ void ACoastRoleSession::BeginPlay()
     if (Board) Dock = *Board;
     TActorIterator<ACoastNumberEncounter> Lantern(GetWorld());
     if (Lantern) Signal = *Lantern;
+    LoreCoastCameraReview::StartIfRequested(*this);
 }
 
 FName ACoastRoleSession::RoleKey(ECoastSibling Sibling)

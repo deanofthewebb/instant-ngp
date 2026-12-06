@@ -57,7 +57,7 @@ struct FPlayRecording
     bool bRestoreAutoDisable = false;
     int32 Requested = 0, Received = 0;
     bool bFailed = false;
-    bool bPrivateStory = false, bCrewFilm = false, bCrewFilmFinished = false;
+    bool bPrivateStory = false, bCrewFilm = false, bCameraReview = false, bScriptFinished = false;
     FString Actions = TEXT("seconds,action\n");
     TArray<TFuture<bool>> Writers;
     TArray<TPair<int32, double>> Samples;
@@ -121,17 +121,19 @@ struct FPlayRecording
             FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
 
         if (bPrivateStory && StopTime - StartTime < RecordingSeconds) bFailed = true;
-        if (bCrewFilm)
+        if (bCrewFilm || bCameraReview)
         {
             if (!FFileHelper::SaveStringToFile(Actions, *(Directory / TEXT("actions.csv")),
                 FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
-            if (!bCrewFilmFinished || AudioStart < 0 || StopTime - StartTime < 15.) bFailed = true;
+            if (!bScriptFinished || (bCrewFilm && (AudioStart < 0 || StopTime - StartTime < 15.))) bFailed = true;
         }
+        const TCHAR* Input = bCameraReview ? TEXT("scripted private sibling camera review") :
+            bCrewFilm ? TEXT("scripted public Five and quay gameplay") : TEXT("manual");
         const FString Result = FString::Printf(TEXT("source=standalone Metal game viewport and Slate HUD\n")
             TEXT("private_story=%d\ninput=%s\n")
             TEXT("clock=wall seconds sampled at gameplay frame request\naudio_start_s=%.6f\n")
             TEXT("audio_stop_s=%.6f\nhorn_cue_s=%.6f\naudio=%s\nrequested_frames=%d\nsaved_frames=%d\n"),
-            int(bPrivateStory), bCrewFilm ? TEXT("scripted public Five and quay gameplay") : TEXT("manual"), AudioStart, StopTime - StartTime, HornCue,
+            int(bPrivateStory), Input, AudioStart, StopTime - StartTime, HornCue,
             AudioStart >= 0 ? TEXT("continuous game master output; see game-audio.wav") : TEXT("silent"),
             Requested, Samples.Num());
         const FString Marker = Directory / (bFailed ? TEXT("FAILED.txt") : TEXT("COMPLETE.txt"));
@@ -184,11 +186,16 @@ struct FPlayRecording
     }
 };
 
-TWeakPtr<FPlayRecording> ActiveCrewFilm;
+TWeakPtr<FPlayRecording> ActiveScriptedRecording;
 
-bool StartRecording(UWorld& World, bool bPrivateStory, bool bCrewFilm = false)
+bool StartRecording(UWorld& World, bool bPrivateStory, bool bCrewFilm = false, bool bCameraReview = false)
 {
     static bool bStarted = false;
+    const TCHAR* Cmd = FCommandLine::Get();
+    FString CameraRole;
+    if (!bPrivateStory && (FParse::Param(Cmd, TEXT("LoreCoastExplorer")) ||
+        FParse::Param(Cmd, TEXT("LoreCoastStoryRecord")) || FParse::Value(Cmd, TEXT("LoreCoastCameraLead="), CameraRole)))
+        return false;
     if (bStarted || (LoreCoastCrewFilm::IsRequested() != bCrewFilm) || World.WorldType != EWorldType::Game ||
         FParse::Param(FCommandLine::Get(), TEXT("LoreCoastReview")) ||
         FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview"))) return false;
@@ -214,6 +221,7 @@ bool StartRecording(UWorld& World, bool bPrivateStory, bool bCrewFilm = false)
     }
     auto Run = MakeShared<FPlayRecording>();
     Run->bCrewFilm = bCrewFilm;
+    Run->bCameraReview = bCameraReview;
     Run->bPrivateStory = bPrivateStory;
     const TCHAR* Folder = bCrewFilm ? TEXT("LoreCoastCrewFilms") :
         bPrivateStory ? TEXT("PrivateStoryRecordings") : TEXT("LoreCoastRecordings");
@@ -249,11 +257,11 @@ bool StartRecording(UWorld& World, bool bPrivateStory, bool bCrewFilm = false)
                 Active->ReleaseGrabber();
             }
         });
-    if (bCrewFilm) ActiveCrewFilm = Run;
+    if (bCrewFilm || bCameraReview) ActiveScriptedRecording = Run;
     Run->Tick();
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Run](float) { return Run->Tick(); }));
     UE_LOG(LogCoastPlayRecording, Display, TEXT("Recording %s to %s"),
-        bCrewFilm ? TEXT("scripted crew film") : TEXT("manual play"), *Run->Directory);
+        bCameraReview ? TEXT("scripted private camera review") : bCrewFilm ? TEXT("scripted crew film") : TEXT("manual play"), *Run->Directory);
     return true;
 }
 }
@@ -263,9 +271,9 @@ bool LoreCoastPlayRecording::StartCrewFilm(UWorld& World)
     return StartRecording(World, false, true);
 }
 
-bool LoreCoastPlayRecording::CrewFilmAction(const TCHAR* Action)
+bool LoreCoastPlayRecording::ScriptedAction(const TCHAR* Action)
 {
-    const auto Run = ActiveCrewFilm.Pin();
+    const auto Run = ActiveScriptedRecording.Pin();
     if (!Run || Run->StopTime != 0.) return false;
     Run->Actions += FString::Printf(TEXT("%.6f,%s\n"), FPlatformTime::Seconds() - Run->StartTime, Action);
     return true;
@@ -273,11 +281,29 @@ bool LoreCoastPlayRecording::CrewFilmAction(const TCHAR* Action)
 
 void LoreCoastPlayRecording::FinishCrewFilm(bool Success)
 {
-    if (const auto Run = ActiveCrewFilm.Pin(); Run && Run->StopTime == 0.)
+    if (const auto Run = ActiveScriptedRecording.Pin(); Run && Run->StopTime == 0.)
     {
-        Run->bCrewFilmFinished = Success;
+        Run->bScriptFinished = Success;
         Run->bFailed |= !Success;
         Run->Stop(FPlatformTime::Seconds());
+    }
+}
+
+bool LoreCoastPlayRecording::StartCameraReview(UWorld& World)
+{
+    return StartRecording(World, true, false, true);
+}
+
+void LoreCoastPlayRecording::FinishCameraReview(bool Success)
+{
+    if (const auto Run = ActiveScriptedRecording.Pin(); Run && Run->bCameraReview && Run->StopTime == 0.)
+    {
+        Run->bScriptFinished = Success;
+        if (!Success)
+        {
+            Run->bFailed = true;
+            Run->Stop(FPlatformTime::Seconds());
+        }
     }
 }
 

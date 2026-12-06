@@ -23,6 +23,8 @@ private:
     FName LoadedRole;
     float StrideCm = 39.f;
     float Cycle = 0.f;
+    TOptional<double> FacingYaw;
+    double TurnRate = 0.;
     double LastMove = 0.;
     bool bWalking = false;
     bool bReportedMovement = false;

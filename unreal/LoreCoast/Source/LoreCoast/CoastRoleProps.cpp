@@ -12,7 +12,8 @@
 namespace
 {
 using UE::Geometry::FDynamicMesh3;
-enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red, Aluminum, RecordingLed, PaperUnderside };
+enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red, Aluminum, RecordingLed, PaperUnderside,
+    Rubber, Graphite, DisplayGlass, DisplayInk, DisplayGhost, RecordButton, FurRoot, FurPile, FurTip };
 
 struct FSheet
 {
@@ -71,17 +72,88 @@ struct FSheet
             Face(B,B+P,B+Q,Surface);
         }
     }
-    void Case(double HalfWidth,double HalfLength,double Lower,double Upper,ESurface Surface)
+    static FVector2D RoundedCorner(int I, double X, double Y, double Radius)
     {
-        const double X=HalfWidth,Y=HalfLength,C=.8;
-        const FVector2D Rim[]={{-X+C,-Y},{X-C,-Y},{X,-Y+C},{X,Y-C},
-            {X-C,Y},{-X+C,Y},{-X,Y-C},{-X,-Y+C}};
-        for (int I=0; I<8; ++I)
+        const int Corner = (I / 5) % 4;
+        const double Angle = (Corner + (I % 5) / 4.) * UE_HALF_PI;
+        const double CX = Corner == 0 || Corner == 3 ? X - Radius : Radius - X;
+        const double CY = Corner < 2 ? Y - Radius : Radius - Y;
+        return {CX + Radius * FMath::Cos(Angle), CY + Radius * FMath::Sin(Angle)};
+    }
+    void Case(FVector Centre, double X, double Y, double Height, double Radius, ESurface Surface)
+    {
+        const double Bevel = FMath::Min(Height * .35, Radius * .3);
+        for (int I = 0; I < 20; ++I)
         {
-            const FVector2D P=Rim[I],Q=Rim[(I+1)%8];
-            Quad(FVector(P,Lower),FVector(Q,Lower),FVector(Q,Upper),FVector(P,Upper),Surface);
-            Face(FVector(0,0,Upper),FVector(P,Upper),FVector(Q,Upper),Surface);
-            Face(FVector(0,0,Lower),FVector(Q,Lower),FVector(P,Lower),Surface);
+            const FVector2D A = RoundedCorner(I, X, Y, Radius), B = RoundedCorner(I+1, X, Y, Radius);
+            const FVector2D C = RoundedCorner(I, X-Bevel, Y-Bevel, Radius-Bevel), D = RoundedCorner(I+1, X-Bevel, Y-Bevel, Radius-Bevel);
+            Quad(Centre+FVector(C,0),Centre+FVector(D,0),Centre+FVector(B,Bevel),Centre+FVector(A,Bevel),Surface);
+            Quad(Centre+FVector(A,Bevel),Centre+FVector(B,Bevel),Centre+FVector(B,Height-Bevel),Centre+FVector(A,Height-Bevel),Surface);
+            Quad(Centre+FVector(A,Height-Bevel),Centre+FVector(B,Height-Bevel),Centre+FVector(D,Height),Centre+FVector(C,Height),Surface);
+            Face(Centre+FVector(0,0,Height),Centre+FVector(C,Height),Centre+FVector(D,Height),Surface);
+            Face(Centre,Centre+FVector(D,0),Centre+FVector(C,0),Surface);
+        }
+    }
+    void Bezel(FVector Centre, double X, double Y, double Lip, ESurface Surface)
+    {
+        for (int I = 0; I < 20; ++I)
+        {
+            const FVector2D A = RoundedCorner(I,X,Y,.25), B = RoundedCorner(I+1,X,Y,.25);
+            const FVector2D C = RoundedCorner(I,X-Lip,Y-Lip,.13), D = RoundedCorner(I+1,X-Lip,Y-Lip,.13);
+            Quad(Centre+FVector(A,0),Centre+FVector(B,0),Centre+FVector(B,.13),Centre+FVector(A,.13),Surface);
+            Quad(Centre+FVector(A,.13),Centre+FVector(B,.13),Centre+FVector(D,.11),Centre+FVector(C,.11),Surface);
+            Quad(Centre+FVector(C,.11),Centre+FVector(D,.11),Centre+FVector(D,0),Centre+FVector(C,0),Surface);
+        }
+    }
+    // A wool pile has a soft rounded silhouette with short fibres leaning away from the collar.
+    void Windscreen()
+    {
+        constexpr int Sides=32, Rows=18;
+        const FVector Centre(0,5.25,1.37), Radii(2.65,1.84,1.48);
+        auto SurfacePoint=[&](const FVector& N)
+        {
+            const double Grain = .039*FMath::Sin(14*N.X+3*N.Z)*FMath::Sin(19*N.Z-7*N.Y)
+                + .020*FMath::Sin(33*N.Y+12*N.Z);
+            return Centre+N*Radii*(1.+Grain);
+        };
+        auto Ring=[&](int I,int J)
+        {
+            const double A=2.*PI*I/Sides, B=PI*J/Rows;
+            return FVector(FMath::Cos(A)*FMath::Sin(B),FMath::Sin(A)*FMath::Sin(B),FMath::Cos(B));
+        };
+        auto SkinTriangle=[&](FVector A,FVector B,FVector C)
+        {
+            const FVector PA=SurfacePoint(A), PB=SurfacePoint(B), PC=SurfacePoint(C);
+            const int V0=Mesh.AppendVertex(PA),V1=Mesh.AppendVertex(PC),V2=Mesh.AppendVertex(PB);
+            const FVector3f N0((A/Radii).GetSafeNormal()),N1((C/Radii).GetSafeNormal()),N2((B/Radii).GetSafeNormal());
+            Mesh.SetVertexNormal(V0,N0); Mesh.SetVertexNormal(V1,N1); Mesh.SetVertexNormal(V2,N2);
+            const int T=Mesh.AppendTriangle(V0,V1,V2); auto* Normals=Mesh.Attributes()->PrimaryNormals();
+            Normals->SetTriangle(T, UE::Geometry::FIndex3i(Normals->AppendElement(N0),Normals->AppendElement(N1),Normals->AppendElement(N2)));
+            Mesh.Attributes()->GetMaterialID()->SetValue(T,static_cast<int32>(FurRoot));
+        };
+        for(int J=0; J<Rows; ++J) for(int I=0; I<Sides; ++I)
+        {
+            const FVector A=Ring(I,J),B=Ring(I,J+1),C=Ring(I+1,J+1),D=Ring(I+1,J);
+            if(J!=Rows-1) SkinTriangle(A,B,C);
+            if(J!=0) SkinTriangle(A,C,D);
+        }
+        FRandomStream Grain(48617);
+        constexpr int Fibres=610;
+        for(int I=0; I<Fibres; ++I)
+        {
+            const double Z=1.-2.*(I+.5)/Fibres, A=2.39996322973*I, R=FMath::Sqrt(1.-Z*Z);
+            const FVector N(R*FMath::Cos(A),R*FMath::Sin(A),Z);
+            const FVector Normal=(N/Radii).GetSafeNormal();
+            const FVector Direction(.27*FMath::Sin(7*N.Y+N.X),.96,.25*N.Z);
+            const FVector Lean=(Direction-Normal*FVector::DotProduct(Direction,Normal)).GetSafeNormal();
+            const FVector W=FVector::CrossProduct(Normal,Lean)*Grain.FRandRange(.035f,.074f);
+            const FVector P=SurfacePoint(N)-Normal*.025;
+            const FVector Mid=P+Normal*.10+Lean*.12;
+            const FVector Tip=P+Normal*Grain.FRandRange(.13f,.22f)+Lean*Grain.FRandRange(.24f,.43f);
+            const float Shade=Grain.FRand();
+            const ESurface Fibre=Shade<.39f ? FurRoot : Shade<.88f ? FurPile : FurTip;
+            Quad(P-W,P+W,Mid+W*.56,Mid-W*.56,Fibre);
+            Face(Mid-W*.56,Mid+W*.56,Tip,Fibre);
         }
     }
     void Apply(UDynamicMeshComponent* Part, const TArray<UMaterialInterface*>& Palette)
@@ -107,7 +179,12 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
     if (!Base) Base = LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     const FColor Colors[] = {FColor(240,221,176),FColor(88,159,175),FColor(37,48,52),
         FColor(171,133,76),FColor(93,180,163),FColor(122,86,58),FColor(174,67,48),
-        FColor(181,190,192), FColor(238,47,43), FColor(132,115,100)};
+        FColor(181,190,192), FColor(238,47,43), FColor(132,115,100),
+        FColor(42,43,45), FColor(66,69,71), FColor(99,123,116), FColor(32,50,46),
+        FColor(82,104,96), FColor(172,41,41), FColor(74,77,80), FColor(101,104,106), FColor(137,139,138)};
+    const float Roughness[]={.66f,.66f,.66f,.32f,.66f,.66f,.66f,.66f,.66f,.66f,
+        .82f,.59f,.34f,.40f,.40f,.57f,.98f,.96f,.95f};
+    static_assert(UE_ARRAY_COUNT(Roughness)==UE_ARRAY_COUNT(Colors));
     TArray<UMaterialInterface*> Palette;
     for (int I = 0; I < UE_ARRAY_COUNT(Colors); ++I)
     {
@@ -115,7 +192,7 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
         if (Mat)
         {
             Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Colors[I]));
-            Mat->SetScalarParameterValue(TEXT("Roughness"), I==Brass ? .32f : .66f);
+            Mat->SetScalarParameterValue(TEXT("Roughness"), Roughness[I]);
             Mat->SetScalarParameterValue(TEXT("Metallic"), I==Brass || I==Aluminum ? .52f : .015f);
             if (I==RecordingLed) Mat->SetScalarParameterValue(TEXT("Glow"),1.7f);
         }
@@ -172,38 +249,38 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
     }
 
     FSheet Device;
-    Device.Case(3.9,7.6,0.,2.35,Ink);
-    Device.Case(3.83,7.48,2.35,2.61,Aluminum);
-    Device.Case(3.69,7.36,2.61,2.84,Ink);
-    Device.Box({0,1.6,2.96},{5.7,4.3,.2},SeaGlass);
-    for (int Channel=0;Channel<2;++Channel)
-        for (int Bar=0;Bar<4-Channel;++Bar)
-            Device.Box({-1.82+Bar*.78,1.25+Channel*.88,3.08},{.54,.41,.1},Ink);
-    Device.Tube({0,-2.47,2.88},{0,-2.47,3.19},1.08,Aluminum,18);
-    Device.Tube({0,-2.47,3.19},{0,-2.47,3.38},.72,RecordingLed,18);
-    Device.Face({-2.79,-2.78,2.92},{-1.89,-2.39,2.92},{-2.79,-1.98,2.92},Ivory);
-    Device.Box({2.28,-2.38,2.99},{.83,.83,.2},Ivory);
-    for (int Slit=0;Slit<5;++Slit)
-        Device.Box({(Slit-2)*.66,-5.62,2.89},{.24,1.48,.12},Aluminum);
-    // Two crossed, angled capsules with open dark gaps between the protective ribs.
-    for (double Side : {-1.,1.})
+    // Centimetres. The mic fur, grip case and display stack fit in a hand at the walking camera scale.
+    Device.Case({0,0,0},2.83,4.70,1.94,.58,Rubber);
+    Device.Case({0,0,1.70},2.72,4.56,.40,.50,Graphite);
+    Device.Case({0,0,1.96},2.64,4.47,.22,.46,Rubber);
+    Device.Case({0,1.70,2.18},2.14,1.24,.065,.18,DisplayGlass);
+    Device.Bezel({0,1.70,2.18},2.25,1.35,.17,Graphite);
+    for (int Channel=0; Channel<2; ++Channel)
     {
-        const FVector BasePoint(Side*2.22,5.85,1.6);
-        const FVector Tip(-Side*1.65,12.5,3.8+Side*1.05);
-        const FVector Axis=Tip-BasePoint;
-        Device.Tube(BasePoint,BasePoint+Axis*.24,.82,Brass);
-        Device.Tube(BasePoint+Axis*.22,Tip,.99,Ink,16);
-        for (int Rib=0;Rib<=6;++Rib)
+        const double Y=1.13+Channel*.61;
+        for (int Bar=0; Bar<9; ++Bar)
         {
-            const double T=.29+.108*Rib;
-            Device.Tube(BasePoint+Axis*T,BasePoint+Axis*(T+.032),1.10,Aluminum,16);
+            const double X=-1.64+Bar*.35;
+            const bool Lit=Bar<6-Channel*2;
+            Device.Box({X,Y,2.255},{.25,.29,.018},Lit ? DisplayInk : DisplayGhost);
         }
-        Device.Tube(Tip,Tip+Axis*.065,.96,Aluminum,16);
     }
-    // Short woven wrist loop attached to the case. It travels with the portable recorder.
-    const FVector Cord[]={{2.8,-7.1,1.2},{3.3,-8.2,.72},{3.7,-10.1,.42},
-        {3.0,-11.9,.37},{1.8,-11.2,.37},{2.0,-9.3,.53},{2.8,-7.1,1.2}};
-    for (int I=1;I<UE_ARRAY_COUNT(Cord);++I) Device.Tube(Cord[I-1],Cord[I],.17,Ink,6);
+    Device.Box({-1.07,2.44,2.255},{1.46,.12,.018},DisplayInk);
+    Device.Box({1.30,2.42,2.255},{.52,.14,.018},DisplayInk);
+    Device.Tube({0,-1.31,2.17},{0,-1.31,2.28},.83,Graphite,24);
+    Device.Tube({0,-1.31,2.28},{0,-1.31,2.43},.58,RecordButton,24);
+    Device.Tube({1.70,3.58,2.18},{1.70,3.58,2.26},.115,RecordingLed,12);
+    Device.Case({-2.76,-.90,.63},.19,.89,.36,.11,Graphite);
+    for (int Row=0;Row<2;++Row) for (int Col=0;Col<5;++Col)
+    {
+        const FVector P((Col-2)*.38,-3.44+.34*Row,2.178);
+        Device.Tube(P,P+FVector(0,0,.012),.105,Ink,8);
+    }
+    Device.Case({0,4.29,.50},1.61,.65,1.34,.34,Graphite);
+    Device.Windscreen();
+    const FVector Cord[]={{2.32,-4.27,.80},{2.61,-4.82,.66},{2.71,-5.66,.41},
+        {2.48,-6.32,.33},{2.08,-6.46,.35},{1.86,-6.00,.41},{2.00,-5.03,.58},{2.32,-4.27,.80}};
+    for (int I=1;I<UE_ARRAY_COUNT(Cord);++I) Device.Tube(Cord[I-1],Cord[I],.085,Ink,6);
     Device.Apply(Handset,Palette);
     if (Bands)
     {

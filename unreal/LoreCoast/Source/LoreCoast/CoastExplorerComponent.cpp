@@ -32,6 +32,7 @@ bool UCoastExplorerComponent::IsRequested()
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
     const TCHAR* Cmd = FCommandLine::Get();
     return !LoreCoastCrewFilm::IsRequested() && FParse::Param(Cmd, TEXT("LoreCoastExplorer")) &&
+        !FParse::Param(Cmd, TEXT("LoreCoastRecord")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastCrewReview")) && !FParse::Param(Cmd, TEXT("LoreCoastAlbumReview"));
 #elif PLATFORM_IOS && UE_BUILD_DEVELOPMENT
@@ -49,6 +50,8 @@ bool UCoastExplorerComponent::LoadRole(FName RoleKey)
     Walk = nullptr;
     LoadedRole = NAME_None;
     bWalking = false;
+    FacingYaw.Reset();
+    TurnRate = 0.;
     Cycle = 0.f;
     SetSkeletalMeshAsset(nullptr);
     if (!IsRequested()) return false;
@@ -90,9 +93,7 @@ void UCoastExplorerComponent::MoveBy(const FVector2D& WorldDelta)
     if (!HasRole() || WorldDelta.IsNearlyZero()) return;
     bWalking = true;
     LastMove = GetWorld()->GetTimeSeconds();
-    const float Yaw = FVector(WorldDelta.X, WorldDelta.Y, 0).Rotation().Yaw - 90.f;
-    SetWorldRotation(FRotator(0, FMath::FixedTurn(GetComponentRotation().Yaw, Yaw,
-        460.f * GetWorld()->GetDeltaSeconds()), 0));
+    FacingYaw = FVector(WorldDelta.X, WorldDelta.Y, 0).Rotation().Yaw - 90.;
     // One full stride covers twice the distance between the planted feet.
     Cycle = FMath::Fmod(Cycle + static_cast<float>(WorldDelta.Size()) / StrideCm, 1.f);
     SetPosition(Cycle * Walk->GetPlayLength(), false);
@@ -106,6 +107,21 @@ void UCoastExplorerComponent::MoveBy(const FVector2D& WorldDelta)
 
 void UCoastExplorerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* Tick)
 {
+    if (FacingYaw.IsSet())
+    {
+        double Yaw = GetComponentRotation().Yaw;
+        const double Target = Yaw + FMath::FindDeltaAngleDegrees(Yaw, FacingYaw.GetValue());
+        // Approach the new travel direction around the short arc. Keeping angular
+        // velocity between ticks lets the torso ease through a change of heading.
+        FMath::SpringDamper(Yaw, TurnRate, Target, 0., DeltaTime, 2.15f, 1.f);
+        if (FMath::Abs(Target - Yaw) < .12 && FMath::Abs(TurnRate) < 1.)
+        {
+            Yaw = Target;
+            TurnRate = 0.;
+            FacingYaw.Reset();
+        }
+        SetWorldRotation(FRotator(0, Yaw, 0));
+    }
     if (bWalking && HasRole() && GetWorld()->GetTimeSeconds() - LastMove > .085)
     {
         // The two passing poses are neutral. Settle into whichever is nearer.

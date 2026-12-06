@@ -242,13 +242,15 @@ def main():
         parser.error("ffmpeg and ffprobe must be on PATH.")
     take = args.take.resolve()
     output = args.output.resolve() if args.output else take.parent / (take.name + ".mp4")
-    public_docs = Path(__file__).resolve().parents[3] / "docs"
-    if output.is_relative_to(public_docs):
+    project = Path(__file__).resolve().parents[1]
+    checkout = project.parents[1]
+    private_recordings = project / "Saved" / "PrivateStoryRecordings"
+    if checkout in output.parents and private_recordings not in output.parents:
         manifest = take / "COMPLETE.txt"
         if "PrivateStoryRecordings" in take.parts or (
             manifest.is_file() and "private_story=1" in manifest.read_text().splitlines()
         ):
-            parser.error("Store this private sibling recording in the local review folder.")
+            parser.error("Save this private recording under Saved/PrivateStoryRecordings or outside the checkout.")
     if output.exists() or output.suffix.lower() != ".mp4" or not output.parent.is_dir():
         parser.error("Choose a new .mp4 file in an existing directory.")
     try:
