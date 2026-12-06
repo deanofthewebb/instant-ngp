@@ -8,6 +8,7 @@ namespace LoreCoastPlayRecording
 {
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 bool StartCrewFilm(UWorld& World);
+bool StartCabFilm(UWorld& World);
 bool StartLanternFilm(UWorld& World);
 bool ScriptedAction(const TCHAR* Action);
 bool StartCameraReview(UWorld& World);

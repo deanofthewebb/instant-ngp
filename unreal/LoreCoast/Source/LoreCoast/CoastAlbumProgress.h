@@ -1,17 +1,20 @@
 #pragma once
 
-// Album presentation derived from the existing crew checkpoint. Reading the
-// album has no progression effect and introduces no new save format or ledger.
+// Album membership follows the player’s dock, cab and paper-theatre checkpoints.
 enum class ECoastAlbumEntryState
 {
     Story,
     AtTheFerry,
     Formation,
-    InCrew
+    InCrew,
+    AtTheCabStand,
+    AtTheTheatre,
+    AtTheCourtyard
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
-    int Number, bool bHasShoreCrew, bool bHasFive) noexcept
+    int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -19,5 +22,11 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
         return bHasShoreCrew ? ECoastAlbumEntryState::Formation : ECoastAlbumEntryState::Story;
     if (Number == 5)
         return bHasFive ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
+    if (Number == 6 && bHasFive)
+        return bHasSix ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheCabStand;
+    if (Number == 7 && bHasFive && bHasSix && bAtSevenTheatre)
+        return bHasSeven ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheTheatre;
+    if (Number == 8 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven)
+        return bHasEight ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheCourtyard;
     return ECoastAlbumEntryState::Story;
 }

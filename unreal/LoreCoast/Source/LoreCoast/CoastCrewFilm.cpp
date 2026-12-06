@@ -3,6 +3,7 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 
 #include "CoastCrewDock.h"
+#include "CoastCabCaseReview.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
 #endif
@@ -78,6 +79,11 @@ struct FCoastCrewFilm
 #if WITH_EDITOR
             if (FAssetCompilingManager::Get().GetNumRemainingAssets() > 0) return true;
 #endif
+            if (LoreCoastCabCaseReview::IsRequested())
+            {
+                LoreCoastCabCaseReview::StartFromDock(Actor);
+                return false;
+            }
             if (!LoreCoastPlayRecording::StartCrewFilm(*Actor.GetWorld()))
                 return Fail(TEXT("Could not start standalone Metal viewport and audio recorder"));
             FilmStart = FPlatformTime::Seconds();
@@ -173,7 +179,7 @@ bool LoreCoastCrewFilm::IsRequested()
 
 void LoreCoastCrewFilm::StartIfRequested(ACoastCrewDock& Dock)
 {
-    if (!IsRequested() || Dock.GetWorld()->WorldType != EWorldType::Game) return;
+    if ((!IsRequested() && !LoreCoastCabCaseReview::IsRequested()) || Dock.GetWorld()->WorldType != EWorldType::Game) return;
     if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview")))
     {
         UE_LOG(LogCoastCrewFilm, Error, TEXT("Run the public film separately from the stills pass."));

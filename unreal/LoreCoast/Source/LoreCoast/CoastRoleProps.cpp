@@ -228,6 +228,8 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
         Fold.Face(FVector(-12,Side*.2,0),FVector(12,Side*.2,0),FVector(-1.5,Side*.85,14.5),I==0?Ivory:Blue);
         Fold.Apply(Flaps[I],Palette);
     }
+    if (!Handset && !Recorder && !Bands) return;
+
 
     // A working field-recorder prop and engraved chart rest on a quay lectern.
     if (Recorder)

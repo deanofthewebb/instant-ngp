@@ -1,4 +1,5 @@
 #include "CoastCrewDock.h"
+#include "CoastCabCase.h"
 #include "CoastCrewFilm.h"
 #include "CoastFerryBench.h"
 #include "CoastDockFinish.h"
@@ -277,6 +278,11 @@ bool ACoastCrewDock::InDock() const
     return Driver.IsValid() && Driver->GetViewTarget() == this;
 }
 
+bool ACoastCrewDock::HasSix() const
+{
+    return Crew.HasFive() && ACoastCabCase::HasEarnedSix(SaveSlot);
+}
+
 bool ACoastCrewDock::CanAct(EAction Action) const
 {
     if (!Driver.IsValid() || !Crew.HasShoreCrew()) return false;
@@ -288,6 +294,7 @@ bool ACoastCrewDock::CanAct(EAction Action) const
     if (!InDock() || Travel < 1.f) return false;
     if (Action == EAction::Workshop) return Crew.IsWelcomed() && !IsQuayWorkshopOpen();
     if (IsQuayWorkshopOpen()) return false;
+    if (Action == EAction::CabCase) return Crew.HasFive();
     switch (Action)
     {
     case EAction::BoardA:
@@ -304,6 +311,11 @@ bool ACoastCrewDock::CanAct(EAction Action) const
 void ACoastCrewDock::Act(EAction Action)
 {
     if (!CanAct(Action)) return;
+    if (Action == EAction::CabCase)
+    {
+        ACoastCabCase::Open(*this, SaveSlot);
+        return;
+    }
     if (Action == EAction::Workshop || (Action == EAction::Dock && InDock() && IsQuayWorkshopOpen()))
     {
         ToggleQuay();
@@ -503,7 +515,7 @@ void ACoastCrewDock::Tick(float DeltaSeconds)
             const TPair<FKey, EAction> Keys[] = {{EKeys::One, EAction::BoardA}, {EKeys::Two, EAction::BoardB},
                 {EKeys::Three, EAction::BoardC}, {EKeys::R, EAction::Split}, {EKeys::M, EAction::Mix},
                 {EKeys::Enter, EAction::Welcome}, {EKeys::T, EAction::Restart}, {EKeys::B, EAction::Dock},
-                {EKeys::U, EAction::Workshop}};
+                {EKeys::U, EAction::Workshop}, {EKeys::G, EAction::CabCase}};
             for (const auto& Key : Keys)
             {
                 FInputKeyBinding Binding(FInputChord(Key.Key), IE_Pressed);
@@ -566,6 +578,7 @@ FText ACoastCrewDock::Label(EAction Action) const
     case EAction::Mix: return LOCTEXT("Mix", "Mix 2 + 2");
     case EAction::Welcome: return LOCTEXT("Welcome", "Welcome Five");
     case EAction::Restart: return LOCTEXT("Reboard", "Start again");
+    case EAction::CabCase: return LOCTEXT("CabStand", "Visit the cab stand");
     case EAction::Workshop: return LOCTEXT("OpenWorkshop", "Make a postcard with Five");
     case EAction::Dock: if (InDock() && IsQuayWorkshopOpen()) return LOCTEXT("BackToBerth", "Back to boarding dock");
         break;
@@ -603,7 +616,7 @@ void ACoastCrewDock::AddControls()
             ];
     };
     const auto Row = SNew(SHorizontalBox);
-    for (EAction Action : {EAction::BoardA, EAction::BoardB, EAction::BoardC, EAction::Split, EAction::Mix, EAction::Welcome, EAction::Workshop, EAction::Restart})
+    for (EAction Action : {EAction::BoardA, EAction::BoardB, EAction::BoardC, EAction::Split, EAction::Mix, EAction::Welcome, EAction::Workshop, EAction::CabCase, EAction::Restart})
         Row->AddSlot().AutoWidth()[Button(Action)];
     Panel = SNew(SSafeZone).Visibility(EVisibility::SelfHitTestInvisible).Padding(12)
         [

@@ -10,6 +10,8 @@ import unreal
 from coast_character import import_one
 from coast_group_character import import_group_studies
 from coast_dock_cast import import_dock_cast
+from coast_case_cast import import_case_cast
+from coast_seven_cast import import_seven
 from coast_audio import import_ferry_answer
 from coast_crew_portraits import import_crew_portraits
 from coast_ferry import import_ferry
@@ -245,6 +247,117 @@ def palm(material):
     publish(scalar(material, "Roughness", .66, 100), PROP.MP_ROUGHNESS)
 
 
+def import_cab():
+    project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+    destination = "/Game/Coast/Materials/Props/Cab"
+    mesh = import_source_asset(project / "SourceArt/Cab/SM_CoastCab.glb", destination, unreal.StaticMesh)
+    keep_authored_geometry(mesh)
+    bounds = mesh.get_bounding_box()
+    length = max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y)
+    if not 320 < length < 350 or abs(bounds.min.z) > 3:
+        raise RuntimeError("CAB import changed the road pivot or real dimensions.")
+    for slot in mesh.get_editor_property("static_materials"):
+        if not slot.material_interface or not slot.material_interface.get_path_name().startswith(destination + "/"):
+            raise RuntimeError("CAB imported without its authored finish.")
+    if not unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False):
+        raise RuntimeError("Could not save the CAB mesh.")
+
+    for name in ("SM_CoastCourierCase", "SM_CoastCourierLid"):
+        source = project / "SourceArt/Cab" / (name + ".glb")
+        part = import_source_asset(source, destination, unreal.StaticMesh)
+        keep_authored_geometry(part)
+        box = part.get_bounding_box()
+        spans = (box.max.x - box.min.x, box.max.y - box.min.y)
+        if not (99 < max(spans) < 106 and 43 < min(spans) < 53):
+            raise RuntimeError(f"Incorrect courier case dimensions for {name}: {spans}")
+        if not unreal.EditorAssetLibrary.save_loaded_asset(part, only_if_is_dirty=False):
+            raise RuntimeError(f"Could not save {name}")
+
+
+def prepare_scanner_glass(archive):
+    name = "M_CoastScannerGlass"
+    assets = unreal.EditorAssetLibrary
+    material = assets.load_asset(archive + "/" + name) if assets.does_asset_exist(archive + "/" + name) else None
+    if material is None:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, archive, unreal.Material, unreal.MaterialFactoryNew())
+    old = list(GRAPH.get_material_expressions(material))
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property("two_sided", True)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    uv = node(material, unreal.MaterialExpressionTextureCoordinate, -760, -220)
+    # The actual UV surface, brass mount and the moving player's camera share one pivot.
+    sweep = expression(material, "A line of light on the sightglass", OUTPUT.CMOT_FLOAT1,
+        "float d=UV.x+.15*(UV.y-.5)-Position; return exp(-95.*abs(d))+.28*exp(-17.*abs(d));",
+        [("UV", uv, ""), ("Position", scalar(material, "Sweep", -2., 130), "")], -420, -160)
+    etched = expression(material, "Etched two-window ferry", OUTPUT.CMOT_FLOAT1, """
+        struct Line { float Distance(float2 P,float2 A,float2 B) {
+          float2 V=B-A; return length(P-(A+V*saturate(dot(P-A,V)/dot(V,V)))); } } pen;
+        float2 P=float2((UV.x-.36)*2.9,UV.y-.50);
+        float D=min(pen.Distance(P,float2(-.24,.03),float2(.24,.03)),pen.Distance(P,float2(-.24,.03),float2(-.14,-.09)));
+        D=min(D,pen.Distance(P,float2(-.14,-.09),float2(.12,-.09)));
+        D=min(D,pen.Distance(P,float2(.12,-.09),float2(.24,.03)));
+        D=min(D,pen.Distance(P,float2(-.10,.04),float2(.00,.20)));
+        D=min(D,pen.Distance(P,float2(.00,.20),float2(.11,.04)));
+        return Matched*(1.-smoothstep(.006,.017,D));
+        """, [("UV", uv, ""), ("Matched", scalar(material, "FerryMatch", 0., 260), "")], -420, 70)
+    pins = [("UV",uv,""),("Scan",sweep,""),("Figure",etched,"")]
+    color = expression(material, "Blue optical glass", OUTPUT.CMOT_FLOAT3,
+        "return float3(.035,.24,.30)+Scan*float3(.80,1.12,1.18)+Figure*float3(.35,.72,.62);",
+        pins, -80, -90)
+    alpha = expression(material, "Transmission and polished edge", OUTPUT.CMOT_FLOAT1,
+        "return saturate(.13+.16*pow(abs(2.*UV.y-1.),3.)+.55*Scan+.42*Figure);",
+        pins, -80, 140)
+    publish(color, PROP.MP_EMISSIVE_COLOR)
+    publish(alpha, PROP.MP_OPACITY)
+    for previous in reversed(old):
+        GRAPH.delete_material_expression(material, previous)
+    if GRAPH.recompile_material(material) or not assets.save_loaded_asset(material, only_if_is_dirty=False):
+        raise RuntimeError("Could not prepare the moving optical glass")
+
+
+def import_map_room():
+    project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+    archive = DIRECTORY + "/Props/MapRoom"
+    paper = import_source_asset(project / "SourceArt/MapRoom/T_CoastHarborChart.png", archive, unreal.Texture2D)
+    paper.set_editor_property("address_x", unreal.TextureAddress.TA_CLAMP)
+    paper.set_editor_property("address_y", unreal.TextureAddress.TA_CLAMP)
+    unreal.EditorAssetLibrary.save_loaded_asset(paper)
+    name = "M_CoastChartPrint"
+    path = f"{archive}/{name}"
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        material = unreal.EditorAssetLibrary.load_asset(path)
+    else:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, archive, unreal.Material, unreal.MaterialFactoryNew())
+    old_nodes = list(GRAPH.get_material_expressions(material))
+    center = node(material, unreal.MaterialExpressionVectorParameter, -1000, 140, parameter_name="CenterCm")
+    right = node(material, unreal.MaterialExpressionVectorParameter, -1000, 330, parameter_name="ChartXAxis")
+    coords = expression(material, "Register the two lights to the printed linen", OUTPUT.CMOT_FLOAT2,
+                         "float3 P = WorldCm - CenterCm; return float2(.5-dot(P, Axis)/205., .5-P.z/104.);",
+                         [("WorldCm", terminal_position(material, -1000, -70), ""), ("CenterCm", center, ""),
+                          ("Axis", right, "")], -520, 0)
+    sample = node(material, unreal.MaterialExpressionTextureSample, -230, -80, texture=paper,
+                  sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    connect(coords, "", sample, "UVs")
+    publish(sample, PROP.MP_BASE_COLOR, "RGB")
+    # A small amount of light transmitted through the print only when Seven's lantern is lit.
+    fill = node(material, unreal.MaterialExpressionMultiply, 60, 90)
+    connect(sample, "RGB", fill, "A")
+    connect(scalar(material, "TheatreFill", 0., 390), "", fill, "B")
+    publish(fill, PROP.MP_EMISSIVE_COLOR)
+    publish(scalar(material, "Roughness", .94, 180), PROP.MP_ROUGHNESS)
+    for previous in reversed(old_nodes):
+        GRAPH.delete_material_expression(material, previous)
+    if GRAPH.recompile_material(material) or not unreal.EditorAssetLibrary.save_loaded_asset(material, only_if_is_dirty=False):
+        raise RuntimeError("Could not prepare the harbor chart")
+    prepare_scanner_glass(archive)
+    for name in ("SM_CoastChartRoom", "SM_CoastChartReader", "SM_CoastScannerGlass"):
+        mesh = import_source_asset(project / "SourceArt/MapRoom" / (name + ".glb"),
+                                   DIRECTORY + "/Props/MapRoom", unreal.StaticMesh)
+        keep_authored_geometry(mesh)
+        if not unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False):
+            raise RuntimeError(f"Could not save chart-room geometry {name}")
+
+
 def import_palm():
     destination = f"{DIRECTORY}/Props"
     name = "SM_CoastPalm"
@@ -310,9 +423,17 @@ def build():
         unreal.log(f"Lore Coast material prepared: {path}")
     import_palm()
     import_ferry()
+    import_cab()
+    import_map_room()
+    from coast_eight_optics import build as import_courtyard_optics
+    import_courtyard_optics()
     import_one()
     import_group_studies()
     import_dock_cast()
+    import_case_cast()
+    import_seven()
+    from coast_canopy_cast import import_canopy_cast
+    import_canopy_cast()
     import_ferry_answer()
     import_crew_portraits()
     if "-lorecoastexplorer" in unreal.SystemLibrary.get_command_line().lower().split():

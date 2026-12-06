@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CoastRoleProgress.h"
+#include "CoastBobMotion.h"
 #include "GameFramework/Actor.h"
 #include "CoastRoleSession.generated.h"
 
@@ -60,6 +61,7 @@ private:
     void BeginPortrait(ECoastSibling Role, bool HoldForReview, double ReturnBy);
     void UpdatePortrait();
     void FinishPortrait();
+    void TurnTowardFerry(double Age);
     void BindPortraitReview();
     bool PoseWithRecorder(UCoastExplorerComponent& Performer, const FVector& ScreenRight);
     bool InPortrait() const { return PortraitView.IsValid(); }
@@ -85,6 +87,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> PortraitBounce;
     TWeakObjectPtr<AActor> PortraitView;
     FTransform PreviousLens, PreviousBoat;
+    FCoastBobMotion PortraitBob;
+    FTransform ListeningHead, ListeningHeadParent;
+    double LastListeningAge = 0.;
     FVector PortraitEye, PortraitAim, PortraitForward;
     float PreviousFOV = 0.f;
     double PortraitStarted = 0., PortraitDeadline = 0., HandoffStarted = 0.;

@@ -1,5 +1,6 @@
 #include "CoastRoleSession.h"
 #include "CoastCrewFilm.h"
+#include "CoastCabCaseReview.h"
 #include "CoastLanternFilm.h"
 #include "CoastCameraReview.h"
 #include "CoastSaveSlot.h"
@@ -120,7 +121,7 @@ ACoastRoleSession::ACoastRoleSession()
 bool ACoastRoleSession::ShouldStart(const UWorld& World)
 {
     const TCHAR* Cmd = FCommandLine::Get();
-    return World.GetNetMode() != NM_DedicatedServer && !LoreCoastCrewFilm::IsRequested() && !LoreCoastLanternFilm::IsRequested() &&
+    return World.GetNetMode() != NM_DedicatedServer && !LoreCoastCrewFilm::IsRequested() && !LoreCoastLanternFilm::IsRequested() && !LoreCoastCabCaseReview::IsRequested() &&
         !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastCrewReview")) && !FParse::Param(Cmd, TEXT("LoreCoastRecord"));
 }
@@ -186,7 +187,11 @@ bool ACoastRoleSession::AtMission() const
 }
 
 bool ACoastRoleSession::EarnedFive() const { return Dock.IsValid() && Dock->HasFive(); }
-bool ACoastRoleSession::DuringCut() const { return Player.IsValid() && Player->IsFerryAnswerPlaying(); }
+bool ACoastRoleSession::DuringCut() const
+{
+    const auto* View = Driver.IsValid() ? Driver->GetViewTarget() : nullptr;
+    return (Player.IsValid() && Player->IsFerryAnswerPlaying()) || (View && View->ActorHasTag(TEXT("CoastExcursion")));
+}
 
 bool ACoastRoleSession::CanOpenCrewAlbum() const
 {
@@ -470,7 +475,7 @@ void ACoastRoleSession::EndPlay(const EEndPlayReason::Type Reason)
 
 void ACoastRoleSession::Stay()
 {
-    if (InPortrait() || !Story.Offered) return;
+    if (InPortrait() || DuringCut() || !Story.Offered) return;
     Story.Offered = false;
     SpeechLeft = 0.f;
     SaveProgress();
@@ -488,6 +493,7 @@ void ACoastRoleSession::Revisit()
 void ACoastRoleSession::RememberPlace()
 {
     if (InPortrait() || HandoffLeft > 0.f || !HasMetSibling() || !Player.IsValid() || !Driver.IsValid()) return;
+    if (const AActor* View = Driver->GetViewTarget(); View && View->ActorHasTag(TEXT("CoastExcursion"))) return;
     const FVector Feet = Player->GetActorLocation();
     const FVector Other = Companion->GetComponentLocation();
     const bool InDock = Dock.IsValid() && Driver->GetViewTarget() == Dock.Get();

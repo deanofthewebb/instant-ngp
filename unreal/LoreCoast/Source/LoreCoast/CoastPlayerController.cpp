@@ -1,4 +1,6 @@
 #include "CoastPlayerController.h"
+#include "CoastMapRoom.h"
+#include "CoastEightCourtyard.h"
 
 #include "CoastNumberEncounter.h"
 #include "CoastCrewDock.h"
@@ -390,7 +392,7 @@ bool ACoastPlayerController::CanOpenCrewAlbum()
         if (FirstDock) AlbumDock = *FirstDock;
     }
     // The role session knows the opening selector, handoff and ferry cut. The
-    // dock owns progression; the album only reads its two durable crew flags.
+    // dock and its paper case own the player's earned crew.
     return AlbumRole.IsValid() && AlbumRole->CanOpenCrewAlbum() && AlbumDock.IsValid();
 }
 
@@ -456,11 +458,15 @@ void ACoastPlayerController::OpenCrewAlbum()
     SetIgnoreLookInput(true);
     bAlbumInputSuppressed = true;
 
-    // No progression copies or writes: this snapshot comes from the same dock
-    // flags used by the story, including Five after a formation is restarted.
+    bool AtSevenTheatre=false, HasSeven=false;
+    ACoastMapRoom::SevenAlbumState(GetWorld(),AtSevenTheatre,HasSeven);
     CrewAlbum = SNew(SCoastCrewAlbum)
         .HasShoreCrew(AlbumDock->HasShoreCrew())
         .HasFive(AlbumDock->HasFive())
+        .HasSix(AlbumDock->HasSix())
+        .AtSevenTheatre(AtSevenTheatre)
+        .HasSeven(HasSeven)
+        .HasEight(HasSeven && ACoastEightCourtyard::HasSavedShade())
         .OnClosed(FSimpleDelegate::CreateUObject(this, &ACoastPlayerController::CloseCrewAlbum));
     Viewport->AddViewportWidgetContent(CrewAlbum.ToSharedRef(), 100);
     bShowMouseCursor = true;

@@ -16,6 +16,11 @@ inline FString CoastSaveSlot(const TCHAR* Base)
         static const FString LanternRun = FGuid::NewGuid().ToString(EGuidFormats::Digits);
         return FString(Base) + TEXT("_LanternQA_") + LanternRun;
     }
+    if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCabReview")))
+    {
+        static const FString CabRun = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        return FString(Base) + TEXT("_CabQA_") + CabRun;
+    }
     FString CameraLead;
     if (FParse::Value(FCommandLine::Get(), TEXT("LoreCoastCameraLead="), CameraLead))
     {

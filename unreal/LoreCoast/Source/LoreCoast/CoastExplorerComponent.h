@@ -17,6 +17,7 @@ public:
     static FString RoleDataDirectory();
     bool LoadRole(FName RoleKey);
     void MoveBy(const FVector2D& WorldDelta);
+    FName ActiveRoleKey() const { return LoadedRole; }
     bool HasRole() const { return Walk != nullptr; }
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
 private:

@@ -23,6 +23,7 @@ class LORECOAST_API ACoastCrewDock : public AActor
 public:
     ACoastCrewDock();
     bool HasFive() const { return Crew.HasFive(); }
+    bool HasSix() const;
     bool IsQuayWorkshopOpen() const { return Quay.AtBench && Crew.IsWelcomed(); }
     bool IsQuayChanging() const { return IsQuayWorkshopOpen() && QuayTravel < 1.f; }
     void SuspendQuay();
@@ -35,9 +36,10 @@ private:
     friend struct FCoastAlbumReview;
     friend struct FCoastCrewReview;
     friend struct FCoastCrewFilm;
+    friend struct FCoastCabCaseReview;
     FString SaveSlot = TEXT("LoreCoastCrew01");
     bool bLoadedCrewSlot = false;
-    enum class EAction { BoardA, BoardB, BoardC, Split, Mix, Welcome, Restart, Dock, Workshop };
+    enum class EAction { BoardA, BoardB, BoardC, Split, Mix, Welcome, Restart, Dock, Workshop, CabCase };
     bool InDock() const;
     bool CanAct(EAction Action) const;
     void Act(EAction Action);

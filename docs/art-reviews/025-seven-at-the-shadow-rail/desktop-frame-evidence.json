@@ -1,0 +1,88 @@
+{
+  "take_id": "20261206-070726-A56B32E89941DFAD520647B797EB2709",
+  "renderer": "Mac Metal SM6",
+  "widths_cm": {
+    "3": 66.43,
+    "2": 87.12,
+    "1": 126.53,
+    "4": 53.68,
+    "5": 45.03
+  },
+  "chosen": [
+    {
+      "label": "Seven",
+      "intended": 105.369574,
+      "seconds": 105.409473,
+      "file": "frame-01330.jpg",
+      "sha256": "a34ddfd33a5247a55e0f181967b19f329011e3753a818a248bd2127af8c2d717"
+    },
+    {
+      "label": "Five and Two",
+      "intended": 109.33238300000001,
+      "seconds": 109.349587,
+      "file": "frame-01377.jpg",
+      "sha256": "a2b3f8398a74edb7807dda1989a781f201b04baa71825e57cbffa611f7f59153"
+    },
+    {
+      "label": "Stop 1",
+      "intended": 110.96023199999999,
+      "seconds": 110.975004,
+      "file": "frame-01399.jpg",
+      "sha256": "3593c25e154622502d5d28fae35f2cbc5f6b2bee5aee6a5b4ed535ad8f0d21d3"
+    },
+    {
+      "label": "Stop 2",
+      "intended": 111.78250899999999,
+      "seconds": 111.7851,
+      "file": "frame-01410.jpg",
+      "sha256": "3417016f8391c4fe9e46d0d2526240655667c37ad1da7424526f1d37b32621cc"
+    },
+    {
+      "label": "Stop 3",
+      "intended": 112.56076999999999,
+      "seconds": 112.535812,
+      "file": "frame-01420.jpg",
+      "sha256": "36a471ac68f8e69886db120906f6d8880c77b0fb47b9c25ac2ea72cc40ab6367"
+    },
+    {
+      "label": "Stop 4",
+      "intended": 113.322919,
+      "seconds": 113.336473,
+      "file": "frame-01431.jpg",
+      "sha256": "6c35ff5f664dcd4939706cacc0ef272cd0b7933c5e55a53c177c821efbd83fe0"
+    },
+    {
+      "label": "Stop 5",
+      "intended": 114.150342,
+      "seconds": 114.140769,
+      "file": "frame-01441.jpg",
+      "sha256": "f5bccdc266174d7149a59dfdc634346d7903d89ec2fae478dc8a0fa6d9e59663"
+    },
+    {
+      "label": "Recalled outline",
+      "intended": 119.76828400000001,
+      "seconds": 119.780892,
+      "file": "frame-01511.jpg",
+      "sha256": "609478d797f3939d41613c06925f2cbdc7f7f3906aec93d4d8d3ab68acdc185e"
+    },
+    {
+      "label": "Harbor chart",
+      "intended": 120.29410100000001,
+      "seconds": 120.272592,
+      "file": "frame-01517.jpg",
+      "sha256": "8af1302528d838d9046406d4600a261a50b869c9edda41b9ee06226fce17e06c"
+    }
+  ],
+  "verified_favorite": 4,
+  "lane": [
+    104.723251,
+    120.364101
+  ],
+  "size": [
+    1024,
+    768
+  ],
+  "audio": "silent excerpt, full raw audio exceeded the sync tolerance",
+  "audio_clock_s": 120.364115,
+  "wave_s": 120.064
+}

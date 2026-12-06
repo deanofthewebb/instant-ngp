@@ -1,5 +1,7 @@
 #include "../Source/LoreCoast/CoastAlbumProgress.h"
+#include "../Source/LoreCoast/CoastCabPacking.h"
 #include "../Source/LoreCoast/CoastCrewPuzzle.h"
+#include "../Source/LoreCoast/CoastSevenPuzzle.h"
 #include <cassert>
 #include <iostream>
 #include <set>
@@ -7,15 +9,15 @@
 using State = ECoastAlbumEntryState;
 using Crew = FCoastCrewPuzzle;
 
-static std::set<int> ReadAlbum(const Crew& Progress)
+static std::set<int> ReadAlbum(const Crew& Progress, bool EarnedSix = false, bool AtTheatre = false, bool EarnedSeven = false, bool EarnedEight = false)
 {
     const auto Before = Progress.Encode();
     std::set<int> Owned;
     for (int Number = 1; Number <= 100; ++Number)
     {
-        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive());
+        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive(), EarnedSix, AtTheatre, EarnedSeven, EarnedEight);
         if (Entry == State::InCrew) Owned.insert(Number);
-        if (Number > 5) assert(Entry == State::Story);
+        if (Number > 8 || (Number==8 && !EarnedSeven) || (Number == 7 && !AtTheatre)) assert(Entry == State::Story);
         if (Number == 4) assert(Entry != State::InCrew && Entry != State::AtTheFerry);
     }
     assert(Progress.Encode() == Before);
@@ -99,6 +101,42 @@ int main()
     assert(Reopened.Encode() == Good);
     assert(ReadAlbum(Reopened) == (std::set<int>{1, 2, 3, 5}));
 
+    FCoastCabPacking Case;
+    using A = FCoastCabPacking::EAction;
+    assert(CoastAlbumEntryState(6,false,false,true)==State::Story);
+    assert(CoastAlbumEntryState(6,true,true)==State::AtTheCabStand);
+    for (auto I : {A::InviteB,A::InviteC,A::InviteA,A::FormCab,A::Join,A::Lift,A::Split,A::Brace})
+    {
+        assert(Case.Apply(I));
+        assert(ReadAlbum(Reopened, Case.EarnedSix)==(std::set<int>{1,2,3,5}));
+    }
+    assert(Case.Apply(A::Clip) && Case.EarnedSix);
+    assert(Case.Apply(A::Unclip));
+    FCoastCabPacking ReloadedCase;
+    assert(FCoastCabPacking::Decode(Case.Encode(),ReloadedCase));
+    assert(ReadAlbum(Reopened,ReloadedCase.EarnedSix)==(std::set<int>{1,2,3,5,6}));
+
+    assert(CoastAlbumEntryState(7,true,true,true,false,true)==State::Story);
+    assert(CoastAlbumEntryState(7,true,true,false,true,true)==State::Story);
+    assert(CoastAlbumEntryState(7,true,true,true,true,false)==State::AtTheTheatre);
+    FCoastSevenPuzzle Theatre;
+    using T=FCoastSevenPuzzle::EAction;
+    for (T Action : {T::Begin,T::Regroup,T::BraceFeet,T::HoldRail,T::TowardLamp,T::TowardLamp})
+        assert(Theatre.Use(Action,3));
+    for (int I=0;I<5;++I)
+    {
+        assert(Theatre.Observe(FCoastSevenPuzzle::ShadowWidth(I)));
+        if (I<4) assert(Theatre.Use(T::TowardScreen,3));
+    }
+    assert(ReadAlbum(Reopened,true,true,Theatre.Favorite>=0).count(7)==0);
+    assert(Theatre.Use(T::KeepOutline,3) && Theatre.Use(T::Regroup,3));
+    FCoastSevenPuzzle Restored;
+    assert(FCoastSevenPuzzle::Decode(Theatre.Encode(),Restored));
+    assert(ReadAlbum(Reopened,true,true,Restored.Favorite>=0)==(std::set<int>{1,2,3,5,6,7}));
+
+    assert(CoastAlbumEntryState(8,true,true,true,true,true,false)==State::AtTheCourtyard);
+    assert(CoastAlbumEntryState(8,true,true,true,true,false,true)==State::Story);
+    assert(ReadAlbum(Reopened,true,true,true,true)==(std::set<int>{1,2,3,5,6,7,8}));
     std::set<Crew::FRecord> Seen;
     Explore(Fresh, Seen);
     assert(Seen.size() > 20);
