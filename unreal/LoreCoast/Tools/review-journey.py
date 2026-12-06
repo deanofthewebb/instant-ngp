@@ -4,7 +4,7 @@
 The game starts from a fresh save in a temporary project root whose Content, Source and
 Binaries link to this project. It boards the cab with Five's packed case, drives both roads,
 walks the lookout, opens the map room, plays Seven's rail and then each later chapter up to
---through. The take's action log, verdict, game audio and a sample of frames are copied to
+--through. The take's action log, frame times, verdict, game audio and a sample of frames are copied to
 OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-only` first
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
@@ -126,7 +126,7 @@ def main():
                 time.sleep(1)
                 take = takes[0]
                 verdict = 'complete' if (take/'COMPLETE.txt').exists() else 'failed'
-                for name in ('actions.csv', 'COMPLETE.txt', 'FAILED.txt', 'game-audio.wav'):
+                for name in ('actions.csv', 'frames.csv', 'COMPLETE.txt', 'FAILED.txt', 'game-audio.wav'):
                     if (take/name).exists():
                         shutil.copy(take/name, out/name)
                 frames = sorted(take.glob('frame-*.jpg'))
