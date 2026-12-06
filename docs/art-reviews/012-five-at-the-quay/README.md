@@ -43,3 +43,26 @@ The checks covered 21 live frames, both boarding orders, the moving glove, the t
 ![The reloaded workshop with both keepsakes and the edited draft](restored-workshop.jpg)
 
 This frame verifies that the game restored both keepsakes. “Preparing Shaders (9)” is visible over the cabin, and the cloth and seats show temporary checker materials. The state restored before the artwork had finished loading.
+
+
+## Five’s rounded glove in motion
+
+[Watch the two-second, side-by-side dock wave](five-glove-waves-compared.mp4). The left take uses the original glove. The right take uses the revised sculpt. Both ran in the standalone Mac Metal game with the same camera, light and cuff animation. The silent comparison aligns the two recorded cuff-motion events and crops the same region of the 1280 × 960 image at native size. Each captured frame stays on screen until the next sample.
+
+![Original and revised hands during the same cuff gesture](five-glove-cuff-comparison.jpg)
+
+The revised thumb leaves a strip of sky between the glove and Five’s cheek throughout the wave. The fingers have round ends and their gaps open far enough to count all five digits as the palm turns. The wrist stays planted and the star remains visible. At full dock distance the gap beside the thumb and the palm star carry the gesture. All of the fingers move together from the cuff, so the wave still has a stiff finish.
+
+[Watch Five’s full dock greeting and both postcards](five-rounded-glove-dock.mp4). This second take keeps all 163 presented frames on their original timestamps across 21.672 seconds. The median recorded frame interval was 91 ms and the longest hold was 1.26 seconds. The video shows this hitch. The focused comparison above uses the first take.
+
+The Mac audio mixer ran 0.49 seconds short during the second capture. For this cut, the ten recorded postcard pulses were placed on their logged game events. The same take’s recorded ferry reply follows the completion cue with the source horn’s 40 ms lead-in. The edit adjusts the digital silence between sounds. All 158,154 nonzero stereo PCM frames matched the original samples in order before AAC encoding.
+
+![Three tilts toward the bench where Two is already seated](three-turns-onto-the-bench.jpg)
+
+This frame comes from the continuous revised-glove take. Two is seated while Three pivots into the last three berths. The independently recorded end poses below show the reverse order as well. The gaps within each friend have closed, with space between friends to make the two groups legible.
+
+![Two and Three on adjacent berths in both boarding orders](ferry-both-boarding-orders.jpg)
+
+![The reopened workshop after its materials finish loading](restored-workshop-materials-ready.jpg)
+
+In this warmed capture the paper, wood and blue cells have resolved. Both keepsakes and the edited draft survived reopening. The lit underside of the paper ferry is close in value to the screen at this distance. The dark sill separates its lower edge.
