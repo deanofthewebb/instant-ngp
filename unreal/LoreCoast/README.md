@@ -114,6 +114,15 @@ It opens a live Metal window, walks the camera to the concourse, and uses the ga
 2. At the lantern, record the continuous sequence of joining, reaching, splitting, placing and switching groups. Hold the same camera angle through the transforms. Capture a still showing the hand and lever at contact and one showing both occupied stations.
 3. Use macOS Screenshot on the live game window or iPad screen recording on the physical device. Record the Git revision, actual device, resolution, renderer and input. Inspect the signal against the harbor, all three cell boundaries, the landing of each group and whether the HUD covers a foot or station. Record the owner's decision with the game frames.
 
+### The scripted coastal journey
+
+```bash
+bash Tools/play-mac.sh --prepare-only
+python3 Tools/review-journey.py /tmp/lore-journey --through ten
+```
+
+A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench and Ten's duet windows. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. Run one review at a time: each game uses several gigabytes of memory.
+
 ## Package a development build for iPad
 
 Install the `iOS` target platform in the Unreal Engine 5.8 Mac install options. With the device registered to the development team and Xcode signing available, run this from the project directory.
