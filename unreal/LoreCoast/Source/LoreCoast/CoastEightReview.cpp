@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastNineBench.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 void ACoastEightCourtyard::Review(float Dt)
 {
@@ -26,7 +29,15 @@ void ACoastEightCourtyard::Review(float Dt)
     {
         UE_LOG(LogTemp,Display,TEXT("Eight courtyard review %s beats=%d kept=%d/%d depths=%.2f/%.2f completeArt=%d"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,Puzzle.Kept[0],Puzzle.Kept[1],Depth[0],Depth[1],int(bArt));
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Nine's listening bench.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastNineReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastNineBench::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>4.8f) {Finish(false);return;}
     if (ReviewTime<.88f) return;

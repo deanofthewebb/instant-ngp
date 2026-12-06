@@ -9,12 +9,13 @@ enum class ECoastAlbumEntryState
     InCrew,
     AtTheCabStand,
     AtTheTheatre,
-    AtTheCourtyard
+    AtTheCourtyard,
+    AtTheBench
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
-    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false) noexcept
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -28,5 +29,8 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
         return bHasSeven ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheTheatre;
     if (Number == 8 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven)
         return bHasEight ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheCourtyard;
+    // Nine waits at the listening bench once Seven has joined; the courtyard is optional.
+    if (Number == 9 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven)
+        return bHasNine ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheBench;
     return ECoastAlbumEntryState::Story;
 }

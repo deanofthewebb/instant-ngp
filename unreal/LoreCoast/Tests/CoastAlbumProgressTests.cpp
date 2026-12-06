@@ -9,15 +9,15 @@
 using State = ECoastAlbumEntryState;
 using Crew = FCoastCrewPuzzle;
 
-static std::set<int> ReadAlbum(const Crew& Progress, bool EarnedSix = false, bool AtTheatre = false, bool EarnedSeven = false, bool EarnedEight = false)
+static std::set<int> ReadAlbum(const Crew& Progress, bool EarnedSix = false, bool AtTheatre = false, bool EarnedSeven = false, bool EarnedEight = false, bool EarnedNine = false)
 {
     const auto Before = Progress.Encode();
     std::set<int> Owned;
     for (int Number = 1; Number <= 100; ++Number)
     {
-        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive(), EarnedSix, AtTheatre, EarnedSeven, EarnedEight);
+        const State Entry = CoastAlbumEntryState(Number, Progress.HasShoreCrew(), Progress.HasFive(), EarnedSix, AtTheatre, EarnedSeven, EarnedEight, EarnedNine);
         if (Entry == State::InCrew) Owned.insert(Number);
-        if (Number > 8 || (Number==8 && !EarnedSeven) || (Number == 7 && !AtTheatre)) assert(Entry == State::Story);
+        if (Number > 9 || (Number >= 8 && !EarnedSeven) || (Number == 7 && !AtTheatre)) assert(Entry == State::Story);
         if (Number == 4) assert(Entry != State::InCrew && Entry != State::AtTheFerry);
     }
     assert(Progress.Encode() == Before);
@@ -137,6 +137,11 @@ int main()
     assert(CoastAlbumEntryState(8,true,true,true,true,true,false)==State::AtTheCourtyard);
     assert(CoastAlbumEntryState(8,true,true,true,true,false,true)==State::Story);
     assert(ReadAlbum(Reopened,true,true,true,true)==(std::set<int>{1,2,3,5,6,7,8}));
+    // Nine joins with a kept phrase whether or not the courtyard shade was kept.
+    assert(CoastAlbumEntryState(9,true,true,true,true,true,false,false)==State::AtTheBench);
+    assert(CoastAlbumEntryState(9,true,true,true,true,false,true,true)==State::Story);
+    assert(ReadAlbum(Reopened,true,true,true,false,true)==(std::set<int>{1,2,3,5,6,7,9}));
+    assert(ReadAlbum(Reopened,true,true,true,true,true)==(std::set<int>{1,2,3,5,6,7,8,9}));
     std::set<Crew::FRecord> Seen;
     Explore(Fresh, Seen);
     assert(Seen.size() > 20);

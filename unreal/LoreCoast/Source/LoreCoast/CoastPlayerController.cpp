@@ -1,6 +1,7 @@
 #include "CoastPlayerController.h"
 #include "CoastMapRoom.h"
 #include "CoastEightCourtyard.h"
+#include "CoastNineBench.h"
 
 #include "CoastNumberEncounter.h"
 #include "CoastCrewDock.h"
@@ -467,6 +468,7 @@ void ACoastPlayerController::OpenCrewAlbum()
         .AtSevenTheatre(AtSevenTheatre)
         .HasSeven(HasSeven)
         .HasEight(HasSeven && ACoastEightCourtyard::HasSavedShade())
+        .HasNine(HasSeven && ACoastNineBench::HasSavedPhrase())
         .OnClosed(FSimpleDelegate::CreateUObject(this, &ACoastPlayerController::CloseCrewAlbum));
     Viewport->AddViewportWidgetContent(CrewAlbum.ToSharedRef(), 100);
     bShowMouseCursor = true;

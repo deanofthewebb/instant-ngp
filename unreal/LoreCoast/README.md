@@ -36,6 +36,12 @@ At the parked lookout, choose **Step out** (F). Walk with W/A/S/D or drag the le
 
 The navigator aims the field recorder at the light until the low bell and its higher answer register on the meter. The explorer lines up the cabin window through the cutouts in the folded paper ferry. Public first-person play offers both instruments. Tap the prompt (E) to keep the call or the view, or choose **Put away** (F). Walk back to A’s passenger door, choose **Get back in A’s cab**, then **Keep driving**. **Back to ferry case** saves your walking position for a later visit.
 
+## Nine’s listening bench
+
+After Seven’s kept outline opens the courtyard, the map room also offers **9 · Visit Nine’s listening bench**. Nine is a three-by-three square. **J** splits Nine into Four, the upper square, and Five, the L of the other five cells: a square grows into the next square by an odd number, 4 + 5 = 9. **5** lays Five along the phrase tray, one cell behind each of its five cups. **4** sends Four to the four-spoke pulse wheel.
+
+Choose a slot with **A/D**, the arrows or **◀ Slot / Slot ▶**. Place a rope knock (**K**), a water slap (**W**), the ferry’s reply (**F**) or a rest (**X**). A phrase is complete with all three sounds and at least one rest between two sounds. **L** plays it: Four turns the wheel through four counted pulses, then Five plays the five slots. After listening, **P** keeps the phrase. **J** rejoins Nine, who plays all nine beats on the pulse strip and closes with a chime. The kept phrase stays on the tray when you return. **B** goes back to the map room.
+
 ## Play either sibling’s opening
 
 Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)
