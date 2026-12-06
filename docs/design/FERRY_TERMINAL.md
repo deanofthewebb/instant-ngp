@@ -6,11 +6,19 @@
 
 Build **one believable coastal ferry terminal**, approached through a short shaded waterfront street. A broad, low concrete canopy frames the sea; a taller glazed stair tower and a slender shore lantern break its silhouette. Visitors should understand where to enter, where the water is, and what they can touch before reading a quest label. The palette is warm limestone, muted terracotta, blue-green painted metal and deep coastal water. Color comes from materials and reflected surroundings, not a uniform pastel wash.
 
-The first slice is approximately **44 × 64 m of accessible ground**, with a 24 × 18 m concourse and a 12 × 10 m encounter apron. These are proposed production dimensions. Author a single compelling route and its side pockets before adding streets. A distant ferry, harbor silhouettes and layered shoreline supply depth; they are scenery, not a claim of a playable city. Use GTA VI's coastal atmosphere and observed environmental detail, and LEGO Worlds' readable, tactile play. Do not reproduce either game's map or assets.
+The first slice is approximately **44 × 64 m of accessible ground**, with a 24 × 18 m concourse and a 12 × 10 m encounter apron. These are proposed production dimensions. Author a single compelling route and its side pockets before adding streets. A distant ferry, harbor silhouettes and layered shoreline supply depth; they are scenery, not a claim of a playable city. Use GTA VI's coastal atmosphere and environmental detail as inspiration, and LEGO Worlds' readable, tactile play. Do not reproduce either game's map or assets.
+
+## Generated concept target
+
+![Generated ferry-terminal concept; not Unreal gameplay, an iOS preview or a physical-device frame.](concept/terminal.jpg)
+
+**GENERATED CONCEPT ONLY — not rendered gameplay, a verified architectural reference or evidence of iPad performance.** Created with the image-generation tool on December 5, 2026 (America/Los_Angeles); stored as a 1672 × 941 JPEG, approximately 430 KiB. No external reference image was supplied. The brief requested an original coastal terminal, readable three-quarter-front One, accessible approach at left, boarding ramp at right, localized wet paving, warm light/cool shade, and a physical shore lantern.
+
+Use this image to discuss canopy silhouette, navigable depth, differentiated materials and a quiet human-scale setting. The character is a generated approximation, not approved canonical art; the floating numeral was omitted for this text-free concept. Validate character proportions against official references and resolve ramp grades, dock connections and control reach in the Unreal blockout. This image does not replace the three playable-camera reviews below. Only the owner can approve its aesthetic direction.
 
 ## Reference board and evidence status
 
-This is a **text art-direction board**, not a board of inspected photographs. All primary-page requests below were blocked by the cloud proxy before content retrieval (CONNECT 403); no image, episode frame or renderer feature table was inspected in this pass. Links identify reference destinations, not verified observations. Local must attach source/timestamp metadata to the actual captures it reviews.
+The board below records **authored direction and source status**, not inspected reference photographs. All primary-page requests below were blocked by the cloud proxy before content retrieval (CONNECT 403); no source image, episode frame or renderer feature table was inspected in this pass. Links identify reference destinations, not verified observations. Local must attach source/timestamp metadata to the actual captures it reviews.
 
 | Board tile | Reference / status | What the art direction asks for |
 | --- | --- | --- |
