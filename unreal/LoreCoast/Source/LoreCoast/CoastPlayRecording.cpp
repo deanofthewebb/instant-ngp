@@ -156,7 +156,11 @@ struct FPlayRecording
             AudioStart >= 0 ? TEXT("continuous game master output; see game-audio.wav") : TEXT("silent"),
             Requested, Samples.Num());
         if (bCameraReview && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastProfileArc")))
+        {
             Result += TEXT("portrait_camera=staged profile orbit\n");
+            if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastOtherProfile")))
+                Result += TEXT("portrait_side=opposite\n");
+        }
         const FString Marker = Directory / (bFailed ? TEXT("FAILED.txt") : TEXT("COMPLETE.txt"));
         if (FFileHelper::SaveStringToFile(Result, *Marker, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
         {

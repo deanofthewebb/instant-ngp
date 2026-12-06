@@ -249,7 +249,8 @@ void ACoastRoleSession::UpdatePortrait()
         const FVector Pivot = StagedPerformer->GetComponentLocation();
         const FVector Offset = Eye - Pivot;
         const double Angle = PortraitRole == ECoastSibling::Navigator ? -100. : -72.;
-        Eye = Pivot + Offset.RotateAngleAxis(Angle * Turn, FVector::UpVector);
+        const bool bOppositeSide = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastOtherProfile"));
+        Eye = Pivot + Offset.RotateAngleAxis((bOppositeSide ? -Angle : Angle) * Turn, FVector::UpVector);
         Aim = FMath::Lerp(Aim, FVector(Pivot.X, Pivot.Y, Aim.Z + Offset.Z * .065), Turn);
     }
 #endif
