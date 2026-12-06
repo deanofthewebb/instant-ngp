@@ -2,6 +2,7 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastChapters.h"
 #include "Components/StaticMeshComponent.h"
 
 // Scripted public review of mission 21 through the same actions as the keys and buttons.
@@ -30,7 +31,15 @@ void ACoastTwentyOneOverlook::Review(float Dt)
     {
         UE_LOG(LogTemp,Display,TEXT("Twenty-One overlook review %s beats=%d marks=%d flagged=%d traced=%d walked=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,Puzzle.Marks(),int(Puzzle.Flagged),int(Puzzle.Traced),int(Puzzle.Walked),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to the next chapter in story order.
+        if (Pass && CoastChapters::WantsNextReview(21) && MapRoom.IsValid())
+        {
+            Back();
+            if (CoastChapters::EnterNext(21,*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>14.f) {Finish(false,TEXT("timed out"));return;}
     // Let the ribbon unroll, One come back and the walk finish before the next choice.

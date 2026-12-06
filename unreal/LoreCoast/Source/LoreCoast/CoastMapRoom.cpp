@@ -7,6 +7,7 @@
 #include "CoastEighteenLock.h"
 #include "CoastTwentyGarden.h"
 #include "CoastTwentyOneOverlook.h"
+#include "CoastChapters.h"
 #include "CoastSaveSlot.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -85,6 +86,76 @@ void ACoastMapRoom::Open(AActor& Cab)
 #endif
     UE_LOG(LogTemp,Display,TEXT("Chart room entered: stage=%d port=%d lights=%u"),int(Progress.Stage),int(Progress.Port),Progress.Beacons);
 }
+
+bool ACoastMapRoom::ChapterShown(int32 Number) const
+{
+    // The next place on the map always shows; places already opened wait behind the toggle.
+    return IsCurrent() && !SevenProgress.Active && InsertTime<0.f && Progress.Beacons==3 &&
+        CoastChapters::UnlockedCached(Number) && (bShowPlaces || !CoastChapters::CompleteCached(Number));
+}
+
+bool ACoastMapRoom::PlaceShown(EAction A) const
+{
+    int32 Number=0;
+    switch (A)
+    {
+    case EAction::Courtyard:
+    {
+        // Eight's courtyard is a side visit outside the chapter list; its save is read twice a second at most.
+        static double ReadAt=-1.;
+        static bool bKept=false;
+        const double Now=FPlatformTime::Seconds();
+        if (ReadAt<0. || Now-ReadAt>.5) {bKept=ACoastEightCourtyard::HasSavedShade();ReadAt=Now;}
+        return bShowPlaces || !bKept;
+    }
+    case EAction::Bench: Number=9;break;
+    case EAction::Duet: Number=10;break;
+    case EAction::Crane: Number=12;break;
+    case EAction::Harbor: Number=15;break;
+    case EAction::Bridge: Number=18;break;
+    case EAction::Garden: Number=20;break;
+    case EAction::Overlook: Number=21;break;
+    default: return true;
+    }
+    return bShowPlaces || !CoastChapters::CompleteCached(Number);
+}
+
+void ACoastMapRoom::VisitChapter(int32 Number)
+{
+    if (IsCurrent() && !SevenProgress.Active && InsertTime<0.f && Progress.Beacons==3) CoastChapters::Visit(Number,*this);
+}
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastMapRoom::SeedComplete()
+{
+    FCoastShadowPuzzle Chart;
+    Chart.TurnDial(1);
+    const bool bChart=Chart.ReadPort() && Chart.ReachRing() && Chart.LiftFold() && Chart.LightBeacon(0) && Chart.LightBeacon(1);
+    FCoastSevenPuzzle Rail;
+    Rail.Favorite=2;
+    const auto Keep=[](const auto& Record,const TCHAR* Base)
+    {
+        TArray<uint8> Bytes;
+        Bytes.Append(Record.data(),int32(Record.size()));
+        return UGameplayStatics::SaveDataToSlot(Bytes,CoastSaveSlot(Base),0);
+    };
+    const bool bKept=Keep(Chart.Encode(),TEXT("LoreCoastMapRoom01")) && Keep(Rail.Encode(),TEXT("LoreCoastSevenRail01"));
+    if (!bChart || !bKept) UE_LOG(LogTemp,Error,TEXT("Map room seed failed: chart=%d saved=%d"),int32(bChart),int32(bKept));
+}
+
+ACoastMapRoom* ACoastMapRoom::OpenForChapterReview(UWorld& World)
+{
+    auto* PC=World.GetFirstPlayerController();
+    AActor* From=PC ? PC->GetViewTarget() : nullptr;
+    if (!From) return nullptr;
+    Enter(*From);
+    TActorIterator<ACoastMapRoom> It(&World);
+    if (!It || !It->IsCurrent()) return nullptr;
+    // The room's own scripted review belongs to the full journey from the dock.
+    It->bRunningReview=false;
+    return *It;
+}
+#endif
 
 bool ACoastMapRoom::IsCurrent() const
 {
@@ -193,25 +264,25 @@ bool ACoastMapRoom::Available(EAction A) const
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed;
     case EAction::Duet:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase();
+            CoastChapters::CompleteCached(9);
     case EAction::Crane:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet();
+            CoastChapters::CompleteCached(9) && CoastChapters::CompleteCached(10);
     case EAction::Harbor:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates();
+            CoastChapters::CompleteCached(9) && CoastChapters::CompleteCached(10) && CoastChapters::CompleteCached(12);
     case EAction::Bridge:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
-            ACoastFifteenHarbor::HasSavedExhibit();
+            CoastChapters::CompleteCached(9) && CoastChapters::CompleteCached(10) && CoastChapters::CompleteCached(12) &&
+            CoastChapters::CompleteCached(15);
     case EAction::Garden:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
-            ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge();
+            CoastChapters::CompleteCached(9) && CoastChapters::CompleteCached(10) && CoastChapters::CompleteCached(12) &&
+            CoastChapters::CompleteCached(15) && CoastChapters::CompleteCached(18);
     case EAction::Overlook:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
-            ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
-            ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge() && ACoastTwentyGarden::HasSavedTrail();
+            CoastChapters::CompleteCached(9) && CoastChapters::CompleteCached(10) && CoastChapters::CompleteCached(12) &&
+            CoastChapters::CompleteCached(15) && CoastChapters::CompleteCached(18) && CoastChapters::CompleteCached(20);
     case EAction::DialLeft: case EAction::DialRight: case EAction::Read: return Progress.Stage==EStage::Scan;
     case EAction::Split: return Progress.Stage==EStage::Shutter;
     case EAction::Reach: return Progress.Stage==EStage::Shutter && !Progress.Split;
@@ -338,14 +409,22 @@ FText ACoastMapRoom::Instruction() const
         return LOCTEXT("Floor","Give each friend a catch with matching dots.");
     }
     if (Progress.Stage==EStage::Beam) return LOCTEXT("Light","The shutter is open. Lift the paper ferry into the light.");
+    // Past the overlook the map room names the next place, and at the end the whole story.
+    if (CoastChapters::LaterCount()>0 && Available(EAction::Courtyard) && CoastChapters::CompleteCached(21))
+    {
+        if (CoastChapters::StoryCompleteCached())
+            return LOCTEXT("StoryDone","The coast performance is saved, and every place on your map stays open. Show the opened places to visit any of them again.");
+        if (const int32 Next=CoastChapters::NextOpenCached())
+            return FText::Format(LOCTEXT("NextPlace","Next on your map: {0}."),CoastChapters::ButtonLabel(Next));
+    }
     if (Available(EAction::Courtyard))
-        return ACoastNineBench::HasSavedPhrase() ?
-            (ACoastTenWindows::HasSavedDuet() ?
-                (ACoastTwelveCrane::HasSavedCrates() ?
-                    (ACoastFifteenHarbor::HasSavedExhibit() ?
-                        (ACoastEighteenLock::HasSavedBridge() ?
-                            (ACoastTwentyGarden::HasSavedTrail() ?
-                                (ACoastTwentyOneOverlook::HasSavedSurvey() ?
+        return CoastChapters::CompleteCached(9) ?
+            (CoastChapters::CompleteCached(10) ?
+                (CoastChapters::CompleteCached(12) ?
+                    (CoastChapters::CompleteCached(15) ?
+                        (CoastChapters::CompleteCached(18) ?
+                            (CoastChapters::CompleteCached(20) ?
+                                (CoastChapters::CompleteCached(21) ?
                                     LOCTEXT("HomeYardSurvey","The garden keeps its two voices, and the shared map shows the inlet path with its bend, one step past the old map.") :
                                     LOCTEXT("HomeYardGarden","The garden keeps its two voices, and the overlook gate is open. Twenty-One is waiting where the old map ends.")) :
                                 LOCTEXT("HomeYardBridge","Eighteen's bridge joins the market to the garden. Twenty is waiting on the garden sound path.")) :

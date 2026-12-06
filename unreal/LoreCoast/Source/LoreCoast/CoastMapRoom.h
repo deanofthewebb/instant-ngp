@@ -21,6 +21,16 @@ class LORECOAST_API ACoastMapRoom : public AActor
 public:
     ACoastMapRoom();
     static void Enter(AActor& Cab);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    // For a scripted review that begins at a later chapter: a complete chart and a kept outline in the save,
+    // then the room opened from whatever the player is looking at, with its own review left out.
+    static void SeedComplete();
+    static ACoastMapRoom* OpenForChapterReview(UWorld& World);
+#endif
+    // Later chapters (24 on) share one kind of button: the next place, and the opened places behind a toggle.
+    bool ChapterShown(int32 Number) const;
+    void VisitChapter(int32 Number);
+    void TogglePlaces() { bShowPlaces=!bShowPlaces; }
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     enum class EAction : uint8
@@ -30,6 +40,8 @@ public:
     void Use(EAction Action);
     bool HasSavedCourtyardInvitation() const;
     bool Available(EAction Action) const;
+    // A finished place keeps its key, and its button waits behind "Show opened places".
+    bool PlaceShown(EAction Action) const;
     void Steer(float Across,float Up);
     bool CanSeven(FCoastSevenPuzzle::EAction Action) const;
     void UseSeven(FCoastSevenPuzzle::EAction Action);
@@ -78,6 +90,7 @@ private:
     FVector2D Hand=FVector2D::ZeroVector;
     float BeaconDwell[2]{};
     FText Hint;
+    bool bShowPlaces=false;
     UPROPERTY() TObjectPtr<class UAudioComponent> Instrument;
     UPROPERTY() TObjectPtr<UCameraComponent> Camera;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Reader;

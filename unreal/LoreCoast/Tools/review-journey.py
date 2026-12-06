@@ -9,6 +9,16 @@ OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-on
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
     python3 Tools/review-journey.py OUT [--through twenty-one] [--mobile]
+
+A later chapter can be reviewed on its own. The film still starts at the dock, then every
+earlier chapter is played to its end through its own rules and saved (no hand-made saves),
+the map room opens and the chapter's scripted review runs. --to continues through later
+chapters in story order.
+
+    python3 Tools/review-journey.py OUT --chapter 24 [--to 27] [--mobile]
+
+--map-room N shows the map room itself with every chapter before N saved complete (0: the whole
+story): first its next place, then the opened places.
 """
 import argparse
 import os
@@ -39,15 +49,57 @@ CHAPTERS = {
                     '-LoreCoastTwentyOneReview'], 'Twenty-One overlook review'),
 }
 
+# Story order after Eight: number, review flag, the name its review logs.
+STORY = [
+    (9, 'LoreCoastNineReview', 'Nine bench review'),
+    (10, 'LoreCoastTenReview', 'Ten duet review'),
+    (12, 'LoreCoastTwelveReview', 'Twelve crane review'),
+    (15, 'LoreCoastFifteenReview', 'Fifteen harbor review'),
+    (18, 'LoreCoastEighteenReview', 'Eighteen lock review'),
+    (20, 'LoreCoastTwentyReview', 'Twenty garden review'),
+    (21, 'LoreCoastTwentyOneReview', 'Twenty-One overlook review'),
+    (24, 'LoreCoastTwentyFourReview', 'Twenty-Four trolley review'),
+    (25, 'LoreCoastTwentyFiveReview', 'Twenty-Five panel review'),
+    (27, 'LoreCoastTwentySevenReview', 'Twenty-Seven model review'),
+    (30, 'LoreCoastThirtyReview', 'Thirty canopy review'),
+    (34, 'LoreCoastThirtyFourReview', 'Thirty-Four dishes review'),
+    (35, 'LoreCoastThirtyFiveReview', 'Thirty-Five signal review'),
+    (36, 'LoreCoastThirtySixReview', 'Thirty-Six floor review'),
+    (40, 'LoreCoastFortyReview', 'Forty doors review'),
+    (42, 'LoreCoastFortyTwoReview', 'Forty-Two routes review'),
+    (45, 'LoreCoastFortyFiveReview', 'Forty-Five forest review'),
+    (48, 'LoreCoastFortyEightReview', 'Forty-Eight lift review'),
+    (50, 'LoreCoastFiftyReview', 'Fifty postcard review'),
+]
+
+
+def chapter_flags(first, last):
+    numbers = [number for number, _, _ in STORY]
+    if first not in numbers or last not in numbers or last < first:
+        raise SystemExit('--chapter and --to take main mission numbers in story order: ' + ', '.join(map(str, numbers)))
+    span = [row for row in STORY if first <= row[0] <= last]
+    return ['-LoreCoastChapter=%d' % first] + ['-' + flag for _, flag, _ in span], span[-1][2]
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out', type=Path)
     parser.add_argument('--through', choices=CHAPTERS, default='twenty-one')
     parser.add_argument('--mobile', action='store_true', help='use the Mac mobile renderer (ES3.1)')
+    parser.add_argument('--chapter', type=int, help='begin at this later chapter, with every earlier one saved complete')
+    parser.add_argument('--to', type=int, help='with --chapter: continue through this chapter')
+    parser.add_argument('--map-room', type=int, metavar='N', help='show the map room with every chapter before N complete')
     parser.add_argument('--timeout', type=int, default=720)
     args = parser.parse_args()
-    flags, marker = CHAPTERS[args.through]
+    if args.map_room is not None:
+        flags, marker = ['-LoreCoastMapRoomAt=%d' % args.map_room], 'Map room places review'
+        args.chapter = args.chapter or args.map_room or 99
+    elif args.chapter:
+        flags, marker = chapter_flags(args.chapter, args.to or args.chapter)
+    elif args.to:
+        raise SystemExit('--to needs --chapter')
+    else:
+        flags, marker = CHAPTERS[args.through]
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     if not (PROJECT/'Binaries/Mac/libUnrealEditor-LoreCoast.dylib').is_file():
@@ -79,9 +131,10 @@ def main():
                         shutil.copy(take/name, out/name)
                 frames = sorted(take.glob('frame-*.jpg'))
                 (out/'frames').mkdir(exist_ok=True)
-                # Every sixth frame of the journey, every frame of the last 48 seconds.
+                # Every sixth frame of the journey and every frame of its last 48 seconds;
+                # every frame of a review that begins at a chapter.
                 for i, frame in enumerate(frames):
-                    if i % 6 == 0 or i >= len(frames) - 720:
+                    if args.chapter or i % 6 == 0 or i >= len(frames) - 720:
                         shutil.copy(frame, out/'frames'/frame.name)
                 break
             if 'Fatal error:' in text or 'Log file closed' in text:

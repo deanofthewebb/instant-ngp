@@ -26,6 +26,10 @@ class LORECOAST_API ACoastTenWindows : public AActor
 public:
     ACoastTenWindows();
     static bool Enter(ACoastMapRoom& Room);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    // Writes a complete save for this chapter, so that a scripted review can begin at a later one.
+    static void SeedComplete();
+#endif
     static bool HasSavedDuet();
     // Both kept verses, read from their own save without changing it.
     static bool SavedVerses(std::array<FCoastTenPuzzle::FPhrase,2>& Out);

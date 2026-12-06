@@ -1,4 +1,5 @@
 #include "CoastTenWindows.h"
+#include "CoastSeed.h"
 #include "CoastMapRoom.h"
 #include "CoastNineBench.h"
 #include "CoastSaveSlot.h"
@@ -197,5 +198,14 @@ FText ACoastTenWindows::Hint() const
         return LOCTEXT("Choice","Five slots and five more make ten beats. Keep both verses, or change a slot.");
     return LOCTEXT("Listen","Listen to both verses before you keep them.");
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastTenWindows::SeedComplete()
+{
+    using A=FCoastTenPuzzle::EAction;
+    FCoastTenPuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::FarFive,A::NearFive,A::Knock,A::Next,A::Slap,A::Next,A::Reply,A::Call,A::Reply,A::Slap,A::Next,A::Knock,A::Knock,A::Listen,A::Keep,A::Regroup},CoastSaveSlot(DuetSlotName),TEXT("Ten"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

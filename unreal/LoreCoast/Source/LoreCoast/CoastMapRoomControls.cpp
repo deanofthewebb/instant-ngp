@@ -1,4 +1,5 @@
 #include "CoastMapRoom.h"
+#include "CoastChapters.h"
 #include "Components/InputComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -87,7 +88,7 @@ void ACoastMapRoom::AddControls()
     {
         Bar->AddSlot().Padding(2.f)
         [SNew(SBox).MinDesiredHeight(44)
-        .Visibility_Lambda([this,Action]{return Available(Action) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
+        .Visibility_Lambda([this,Action]{return Available(Action) && PlaceShown(Action) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
         [SNew(SButton).IsFocusable(Action==A::Courtyard).HAlign(HAlign_Center).VAlign(VAlign_Center)
         .ButtonColorAndOpacity(Action==A::Leave || Action==A::Calm ? FLinearColor(.05,.16,.17) : FLinearColor(.15,.28,.23))
         .ContentPadding(FMargin(11,4))
@@ -118,7 +119,8 @@ void ACoastMapRoom::AddControls()
         };
         Bar->AddSlot().Padding(2.f)
         [SNew(SBox).MinDesiredWidth(44).MinDesiredHeight(44)
-        .Visibility_Lambda([this,Action]{return CanSeven(Action) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
+        .Visibility_Lambda([this,Action]{return CanSeven(Action) && (Action!=Seven::Begin || bShowPlaces || SevenProgress.Favorite<0) ?
+            EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
         [SNew(SButton).IsFocusable(true).ButtonColorAndOpacity(FLinearColor(.15,.28,.23))
         .ContentPadding(FMargin(11,4)).HAlign(HAlign_Center)
         .OnClicked_Lambda([this,Action]{UseSeven(Action);return FReply::Handled();})
@@ -142,6 +144,30 @@ void ACoastMapRoom::AddControls()
     Button(A::Bridge,LOCTEXT("EighteenBridge","G · Visit Eighteen’s lock bridge"));
     Button(A::Garden,LOCTEXT("TwentyGarden","N · Visit Twenty’s garden path"));
     Button(A::Overlook,LOCTEXT("TwentyOneOverlook","O · Visit Twenty-One’s overlook"));
+    // The next place always shows; the places already finished wait behind one toggle.
+    for (int32 Index=0;Index<CoastChapters::LaterCount();++Index)
+    {
+        const int32 Number=CoastChapters::LaterNumber(Index);
+        Bar->AddSlot().Padding(2.f)
+        [SNew(SBox).MinDesiredHeight(44)
+        .Visibility_Lambda([this,Number]{return ChapterShown(Number) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
+        [SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        .ButtonColorAndOpacity(FLinearColor(.15,.28,.23)).ContentPadding(FMargin(11,4))
+        .OnClicked_Lambda([this,Number]{VisitChapter(Number);return FReply::Handled();})
+        [SNew(STextBlock).ColorAndOpacity(FLinearColor(.98,.94,.82)).Font(FCoreStyle::GetDefaultFontStyle("Bold",13))
+        .Text(CoastChapters::ButtonLabel(Number))]]];
+    }
+    {
+        Bar->AddSlot().Padding(2.f)
+        [SNew(SBox).MinDesiredHeight(44)
+        .Visibility_Lambda([this]{return IsCurrent() && !SevenProgress.Active && InsertTime<0.f && Progress.Beacons==3 &&
+            CoastChapters::CompleteCached(9) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
+        [SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        .ButtonColorAndOpacity(FLinearColor(.05,.16,.17)).ContentPadding(FMargin(11,4))
+        .OnClicked_Lambda([this]{TogglePlaces();return FReply::Handled();})
+        [SNew(STextBlock).ColorAndOpacity(FLinearColor(.98,.94,.82)).Font(FCoreStyle::GetDefaultFontStyle("Bold",13))
+        .Text_Lambda([this]{return bShowPlaces ? LOCTEXT("HidePlaces","Hide opened places") : LOCTEXT("ShowPlaces","Show opened places");})]]];
+    }
     Button(A::Leave,LOCTEXT("Leave","Return to the cab"));
     Panel=SNew(SOverlay)
         .Visibility_Lambda([this]{return IsCurrent() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})
@@ -153,14 +179,15 @@ void ACoastMapRoom::AddControls()
         .BorderBackgroundColor(FLinearColor(.018,.052,.057,.94)).Padding(FMargin(13,8))
         [SNew(SBox)
         // The full safe width keeps the two low roller feet above the controls at 4:3.
-        .WidthOverride_Lambda([this]{return SevenProgress.Active ? FOptionalSize(1350.f) : FOptionalSize();})
-        .MaxDesiredWidth_Lambda([this]{return FOptionalSize(SevenProgress.Active ? 1350.f : 540.f);})
+        .WidthOverride_Lambda([this]{return SevenProgress.Active || bShowPlaces ? FOptionalSize(1350.f) : FOptionalSize();})
+        // The opened places are a list: it spreads across the screen in rows.
+        .MaxDesiredWidth_Lambda([this]{return FOptionalSize(SevenProgress.Active || bShowPlaces ? 1350.f : 540.f);})
         [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()
         [SNew(STextBlock).Text_Lambda([this]{return SevenProgress.Active ? LOCTEXT("SevenTitle","Five positions for a shadow") : LOCTEXT("Title","The shadow ferry");}).ColorAndOpacity(FLinearColor(.92,.80,.54))
             .Font(FCoreStyle::GetDefaultFontStyle("Bold",18))]
         +SVerticalBox::Slot().AutoHeight().Padding(0,2,0,4)
-        [SNew(STextBlock).Text_Lambda([this]{return Instruction();}).WrapTextAt_Lambda([this]{return SevenProgress.Active ? 1120.f : 440.f;})
+        [SNew(STextBlock).Text_Lambda([this]{return Instruction();}).WrapTextAt_Lambda([this]{return SevenProgress.Active || bShowPlaces ? 1120.f : 440.f;})
             .ColorAndOpacity(FLinearColor(.95,.93,.85)).Font(FCoreStyle::GetDefaultFontStyle("Regular",15))]
         +SVerticalBox::Slot().AutoHeight()[Bar]]]]];
     View->AddViewportWidgetContent(Panel.ToSharedRef(),28);

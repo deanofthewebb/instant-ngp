@@ -17,7 +17,7 @@ class LORECOAST_API SCoastCrewAlbum : public SCompoundWidget
 {
 public:
     SLATE_BEGIN_ARGS(SCoastCrewAlbum)
-        : _HasShoreCrew(false), _HasFive(false), _HasSix(false), _AtSevenTheatre(false), _HasSeven(false), _HasEight(false), _HasNine(false), _HasTen(false), _HasTwelve(false), _HasFifteen(false), _HasEighteen(false), _HasTwenty(false), _HasTwentyOne(false) {}
+        : _HasShoreCrew(false), _HasFive(false), _HasSix(false), _AtSevenTheatre(false), _HasSeven(false), _HasEight(false), _HasNine(false), _HasTen(false), _HasTwelve(false), _HasFifteen(false), _HasEighteen(false), _HasTwenty(false), _HasTwentyOne(false), _LaterKept(0) {}
         SLATE_ARGUMENT(bool, HasShoreCrew)
         SLATE_ARGUMENT(bool, HasFive)
         SLATE_ARGUMENT(bool, HasSix)
@@ -31,12 +31,13 @@ public:
         SLATE_ARGUMENT(bool, HasEighteen)
         SLATE_ARGUMENT(bool, HasTwenty)
         SLATE_ARGUMENT(bool, HasTwentyOne)
+        SLATE_ARGUMENT(uint64, LaterKept)
         SLATE_EVENT(FSimpleDelegate, OnClosed)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& InArgs);
     void SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, bool bInHasSix = false,
-        bool bInAtSevenTheatre = false, bool bInHasSeven = false, bool bInHasEight = false, bool bInHasNine = false, bool bInHasTen = false, bool bInHasTwelve = false, bool bInHasFifteen = false, bool bInHasEighteen = false, bool bInHasTwenty = false, bool bInHasTwentyOne = false);
+        bool bInAtSevenTheatre = false, bool bInHasSeven = false, bool bInHasEight = false, bool bInHasNine = false, bool bInHasTen = false, bool bInHasTwelve = false, bool bInHasFifteen = false, bool bInHasEighteen = false, bool bInHasTwenty = false, bool bInHasTwentyOne = false, uint64 InLaterKept = 0);
     void SelectNumber(int32 Number);
     int32 GetSelectedNumber() const { return SelectedNumber; }
     int32 GetDecadeIndex() const { return DecadeIndex; }
@@ -85,6 +86,7 @@ private:
     bool bHasEighteen = false;
     bool bHasTwenty = false;
     bool bHasTwentyOne = false;
+    uint64 LaterKept = 0;
     int32 SelectedNumber = 1;
     int32 DecadeIndex = 0;
     int32 BookmarkedNumber = 0;

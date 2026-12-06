@@ -28,6 +28,10 @@ class LORECOAST_API ACoastFifteenHarbor : public AActor
 public:
     ACoastFifteenHarbor();
     static bool Enter(ACoastMapRoom& Room);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    // Writes a complete save for this chapter, so that a scripted review can begin at a later one.
+    static void SeedComplete();
+#endif
     static bool HasSavedExhibit();
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;

@@ -141,7 +141,29 @@ bash Tools/play-mac.sh --prepare-only
 python3 Tools/review-journey.py /tmp/lore-journey --through twenty-one
 ```
 
-A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay, Fifteen's quay workbench, Eighteen's lock bridge, Twenty's garden path and Twenty-One's overlook. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. The journey's film stops after 480 seconds (`CabReviewLimit` in `CoastPlayRecording.cpp`); through Twenty-One it runs about 330 seconds, so raise the limit as chapters are added. Run one review at a time: each game uses several gigabytes of memory.
+A fresh save starts at the dock. The journey packs the paper ferry with Six, drives both cab roads, walks the lookout and opens the map room shutter. It reaches both harbor lights, keeps a shadow outline with Seven, then plays Eight's courtyard, Nine's bench, Ten's duet windows, Twelve's loading bay, Fifteen's quay workbench, Eighteen's lock bridge, Twenty's garden path and Twenty-One's overlook. Each chapter reopens from its own save. The command plays offscreen in a temporary project root. It prints each chapter's verdict and copies the action log, game audio and sampled frames to the output folder. `--through` stops at an earlier chapter. `--mobile` uses the Mac mobile renderer. The journey's film stops after 960 seconds (`CabReviewLimit` in `CoastPlayRecording.cpp`); through Twenty-One it runs about 330 seconds. Later chapters are reviewed one at a time, as below. Run one review at a time: each game uses several gigabytes of memory.
+
+### One later chapter on its own
+
+```bash
+python3 Tools/review-journey.py /tmp/lore-chapter --chapter 24
+python3 Tools/review-journey.py /tmp/lore-chapters --chapter 24 --to 30
+python3 Tools/chapter-evidence.py /tmp/lore-chapter docs-folder twentyfour-trolley
+```
+
+The film still starts at the dock with a fresh save. Every earlier chapter is then played to its end through its own rules and saved (each chapter class has a Mac Development `SeedComplete`), the map room opens, and the named chapter's scripted review runs and reopens from its save. `--to` continues through later chapters in story order. Every frame is kept, so `chapter-evidence.py` can cut the review's six-moment board and its film with the game's sound. The full journey from the dock remains the check that the chapters unlock one another through real play.
+
+### Adding a later chapter
+
+Chapters after Twenty-One share one registry, `Source/LoreCoast/CoastChapters.h`. A chapter is unlocked when the main mission before it is complete in the save. The map room shows the next place as a button and keeps the places already finished behind **Show opened places**; the crew album and the map room's hint read the same registry. A new chapter is authored in a staging folder (`Source/LoreCoast`, `Tests`, `SourceArt/Characters`, `integration.json`) and brought in with:
+
+```bash
+python3 Tools/integrate-chapters.py --staging Saved/Incoming --only 24
+bash Tools/play-mac.sh --prepare-only
+python3 Tools/review-journey.py /tmp/lore-chapter --chapter 24
+```
+
+The command checks the staged files against the chapter's assigned names, reads every model with the game's grid reader, runs the staged engine-free test with sanitizers, and only then copies the files and adds the chapter to `CoastChapterIncludes.inl`, `CoastChapterTable.inl` and the model import list. Do not run it while a build is running.
 
 ## Package a development build for iPad
 
@@ -152,6 +174,20 @@ python3 Tools/package-ipad.py
 ```
 
 The command uses the existing material preparation step and Unreal AutomationTool to build and cook for iPad. It writes the Development package under `Saved/iPadDevelopment` and prints the path of the verified app. Verification checks the ARM64 device executable, iPad device family, signature, development profile and cooked game data. The project uses `com.deanwebb.LoreCoast`. Its first signed build still needs a matching provisioning profile. Install the verified app on the target iPad to measure touch response, frame times and thermal behavior.
+
+## Send a build to TestFlight
+
+```bash
+python3 Tools/package-testflight.py Saved/TestFlight/next --upload
+```
+
+The command builds and archives the Shipping iPad game with Unreal, exports an App Store package with Xcode, validates it with App Store Connect and uploads it. It signs with an App Store Connect API key, so no Apple account has to be signed in to Xcode. No secret is kept in the project: the key's id, issuer id and file path come from the environment or from the untracked `Saved/TestFlight/asc.env` (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`). It needs, once:
+
+- the bundle id registered with Apple and an App Store provisioning profile for it installed on this Mac;
+- an Apple Distribution certificate in the keychain;
+- an app record for the bundle id in App Store Connect. Apple's API cannot create one: choose Apps, +, New App, iOS and pick `com.deanwebb.LoreCoast`. `--wait-for-app MINUTES` keeps asking for it before validating.
+
+The package comes from the public project only, and the command refuses to export if a private role package is found in it. `--skip-build` exports the archive already in the output folder. The build number counts up with each package (`Build/IOS/LoreCoast.PackageVersionCounter`, untracked). The app icon is drawn by `SourceArt/Icon/build_app_icon.py` into `Build/IOS/Resources/Assets.xcassets`. A TestFlight build proves signing and delivery only: the game is accepted when it plays well on the physical iPad.
 
 ## Five-berth gameplay and roster review
 

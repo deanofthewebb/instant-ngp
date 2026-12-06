@@ -27,6 +27,10 @@ class LORECOAST_API ACoastTwentyOneOverlook : public AActor
 public:
     ACoastTwentyOneOverlook();
     static bool Enter(ACoastMapRoom& Room);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    // Writes a complete save for this chapter, so that a scripted review can begin at a later one.
+    static void SeedComplete();
+#endif
     static bool HasSavedSurvey();
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;

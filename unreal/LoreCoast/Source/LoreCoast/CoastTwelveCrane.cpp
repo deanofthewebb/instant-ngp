@@ -1,4 +1,5 @@
 #include "CoastTwelveCrane.h"
+#include "CoastSeed.h"
 #include "CoastMapRoom.h"
 #include "CoastNineBench.h"
 #include "CoastSaveSlot.h"
@@ -200,5 +201,14 @@ FText ACoastTwelveCrane::Reading() const
     const FText Balance=P.Torque()==0 ? LOCTEXT("IsLevel","is level") : P.Torque()>0 ? LOCTEXT("TipsLeft","tips left") : LOCTEXT("TipsRight","tips right");
     return FText::Format(LOCTEXT("Arms","Left arm {0} · right arm {1} · the beam {2}"),Arm(0),Arm(1),Balance);
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastTwelveCrane::SeedComplete()
+{
+    using A=FCoastTwelvePuzzle::EAction;
+    FCoastTwelvePuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::LeftArm,A::RightArm,A::Crank,A::Release,A::Crank,A::LeftArm,A::RightArm,A::Regroup,A::Regroup,A::LeftArm,A::RightArm,A::LeftOut,A::RightOut,A::LeftArm,A::RightArm,A::Regroup},CoastSaveSlot(CraneSlotName),TEXT("Twelve"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

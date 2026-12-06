@@ -1,4 +1,5 @@
 #include "CoastFifteenHarbor.h"
+#include "CoastSeed.h"
 #include "CoastMapRoom.h"
 #include "CoastNineBench.h"
 #include "CoastSaveSlot.h"
@@ -231,5 +232,20 @@ FText ACoastFifteenHarbor::Reading() const
             FText::AsNumber(2*P.Folded),PhraseName(P.Choice),Packed);
     return FText::Format(LOCTEXT("Read","Screen {0} of 10 panels cased · {1}"),FText::AsNumber(2*P.Folded),Packed);
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastFifteenHarbor::SeedComplete()
+{
+    using A=FCoastFifteenPuzzle::EAction;
+    FCoastFifteenPuzzle Seeded;
+    // The saved phrases come from Nine's and Ten's own seeded saves, as on a real visit.
+    FCoastFifteenPuzzle::FPhrase Phrase;
+    if (ACoastNineBench::SavedPhrase(Phrase)) Seeded.Offer(0,Phrase);
+    std::array<FCoastFifteenPuzzle::FPhrase,2> Verses;
+    if (ACoastTenWindows::SavedVerses(Verses)) {Seeded.Offer(1,Verses[0]);Seeded.Offer(2,Verses[1]);}
+    Seeded.Settle();
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::TenToScreen,A::Fold,A::Fold,A::Fold,A::Fold,A::Fold,A::FiveToTray,A::Listen,A::Pack,A::Regroup},CoastSaveSlot(HarborSlotName),TEXT("Fifteen"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

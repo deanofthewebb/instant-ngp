@@ -1,4 +1,5 @@
 #include "CoastTwentyGarden.h"
+#include "CoastSeed.h"
 #include "CoastEighteenLock.h"
 #include "CoastFifteenHarbor.h"
 #include "CoastMapRoom.h"
@@ -208,5 +209,14 @@ FText ACoastTwentyGarden::Reading() const
     if (!P.BothRecorded()) return FText::Format(LOCTEXT("ReadHalf","{0} · {1}"),Wind,Rill);
     return FText::Format(LOCTEXT("Read","{0} · {1} · they meet on stone {2}"),Wind,Rill,FText::AsNumber(P.Meeting()+1));
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastTwentyGarden::SeedComplete()
+{
+    using A=FCoastTwentyPuzzle::EAction;
+    FCoastTwentyPuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::LeavesEnd,A::RecordWind,A::RillEnd,A::RecordWater,A::SlideWind,A::SlideWaterLater,A::SlideWaterLater,A::Listen,A::Keep,A::Regroup,A::Walk},CoastSaveSlot(GardenSlotName),TEXT("Twenty"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

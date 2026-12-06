@@ -1,4 +1,5 @@
 #include "CoastNineBench.h"
+#include "CoastSeed.h"
 #include "CoastMapRoom.h"
 #include "CoastSaveSlot.h"
 #include "Camera/CameraComponent.h"
@@ -193,5 +194,14 @@ FText ACoastNineBench::Hint() const
         return LOCTEXT("Choice","Four counts and five slots make nine beats. Keep this phrase, or change a slot.");
     return LOCTEXT("Listen","Listen before you keep it: Four counts four, then Five plays your five slots.");
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastNineBench::SeedComplete()
+{
+    using A=FCoastNinePuzzle::EAction;
+    FCoastNinePuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::FourToWheel,A::FiveToTray,A::Knock,A::Next,A::Slap,A::Next,A::Reply,A::Listen,A::Keep,A::Regroup},CoastSaveSlot(BenchSlotName),TEXT("Nine"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

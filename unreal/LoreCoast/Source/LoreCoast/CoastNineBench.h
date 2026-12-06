@@ -27,6 +27,10 @@ class LORECOAST_API ACoastNineBench : public AActor
 public:
     ACoastNineBench();
     static bool Enter(ACoastMapRoom& Room);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    // Writes a complete save for this chapter, so that a scripted review can begin at a later one.
+    static void SeedComplete();
+#endif
     static bool HasSavedPhrase();
     // The kept harbor phrase, read from its own save without changing it.
     static bool SavedPhrase(FCoastNinePuzzle::FPhrase& Out);

@@ -4,6 +4,7 @@
 
 #include "CoastCabCase.h"
 #include "CoastCabJourney.h"
+#include "CoastChapters.h"
 #include "CoastCrewDock.h"
 #include "CoastPlayRecording.h"
 #include "Components/StaticMeshComponent.h"
@@ -66,6 +67,8 @@ struct FCoastCabCaseReview
         bRecording = LoreCoastPlayRecording::StartCabFilm(*Actor.GetWorld());
         if (!bRecording) return Fail(TEXT("Could not start public Metal recorder"));
         Mark(TEXT("Five waits at the dock"), 1.65);
+        // A review that begins at a later chapter leaves the dock here, with the film running.
+        if (CoastChapters::StartReviewAt(*Actor.GetWorld())) return false;
         return true;
     }
 

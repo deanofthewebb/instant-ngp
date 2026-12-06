@@ -1,4 +1,5 @@
 #include "CoastTwentyOneOverlook.h"
+#include "CoastSeed.h"
 #include "CoastEighteenLock.h"
 #include "CoastFifteenHarbor.h"
 #include "CoastMapRoom.h"
@@ -232,5 +233,14 @@ FText ACoastTwentyOneOverlook::Reading() const
         P.Flagged ? LOCTEXT("Found","marked to the south, mark 21") : LOCTEXT("NotFound","not found"),
         P.Traced ? LOCTEXT("TracedText","shows the bend") : LOCTEXT("OldMap","still the old map"));
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastTwentyOneOverlook::SeedComplete()
+{
+    using A=FCoastTwentyOnePuzzle::EAction;
+    FCoastTwentyOnePuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::TwentyToRibbon,A::Stretch,A::Stretch,A::Stretch,A::Stretch,A::OneToEnd,A::StepSouth,A::TraceSouth,A::Regroup,A::Walk},CoastSaveSlot(OverlookSlotName),TEXT("Twenty-One"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

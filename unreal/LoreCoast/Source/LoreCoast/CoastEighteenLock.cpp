@@ -1,4 +1,5 @@
 #include "CoastEighteenLock.h"
+#include "CoastSeed.h"
 #include "CoastFifteenHarbor.h"
 #include "CoastMapRoom.h"
 #include "CoastNineBench.h"
@@ -201,5 +202,14 @@ FText ACoastEighteenLock::Reading() const
     return FText::Format(LOCTEXT("Read","Market winch {0} · garden winch {1} · bridge {2} of 18 marks · you are on the {3} bank"),
         Winch(0),Winch(1),FText::AsNumber(P.MarksOut()),P.Side==0 ? LOCTEXT("Market","market") : LOCTEXT("Garden","garden"));
 }
+
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+void ACoastEighteenLock::SeedComplete()
+{
+    using A=FCoastEighteenPuzzle::EAction;
+    FCoastEighteenPuzzle Seeded;
+    CoastSeedSave(Seeded,{A::Begin,A::Regroup,A::MarketWinch,A::Lower,A::Lower,A::Lower,A::GardenWinch,A::Walk,A::Lower,A::Lower,A::Lower,A::Cross,A::Regroup,A::RaiseAll,A::LowerAll},CoastSaveSlot(LockSlotName),TEXT("Eighteen"));
+}
+#endif
 
 #undef LOCTEXT_NAMESPACE

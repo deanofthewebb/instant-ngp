@@ -16,12 +16,14 @@ enum class ECoastAlbumEntryState
     AtTheWorkbench,
     AtTheLock,
     AtTheGarden,
-    AtTheOverlook
+    AtTheOverlook,
+    AtTheNextPlace
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
-    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false, bool bHasTwenty = false, bool bHasTwentyOne = false) noexcept
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false, bool bHasTwenty = false, bool bHasTwentyOne = false,
+    unsigned long long LaterKept = 0) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -56,5 +58,19 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     // Twenty-One waits on the garden overlook once Twenty has walked the trail.
     if (Number == 21 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen && bHasEighteen && bHasTwenty)
         return bHasTwentyOne ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheOverlook;
+    // The later main missions: bit N of LaterKept says mission N is complete. Each waits at its
+    // place once the main mission before it is complete.
+    constexpr int Later[] = {24, 25, 27, 30, 34, 35, 36, 40, 42, 45, 48, 50};
+    constexpr int LaterCount = sizeof(Later) / sizeof(Later[0]);
+    for (int Index = 0; Index < LaterCount; ++Index)
+    {
+        if (Later[Index] != Number) continue;
+        const bool bBefore = Index == 0
+            ? bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen &&
+                bHasEighteen && bHasTwenty && bHasTwentyOne
+            : ((LaterKept >> Later[Index - 1]) & 1ull) != 0;
+        if (!bBefore) return ECoastAlbumEntryState::Story;
+        return ((LaterKept >> Number) & 1ull) != 0 ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheNextPlace;
+    }
     return ECoastAlbumEntryState::Story;
 }
