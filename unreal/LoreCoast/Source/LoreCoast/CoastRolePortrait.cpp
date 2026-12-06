@@ -9,6 +9,7 @@
 #include "Components/PoseableMeshComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
 #include "Framework/Commands/InputChord.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -211,7 +212,11 @@ void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, do
     // The staged face maps already carry the approved key and catchlights. A near-axis diffuse
     // bounce carries their colour without doubling the hard directional key or adding glare.
     PortraitBounce->SetLightingChannels(!AtOpening, AtOpening, false);
-    PortraitBounce->SetIntensity(AtOpening ? (AtBench ? 39.f : 40.f) : 18.f);
+    float BounceLumens = AtOpening ? (AtBench ? 39.f : 40.f) : 18.f;
+    // The mobile forward path makes the near-axis recorder light broader on skin.
+    if (AtOpening && !AtBench && GetWorld()->GetFeatureLevel() == ERHIFeatureLevel::ES3_1)
+        BounceLumens = 15.f;
+    PortraitBounce->SetIntensity(BounceLumens);
     PortraitBounce->SetWorldLocation(Feet + FVector::UpVector * (Height * 1.01) +
         ToCamera * 92. - ScreenRight * 9.);
     PortraitBounce->SetVisibility(true);
