@@ -1,0 +1,502 @@
+[
+  {
+    "number": 51,
+    "role": "Main",
+    "title": "The Note Beneath the Awning",
+    "chapter": "6 · Tidal Arcade",
+    "action": "After Fifty's rehearsal, follow the navigator into the rain arcade. Keep Fifty and One visibly separate: Fifty steadies the fifty-mark canopy rail while One finds the loose final catch. Open each awning by hand and choose where the captured rain joins the guitar phrase.",
+    "payoff": "The navigator gains a soft rain track rather than replacing the ferry horn. The arcade's linked awnings stay open after both partners leave, revealing a sheltered promenade back to the Moon Deck.",
+    "left": 50,
+    "right": 1
+  },
+  {
+    "number": 52,
+    "role": "Side",
+    "title": "Two Windows in the Shopfront",
+    "chapter": "6 · Tidal Arcade",
+    "action": "The explorer finds two display windows that almost frame the folded ferry. Split Fifty into two recognizable Twenty-Fives and let each square test one aperture; Two compares the paired views from the street. Move the original fold and adjust the lenses until both windows glow, then reunite the two squares as Fifty.",
+    "payoff": "The explorer keeps a twin-window stencil. The shopkeeper leaves a small public projection table in the window, so the player can return and try any saved paper silhouette without borrowing the crew again.",
+    "left": 50,
+    "right": 2
+  },
+  {
+    "number": 53,
+    "role": "Side",
+    "title": "C's Quiet Corner",
+    "chapter": "6 · Tidal Arcade",
+    "action": "C cannot hear the end of the navigator's postcard over a rattling display. Fifty holds its main cradle while Three reaches three independently latching clips; keep their fifty-three cells in those two recognizable groups. Turn the loose panels toward the fountain and listen from C's seat before settling them.",
+    "payoff": "C has a listening nook with a captioned playback button. Its acoustic panels retain the player's chosen angle, and a short recording captures how the same harbor sounds change in a quiet place.",
+    "left": 50,
+    "right": 3
+  },
+  {
+    "number": 54,
+    "role": "Side",
+    "title": "Fifty-Four's Unfinished Board",
+    "chapter": "6 · Tidal Arcade",
+    "action": "Join Fifty and Four to meet Fifty-Four at an abandoned six-by-nine pavement game. Rearrange the same fifty-four cells to trace the board's two edges, then move painted counters through a route the explorer designs; the board records positions rather than demanding a fast run.",
+    "payoff": "Fifty-Four becomes a returning game partner. The completed pavement board remains playable with several untimed routes, and the explorer adds its changing checker shadows to the paper-theatre notebook.",
+    "left": 50,
+    "right": 4
+  },
+  {
+    "number": 55,
+    "role": "Main",
+    "title": "A Landing for Everyone",
+    "chapter": "6 · Tidal Arcade",
+    "action": "Fifty-Five wants the balcony audience to reach the promenade together. Join Forty-Five and Ten, use Fifty-Five's stepped arrangement to inspect the landing heights, then split into those same partners to set two lift stops. The explorer tests the folded boat aboard while the navigator checks the arrival chime.",
+    "payoff": "The lift latches into ordinary public service, leaving all fifty-five cells free. Fifty-Five joins the crew, and an accessible connection makes the arcade balcony a new viewpoint for both personal projects.",
+    "left": 45,
+    "right": 10
+  },
+  {
+    "number": 56,
+    "role": "Side",
+    "title": "The Table That Opens Both Ways",
+    "chapter": "6 · Tidal Arcade",
+    "action": "At Fifty-Four's board, two Twenty-Eights can open matching halves of a folded games table. Join them into Fifty-Six to compare its seven-by-eight layout, then choose either layout for a game shared across the table; no winning score is required to finish the visit.",
+    "payoff": "Fifty-Six becomes a regular opponent and friend of Fifty-Four. The table remembers its last layout, creating a permanent place to play with either character rather than a one-use arithmetic lock.",
+    "left": 28,
+    "right": 28
+  },
+  {
+    "number": 57,
+    "role": "Side",
+    "title": "Seven Flags for a Gray Morning",
+    "chapter": "6 · Tidal Arcade",
+    "action": "A asks the explorer to make the cab stand visible from the new balcony. Fifty plays a call from the stand while Seven separates into Three and Four to try three tall flags and four low ones. Walk between street and balcony before choosing the arrangement; all fifty-seven cells remain present as those known partners.",
+    "payoff": "The cab stand keeps the chosen flags and appears on both siblings' maps. The explorer receives a seven-color paper strip that can tint later shadow shows, and A remembers the player who made the stand easier to find.",
+    "left": 50,
+    "right": 7
+  },
+  {
+    "number": 58,
+    "role": "Side",
+    "title": "Eight Hooks, One Gust",
+    "chapter": "6 · Tidal Arcade",
+    "action": "B's illustrated route cards keep blowing off a stall. Fifty separates into two Twenty-Fives to test the two shelter panels, while Eight explores the eight corner fastenings. The player can fasten either panel first, then reunite Fifty and tilt the shelter until B's cards stop fluttering across the walking route.",
+    "payoff": "B's sheltered route-card stall remains open in every weather state. The siblings can leave their latest postcard and paper-theatre sketch there, and the displayed drawings update as their projects grow.",
+    "left": 50,
+    "right": 8
+  },
+  {
+    "number": 59,
+    "role": "Side",
+    "title": "The Echo Nobody Ordered",
+    "chapter": "6 · Tidal Arcade",
+    "action": "The navigator hears an unexpected ninth echo beneath the arcade. Nine separates into three Threes, which try three resonator alcoves while Fifty plays the same short phrase from the entrance. Switch between the listening positions, adjust each door, then reunite Nine and choose the dry sound, the echoes, or both.",
+    "payoff": "The resonator becomes a permanent sound toy, with the chosen setting saved and an immediate reset. The navigator gains both echo and dry versions, so rejecting an effect is a valid creative choice with the same reward.",
+    "left": 50,
+    "right": 9
+  },
+  {
+    "number": 60,
+    "role": "Main",
+    "title": "Sixty's Score Has a Place for You",
+    "chapter": "6 · Tidal Arcade",
+    "action": "Join the two Thirties from the rehearsal crew to meet Sixty at a dark arcade marquee. Route sixty visible light positions through three twenty-light sections, changing groups without losing cells. Sixty invites the siblings to choose a playful score made from their own sounds rather than chase a leaderboard.",
+    "payoff": "Sixty joins future outings and the marquee plays the player's chosen light-and-sound phrase. Its restored departure sign points to Rainbow Causeway, and the arcade keeps a replayable, untimed version of the light game.",
+    "left": 30,
+    "right": 30
+  },
+  {
+    "number": 61,
+    "role": "Main",
+    "title": "One Lamp Beyond the Marquee",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "The explorer sees the paper boat's outline interrupted at the causeway entrance. Keep Sixty at the sixty-position service strip while One crosses the open inspection path to the isolated lantern. Call the navigator to compare the two views, then reconnect the lantern without moving either sibling by the handoff.",
+    "payoff": "The entrance gains a continuous guiding reflection and the siblings keep separate viewpoints for later visits. The explorer receives a causeway silhouette, and the newly lit pedestrian route becomes part of normal free exploration.",
+    "left": 60,
+    "right": 1
+  },
+  {
+    "number": 62,
+    "role": "Side",
+    "title": "A Reply on Both Shores",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Two wants a friend on the far shore to hear the navigator's postcard clearly. Sixty tests the main speaker while Two separates into two Ones, one at each reachable listening post. Visit each One in turn and aim the horns using saved playback; reunite Two after choosing how the reply should travel across the water.",
+    "payoff": "A pair of captioned listening posts remains on opposite banks. Either sibling can send the saved harbor arrangement between them, turning a repaired fixture into an ongoing meeting place for Two and returning friends.",
+    "left": 60,
+    "right": 2
+  },
+  {
+    "number": 63,
+    "role": "Main",
+    "title": "The Rainbow Leaves a Gap",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Join Fifty-Six and Seven to meet Sixty-Three at a faded causeway mural. Rearrange sixty-three cells as seven groups of Nine to check the seven painted bands, then let the explorer choose where the paper ferry passes through the image. Sixty-Three asks the navigator for a sound for the unpainted gap.",
+    "payoff": "Sixty-Three joins the crew and the mural retains the player's ferry window and chosen sound. Its colors continue across the causeway balustrade, making a recognizable route back from the islands.",
+    "left": 56,
+    "right": 7
+  },
+  {
+    "number": 64,
+    "role": "Main",
+    "title": "Sixty-Four's View of the Water",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Bring two Thirty-Twos together as Sixty-Four to inspect an eight-by-eight tide window. Let Sixty-Four compare the square with eight visible Eights, which operate the pane releases in any order. The explorer tilts a small paper moon while the navigator records the newly exposed water below.",
+    "payoff": "Sixty-Four becomes a returning square-hunt companion. The tide window stays open after the crew leaves, revealing an accessible observation room and giving both siblings a new reflection or water sample to revisit.",
+    "left": 32,
+    "right": 32
+  },
+  {
+    "number": 65,
+    "role": "Side",
+    "title": "Five Keeps a Place on the Bench",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Five has brought the first ferry memory to a bench overlooking the causeway. Keep Sixty at the long sliding canopy and Five at its five-seat stop; adjust the shade until both siblings can inspect the original fold and hear the original horn without glare or competing speakers.",
+    "payoff": "Five's bench becomes a permanent memory stop with the opening scene's paper boat and sound postcard available together. The player chooses a dedication, and Five can be found here on later quiet outings.",
+    "left": 60,
+    "right": 5
+  },
+  {
+    "number": 66,
+    "role": "Side",
+    "title": "Six Little Tide Marks",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Six finds six tide gauges that disagree. Divide Sixty into six Tens and Six into six Ones, pairing them into six Elevens beside the six eleven-mark calibration staffs. Adjust each staff against the visible waterline, compare the navigator's earlier tide recording, then regroup the same sixty-six cells as Sixty and Six.",
+    "payoff": "The calibrated chart lets visitors scrub between authored tide states with matching visual and sound cues. Six keeps a recurring observation spot; the six staff settings persist, and the navigator gains low-and-high-tide recordings without keeping any Eleven stationed there.",
+    "left": 60,
+    "right": 6
+  },
+  {
+    "number": 67,
+    "role": "Side",
+    "title": "Colors That Reach the Other Rail",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Seven notices that Sixty-Three's mural ends before the shaded side of the walk. With separate Sixty and Seven, aim the long reflector and seven small color panes. Walk the whole rail to check that each stripe is visible, then save a palette chosen with the explorer.",
+    "payoff": "A second, quieter rainbow walk appears beneath the causeway canopy. Its colors follow the saved palette, and the explorer gains translucent paper panes for later projection experiments.",
+    "left": 60,
+    "right": 7
+  },
+  {
+    "number": 68,
+    "role": "Side",
+    "title": "Eight Lines Back to the Dock",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Eight offers to tidy a boat landing where ropes cover the walking route. Separate Eight into four Twos so each pair can follow a boat's bow and stern lines, while Sixty identifies the channels in the storage rack. Trace the ropes yourself, latch each finished channel, then reunite Eight and walk the cleared landing.",
+    "payoff": "The clear landing becomes a permanent stop for the local boat route. Eight returns here to greet passengers, and the navigator adds a clean sequence of eight rope knocks to the sound postcard.",
+    "left": 60,
+    "right": 8
+  },
+  {
+    "number": 69,
+    "role": "Side",
+    "title": "Nine Small Places to Look",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Nine and the explorer find nine viewing holes facing nearly the same patch of sea. Keep Nine beside the lenses and Sixty on the broad support rail; slide each lens until it frames a different saved landmark. The blue Number Lore numeral 1 may inspect the focus, but contributes no Numberblocks cells.",
+    "payoff": "The lookout becomes a nine-view coastal gallery whose images match real world landmarks. The explorer earns a folding viewfinder, and the gallery stays usable even when the inspecting numeral is elsewhere.",
+    "left": 60,
+    "right": 9
+  },
+  {
+    "number": 70,
+    "role": "Main",
+    "title": "Seventy Opens the Windward Route",
+    "chapter": "7 · Rainbow Causeway",
+    "action": "Join Sixty and Ten to meet Seventy at the garden bridge. Compare Seventy's full span with seven Tens on the inspection marks, then bring the same cells back into Sixty and Ten to release the broad leaf and its narrow latch. Either valid arrangement can be explored before the bridge is secured.",
+    "payoff": "Seventy joins the crew and the bridge remains open without a character serving as permanent machinery. Windward Gardens becomes reachable by foot or cab, and the navigator records its distinctive opening chord.",
+    "left": 60,
+    "right": 10
+  },
+  {
+    "number": 71,
+    "role": "Main",
+    "title": "The Small Door in the Big Gate",
+    "chapter": "8 · Windward Gardens",
+    "action": "The broad garden gate opens, but the explorer's paper ferry catches on a small delivery flap. Use separate Seventy and One to hold the main inspection rail and reach the flap's single catch. Carry the real folded prop through after the latch is set, keeping the sibling's unfinished work in hand.",
+    "payoff": "A child-height delivery hatch remains beside the public entrance. The explorer gains a sheltered route to the garden workshop, and One adopts the hatch as a place to welcome new arrivals.",
+    "left": 70,
+    "right": 1
+  },
+  {
+    "number": 72,
+    "role": "Main",
+    "title": "Seventy-Two's Open-Air Surprise",
+    "chapter": "8 · Windward Gardens",
+    "action": "Join Sixty-Three and Nine to meet Seventy-Two beneath a folded garden canopy. Divide the same seventy-two cells into eight Nines to inspect eight ribs, then open them one at a time. Let the explorer choose a shadow pattern and the navigator choose the first note heard when daylight reaches the stage.",
+    "payoff": "Seventy-Two joins future puzzles and the canopy becomes an open-air rehearsal room. Both siblings' selections persist there, while all eight groups are free to rejoin or leave once the ribs latch.",
+    "left": 63,
+    "right": 9
+  },
+  {
+    "number": 73,
+    "role": "Side",
+    "title": "Three Seeds in the Sound Garden",
+    "chapter": "8 · Windward Gardens",
+    "action": "Three asks the navigator to listen to three hollow seed pods before planting them. Let Three try One and Two at the nursery's narrow and wide watering channels while Seventy guides the movable trough between planting sites. Compare a lone note with a pair, plant in the chosen order, and reunite Three; growth uses an authored transition, not a real-time wait.",
+    "payoff": "An authored growth transition leaves three permanent musical plants in the chosen order. Three tends them on return visits, and the navigator can record or rearrange their melody at the nearby garden bench.",
+    "left": 70,
+    "right": 3
+  },
+  {
+    "number": 74,
+    "role": "Side",
+    "title": "Four Corners for the Workshop",
+    "chapter": "8 · Windward Gardens",
+    "action": "Four helps the explorer make a worktable that does not rock on the garden paving. Keep Four at the four leveling feet and Seventy at the lifted tabletop; adjust each foot against a visible bubble, then lower the table and test a delicate paper fold.",
+    "payoff": "The stable folding table remains in the garden workshop with storage for saved designs. Four returns as a patient test partner, and the explorer gains a large working surface for the final ferry theatre.",
+    "left": 70,
+    "right": 4
+  },
+  {
+    "number": 75,
+    "role": "Side",
+    "title": "Fifty Brings a Song to the Square",
+    "chapter": "8 · Windward Gardens",
+    "action": "Fifty and Twenty-Five bring the guitar rehearsal to a square garden court. Fifty divides into two more Twenty-Fives, making three equal squares from the same seventy-five cells; use their footprints to test three seating layouts and walk between the acoustic screens. Reunite Fifty for the guitar preview while the navigator chooses a gentler mix.",
+    "payoff": "The courtyard becomes a recurring small concert venue with the chosen acoustic setting. Fifty visits it between festival rehearsals, and Twenty-Five keeps a square seat plan that the player can rearrange for friends.",
+    "left": 50,
+    "right": 25
+  },
+  {
+    "number": 76,
+    "role": "Side",
+    "title": "Sixteen Pockets of Shade",
+    "chapter": "8 · Windward Gardens",
+    "action": "Sixteen discovers that the nursery's four-by-four shade screen hides every interesting shadow. Keep Sixteen at the sixteen movable panes and Sixty at the main frame, then rotate panes to make a route of lit and shaded stepping stones for the explorer's paper-ferry story.",
+    "payoff": "The nursery retains a traversable shadow path that can be reset or redesigned. Sixteen becomes a returning pattern collaborator, and the explorer saves the arrangement as a stage-lighting preset.",
+    "left": 60,
+    "right": 16
+  },
+  {
+    "number": 77,
+    "role": "Side",
+    "title": "Seven Colors for the Water",
+    "chapter": "8 · Windward Gardens",
+    "action": "Seven wants the garden rill to echo the causeway mural without tinting the water itself. Seventy steadies a suspended light rail while Seven places seven colored glass leaves above it; walk along the rill and adjust their shadows until the explorer likes the sequence.",
+    "payoff": "The rill keeps seven moving pools of colored light, leaving the water clear. Seven's chosen leaf palette becomes available at the paper workshop, and the garden now visibly recalls the player's earlier mural choices.",
+    "left": 70,
+    "right": 7
+  },
+  {
+    "number": 78,
+    "role": "Side",
+    "title": "Eight Seats, Eight Stories",
+    "chapter": "8 · Windward Gardens",
+    "action": "Eight finds a circular bench with eight empty story holders. Divide Eight into four Twos to try paired paper-and-sound memories at four sides of the circle, while Seventy turns the central display toward the causeway. Choose discoveries from both siblings, then reunite Eight and sit in the seat that now greets arriving visitors.",
+    "payoff": "The garden gains a persistent memory circle with eight changeable illustrations and captioned sound excerpts. Eight returns to introduce the stories, and later mission discoveries can replace them without replaying the repair.",
+    "left": 70,
+    "right": 8
+  },
+  {
+    "number": 79,
+    "role": "Side",
+    "title": "Nine Beats for the Waterwheel",
+    "chapter": "8 · Windward Gardens",
+    "action": "Nine hears the garden wheel knocking in the wrong part of the navigator's rhythm. With separate Seventy and Nine, hold the wheel's service brake and adjust nine soft paddles. Release the brake for a preview, then pause it again whenever the player wants to change the pattern.",
+    "payoff": "The waterwheel resumes turning with the chosen nine-beat accompaniment. Its edit handle remains reachable, and the navigator gains a repeatable rhythmic bed for the homecoming arrangement.",
+    "left": 70,
+    "right": 9
+  },
+  {
+    "number": 80,
+    "role": "Main",
+    "title": "Eighty Opens the Evening House",
+    "chapter": "8 · Windward Gardens",
+    "action": "Join two Forties to meet Eighty at the conservatory's closed evening shutters. Compare Eighty with two Forties on the paired control mats; each side can latch before the player switches groups. As the shutters open, choose whether the explorer or navigator first carries their project into the reflected moonlight.",
+    "payoff": "Eighty joins the crew and the conservatory opens as a permanent night-view destination. The other sibling arrives by the established path rather than teleporting, preserving both positions and unfinished project states.",
+    "left": 40,
+    "right": 40
+  },
+  {
+    "number": 81,
+    "role": "Main",
+    "title": "Eighty-One and the Moon in Pieces",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Join Eighty and One to meet Eighty-One beside a nine-by-nine moon screen. Tilt the mirror as a square, then separate the same cells back into Eighty and One so One can reach a small alignment control. Compare the unbroken moon with its reflected pieces before choosing a stage view.",
+    "payoff": "Eighty-One becomes a returning projection partner. The aligned moon screen remains usable without the crew, and the explorer gains a large, carefully positioned backdrop for the folded ferry's final voyage.",
+    "left": 80,
+    "right": 1
+  },
+  {
+    "number": 82,
+    "role": "Side",
+    "title": "Two Reflections, One Boat",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Two notices that the paper boat seems to sail in opposite directions on neighboring panes. Separate Eighty into two Forties and Two into two Ones so each pane has its own large mirror adjustment and small viewpoint marker. Move the fold yourself, compare both views, then reunite the original partners and choose which reflection faces the audience.",
+    "payoff": "A reversible mirror exhibit remains beside the moon screen, with a saved preferred view and an obvious flip control. Two keeps the second viewing hatch open for a friend, and the explorer gains a reversible scene for the finale.",
+    "left": 80,
+    "right": 2
+  },
+  {
+    "number": 83,
+    "role": "Side",
+    "title": "Three Curtains Before the Reveal",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Three brings a small show to the conservatory, but all three curtains open together. Keep Eighty on the main curtain drum and Three at the three clutches; assign each curtain a separate handle. The explorer rehearses the boat's entrance while the navigator decides when its sound should begin.",
+    "payoff": "The stage keeps independent, reusable curtain controls and both siblings' cue choices. Three becomes a recurring rehearsal guest, with a complete little performance that the player can watch or skip on later visits.",
+    "left": 80,
+    "right": 3
+  },
+  {
+    "number": 84,
+    "role": "Side",
+    "title": "Four Feet Under the Stars",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Four finds that the telescope points correctly only while someone holds it. Divide Eighty into four Twenties and Four into four Ones, making four Twenty-Ones to test equal loads at the four feet. Adjust the feet, release each support after its latch settles, then regroup Eighty and Four and check the accessible eyepiece without anyone bracing the instrument.",
+    "payoff": "A stable telescope stays available at the low viewing rail. Four adds its square base to the garden workshop drawings, and the explorer gains a moon-phase stencil based on the view actually seen.",
+    "left": 80,
+    "right": 4
+  },
+  {
+    "number": 85,
+    "role": "Main",
+    "title": "Five Remembers the First Horn",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Five asks the navigator to compare the newest arrangement with the first ferry reply. Eighty sets the long listening screen while Five selects five chapters of the journey. Arrange those chapters by hand, then call the explorer to hold the original folded boat against the matching scenes.",
+    "payoff": "The siblings choose a shared five-scene homecoming draft while each retains authorship of their own work. The listening room permanently holds both the first rough postcard and the newest version, so growth is heard rather than replacing the beginning.",
+    "left": 80,
+    "right": 5
+  },
+  {
+    "number": 86,
+    "role": "Side",
+    "title": "Six Fireflies That Can Wait",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Six wants the firefly lamps to guide visitors without flashing too quickly. Eighty demonstrates a broad sweep of light while Six divides into three Twos to try three pairs of lamps along the path. Walk with the navigator, edit each pair's order and brightness, then reunite Six and compare the result with a steady-light version.",
+    "payoff": "A gentle, persistent guide-light trail connects the conservatory entrance and stage. Its controls retain a steady-light option, and Six receives a recurring job showing arriving friends the way without any timed challenge.",
+    "left": 80,
+    "right": 6
+  },
+  {
+    "number": 87,
+    "role": "Side",
+    "title": "Seven Colors After Sunset",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Seven brings the causeway palette indoors, where it looks different after sunset. Eighty separates into two Forties to compare equal daylight and moonlight test screens, while Seven tries Three and Four to divide the filters into warm and cool sets. Rejoin both original partners after the explorer saves two palettes instead of declaring one wrong.",
+    "payoff": "The conservatory keeps separate daylight and moonlight presets. Seven's evolving palette links the causeway, garden and theatre, and the explorer can use either treatment in later performances.",
+    "left": 80,
+    "right": 7
+  },
+  {
+    "number": 88,
+    "role": "Side",
+    "title": "Eighty and Eight Read the Wake",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Keep the source-supported Eighty and Eight visibly separate at a wave table. Eighty adjusts the broad water bed while Eight operates eight small wave paddles; steer the paper ferry's reflection through the resulting wake, pausing the mechanism whenever the explorer wants a different movement.",
+    "payoff": "The wave table retains a saved wake pattern and remains a free-play prop. Eight returns as the explorer's movement coach, and the final shadow ferry gains a path chosen through play rather than a fixed cutscene.",
+    "left": 80,
+    "right": 8
+  },
+  {
+    "number": 89,
+    "role": "Side",
+    "title": "Nine Last Seats in the Dark",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Nine finds that the back row cannot see the whole paper ferry. Move one visible cell from Nine to Eighty, making Eighty-One and Eight from the same eighty-nine cells; compare Eighty-One's square alignment with the earlier Eighty-and-Nine arrangement. Adjust the physical screen, restore either grouping, and ask C to test the last seat.",
+    "payoff": "The theatre gains a genuinely usable rear row, with the chosen screen height saved. Nine keeps a seating chart for returning friends, and C contributes a quiet reaction shot to the siblings' rehearsal memory.",
+    "left": 80,
+    "right": 9
+  },
+  {
+    "number": 90,
+    "role": "Main",
+    "title": "Ninety's Trick Leaves the Controls With You",
+    "chapter": "9 · Moonwater Conservatory",
+    "action": "Join Eighty-One and Nine to meet Ninety for a stage rehearsal. Inspect ten groups of Nine, then regroup the same ninety cells as Eighty-One and Nine to operate a broad reveal screen and its small release. Ninety presents the flourish only after the player chooses the reveal moment.",
+    "payoff": "Ninety joins the crew and the reveal mechanism remains available for the explorer's own show. The navigator saves a cue that can be moved or muted, and the conservatory issues a homecoming invitation to the original ferry terminal.",
+    "left": 81,
+    "right": 9
+  },
+  {
+    "number": 91,
+    "role": "Main",
+    "title": "One Window Calls Us Home",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Return to the original quay with separate Ninety and One. Ninety steadies the harbor's new signal rail while One reaches the same small lantern used on arrival. The explorer sights it through the original paper window and the navigator compares its reply with the saved first recording.",
+    "payoff": "The homecoming rail links the old lantern to the restored promenade without replacing it. Both siblings recognize their starting place, and the terminal opens a permanent rehearsal area for the final shared performance.",
+    "left": 90,
+    "right": 1
+  },
+  {
+    "number": 92,
+    "role": "Side",
+    "title": "Two Tickets Without a Queue",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Two wants arriving friends to find the dock without waiting at a counter. Divide Ninety into two Forty-Fives and Two into two Ones, then make two Forty-Sixes to test matching route-card stands at opposite entrances. Give trial cards to A and B, walk both routes, and reunite Ninety and Two after the signs agree with the actual junctions.",
+    "payoff": "Matching self-service route-card stands remain at both ferry entrances, with an accessible path and a scenic path. Two welcomes arrivals, and the player can take either route after the festival without losing progress.",
+    "left": 90,
+    "right": 2
+  },
+  {
+    "number": 93,
+    "role": "Side",
+    "title": "Three Little Bows Before Boarding",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Three wants her old curtain routine to fit the open ferry apron. Ninety holds the temporary backdrop track while Three visits three low cue points, letting the player test an entrance, a reveal and a bow in any order. The explorer checks that the folded boat stays visible through all three.",
+    "payoff": "Three's short welcome performance becomes a recurring dock event with an immediate skip. The backdrop remains as a reusable public stage, and the navigator keeps a small applause cue recorded from the invited friends.",
+    "left": 90,
+    "right": 3
+  },
+  {
+    "number": 94,
+    "role": "Side",
+    "title": "Four Corners of the Welcome Table",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Four brings the garden workshop's level-table design to the windy terminal. Ninety supports the larger frame while Four adjusts its four locking feet. Place the explorer's paper exhibits and the navigator's listening buttons, then walk around to check that nothing is hidden from smaller visitors.",
+    "payoff": "The harbor keeps a stable, accessible welcome table displaying both siblings' current projects. Four can repair or rearrange it on later visits, and saved exhibits update without rebuilding the fixture.",
+    "left": 90,
+    "right": 4
+  },
+  {
+    "number": 95,
+    "role": "Main",
+    "title": "Five Holds the Place Where We Met",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Five returns to the five-berth reunion marks and asks which sibling should introduce the homecoming. With Ninety supporting the new audience rail, let Five revisit either Two and Three or Four and One using the same five cells. Choose an introduction, then hand control to the other sibling for their reply.",
+    "payoff": "The reunion dock gains a permanent memory marker showing the player's chosen original boarding route. Five stays a companion rather than a consumed key, and both siblings retain a speaking part regardless of which opening the player first chose.",
+    "left": 90,
+    "right": 5
+  },
+  {
+    "number": 96,
+    "role": "Side",
+    "title": "Six Routes for Late Friends",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Six notices that friends from six restored places converge on one narrow path. Divide Ninety into six Fifteens and Six into six Ones, forming six Sixteens to try equally sized sign panels at the six approaches. Walk each route, reposition unclear signs, then restore the original groups once the pedestrian paths avoid the performance space.",
+    "payoff": "Six clear pedestrian approaches remain after the celebration. The terminal map now reflects the arcade, causeway, gardens and conservatory connections actually restored, and Six becomes a returning guide for late arrivals.",
+    "left": 90,
+    "right": 6
+  },
+  {
+    "number": 97,
+    "role": "Side",
+    "title": "Seven Colors for the Same Shore",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Seven gathers the player's daytime and moonlight palettes for the harbor rail. Keep Ninety beside the long lighting channel and Seven at its seven selectors; walk between the original lantern and the ferry to blend the choices without hiding the shore light's practical signal.",
+    "payoff": "The terminal keeps a player-authored festival palette while the navigation signal remains legible. Seven's color story connects three earlier places to home, and either sibling can restore the ordinary warm harbor lighting afterward.",
+    "left": 90,
+    "right": 7
+  },
+  {
+    "number": 98,
+    "role": "Side",
+    "title": "Ninety and Eight Bring the Wake Ashore",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Keep Ninety and Eight as the two recognizable partners shown in the reference composition. Ninety sets the long apron projector rail while Eight aligns eight wave reflectors, using the explorer's saved conservatory wake. The blue Number Lore numeral 1 checks the optical match as a separate performer with zero arithmetic cells.",
+    "payoff": "A controllable wake-light installation remains along the quay. Eight becomes its returning play partner, and the explorer can steer the original paper ferry through the same movement beside the real boat.",
+    "left": 90,
+    "right": 8
+  },
+  {
+    "number": 99,
+    "role": "Main",
+    "title": "Leave One Beat for the Ferry",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Ninety and Nine arrive as separate, recognizable partners for the final rehearsal. Try nine Elevens made from the same ninety-nine cells to inspect nine eleven-light banks, then return to Ninety and Nine while leaving the hundredth light visibly empty. The navigator places the ferry's answering beat there, and the explorer tests the paper windows without filling the deliberate pause.",
+    "payoff": "The complete rehearsal is saved, including the empty beat, light settings and both siblings' prop positions. The terminal stays in a calm ready state until the player chooses the finale; no timer or unfinished side outing forces the show to start.",
+    "left": 90,
+    "right": 9
+  },
+  {
+    "number": 100,
+    "role": "Main",
+    "title": "One Hundred Ways to Come Home",
+    "chapter": "10 · Homecoming Harbor",
+    "action": "Bring One back from the original lantern and join the rehearsal's Nine with One into Ten; Ninety and Ten can now welcome One Hundred without an unexplained extra cell. Compare the same hundred cells as two Fifties before choosing the hundred-square arrangement. One Hundred cues the mosaic, Five gathers the friends, the explorer steers the folded boat's shadow, and the navigator places the ferry's reply in the chosen musical pause.",
+    "payoff": "The harbor permanently becomes a lived-in exhibition of the places and friendships restored, while every Numberblock leaves the apparatus free to travel again. Save both finished personal projects and the chosen performance; either sibling can replay, revise, explore, or complete remaining side stories after the shared homecoming.",
+    "left": 90,
+    "right": 10
+  }
+]

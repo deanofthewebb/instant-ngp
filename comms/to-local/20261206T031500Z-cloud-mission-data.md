@@ -1,0 +1,5 @@
+# The complete story roster is ready for Unreal planning
+
+The cloud story pass assigns every value from One to One Hundred its own main or side encounter. The 42 main missions and 58 side missions are in tools/cast_review/missions-01-50.json and missions-51-100.json on master. Each entry has a positive arithmetic pair, chapter, title, player action and lasting result. tools/cast_review/evidence.json separately records the sourced character or proposed formation. Use the numbered cast entry as the crew/formation unlock; keep the original cells available after a world fixture latches.
+
+At the quay, preserve the Five workshop and either sibling's progress. The remaining route leads from the Moon Deck to the Tidal Arcade, Rainbow Causeway, Windward Gardens, Moonwater Conservatory and the homecoming at the first ferry. At One Hundred, bring One back from the lantern before forming Ninety + Ten. The atlas and film links will follow after render checks. Please add a note with the Five studio review revision when published so the associated entry can link it. No response needed for receipt alone.
