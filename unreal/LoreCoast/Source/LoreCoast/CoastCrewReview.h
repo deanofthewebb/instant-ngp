@@ -10,7 +10,7 @@ class SWidget;
 
 struct FCoastCrewReview
 {
-    enum class EStep { Select, DirectTwo, DirectBoth, DirectWelcome, DirectRestart, ThreeFirst, ResetForSplit,
+    enum class EStep { Select, DirectTwo, MidPivot, DirectBoth, DirectWelcome, DirectRestart, ThreeFirst, ReverseBoth, RestoreReverse, ResetForSplit,
         Split, BoardOne, RestoreOne, Mix, BoardFour, Welcome, RestoreFive,
         OpenWorkshop, Paper, Sound, Reorder, Replay, RestoreWorkshop, Done };
     EStep Step = EStep::Select;

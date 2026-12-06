@@ -37,9 +37,11 @@ def cut_dock_parts(data, role):
                 and max(abs(pos[i][0]) for i in tri) < .33
             ):
                 part = 'Feet'
-            elif role == 'One' or name == 'Two_Limbs':
+            elif name in ('One_Limbs', 'Two_Limbs', 'Three_Rose'):
+                part = 'ArmNeg' if sum(pos[i][0] for i in tri) < 0 else 'ArmPos'
+            elif role == 'One':
                 part = 'Tier0'
-            elif role == 'Two' or name == 'Three_Rose' or (name == 'Three_Crimson' and max(ys) < 2.):
+            elif role == 'Two' or (name == 'Three_Crimson' and max(ys) < 2.):
                 part = 'Tier1'
             else:
                 part = 'Tier2'
@@ -47,7 +49,8 @@ def cut_dock_parts(data, role):
         for part, chosen in batches.items():
             # Every transform is relative to the physical cell's own center,
             # except the lower legs, which hinge at the underside when seated.
-            offset = base if part == 'Feet' else base + .4 + (.8 * int(part[-1]) if part.startswith('Tier') else 0.)
+            rank = int(part[-1]) if part.startswith('Tier') else int(part.startswith('Arm') and role == 'Three')
+            offset = base if part == 'Feet' else base + .4 + .8 * rank
             centered = [(x, y - offset, z) for x, y, z in pos]
             pieces.setdefault(part, []).append((mat, centered, norm, chosen))
     return {part: pack_mesh('SM_Coast' + role + '_Dock_' + part, batches) for part, batches in pieces.items()}

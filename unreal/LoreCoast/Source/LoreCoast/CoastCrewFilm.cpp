@@ -3,6 +3,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 
 #include "CoastCrewDock.h"
+#if WITH_EDITOR
+#include "AssetCompilingManager.h"
+#endif
 #include "CoastGameMode.h"
 #include "CoastNumberEncounter.h"
 #include "CoastPlayRecording.h"
@@ -30,7 +33,7 @@ struct FCoastCrewFilm
         UE_LOG(LogCoastCrewFilm, Error, TEXT("Crew film stopped at step %d: %s"), Step, Reason);
         if (FilmStart > 0.)
         {
-            LoreCoastPlayRecording::CrewFilmAction(Reason);
+            LoreCoastPlayRecording::ScriptedAction(Reason);
             LoreCoastPlayRecording::FinishCrewFilm(false);
         }
         return false;
@@ -72,11 +75,14 @@ struct FCoastCrewFilm
         }
         else if (Actor.CanAct(ACoastCrewDock::EAction::BoardA))
         {
+#if WITH_EDITOR
+            if (FAssetCompilingManager::Get().GetNumRemainingAssets() > 0) return true;
+#endif
             if (!LoreCoastPlayRecording::StartCrewFilm(*Actor.GetWorld()))
                 return Fail(TEXT("Could not start standalone Metal viewport and audio recorder"));
             FilmStart = FPlatformTime::Seconds();
             Step = 0;
-            LoreCoastPlayRecording::CrewFilmAction(TEXT("dock ready with two and three"));
+            LoreCoastPlayRecording::ScriptedAction(TEXT("dock ready with two and three"));
         }
         return true;
     }
@@ -99,7 +105,7 @@ struct FCoastCrewFilm
             !Actor->FiveGlove->GetRelativeRotation().IsNearlyZero(.5f))
         {
             bSawWave = true;
-            LoreCoastPlayRecording::CrewFilmAction(TEXT("glove moved at cuff"));
+            LoreCoastPlayRecording::ScriptedAction(TEXT("glove moved at cuff"));
         }
         if (Actor->PulseIndex != LastPulse)
         {
@@ -108,7 +114,7 @@ struct FCoastCrewFilm
             const FString Event = Actor->PulseIndex >= 0
                 ? FString::Printf(TEXT("%s pulse %d"), Maker, Actor->PulseIndex + 1)
                 : FString::Printf(TEXT("%s playback finished"), Maker);
-            LoreCoastPlayRecording::CrewFilmAction(*Event);
+            LoreCoastPlayRecording::ScriptedAction(*Event);
             if (IsSound && Actor->PulseIndex < 0) SoundFinishedAt = Age;
             LastPulse = Actor->PulseIndex;
         }
@@ -119,14 +125,14 @@ struct FCoastCrewFilm
         {
             if (Age < Earliest || !Actor->CanAct(Action)) return;
             Actor->Act(Action);
-            LoreCoastPlayRecording::CrewFilmAction(Description);
+            LoreCoastPlayRecording::ScriptedAction(Description);
             ++Step;
         };
         auto QuayInput = [&](double Earliest, QuayAction Action, const TCHAR* Description)
         {
             if (Age < Earliest || !Actor->CanUseQuay(Action)) return;
             Actor->UseQuay(Action);
-            LoreCoastPlayRecording::CrewFilmAction(Description);
+            LoreCoastPlayRecording::ScriptedAction(Description);
             ++Step;
         };
         switch (Step)
@@ -152,7 +158,7 @@ struct FCoastCrewFilm
                 Quay.Kept[0].Cuts != 2 || Quay.Kept[1].Cuts != 10 ||
                 Quay.Kept[0].Ids != Quay.Kept[1].Ids || Actor->bWriteFailed || Actor->bQuayWriteFailed)
                 return Fail(TEXT("Saved phrase groupings or five-cell conservation failed"));
-            LoreCoastPlayRecording::CrewFilmAction(TEXT("two kept performances complete"));
+            LoreCoastPlayRecording::ScriptedAction(TEXT("two kept performances complete"));
             LoreCoastPlayRecording::FinishCrewFilm(true);
             return false;
         }

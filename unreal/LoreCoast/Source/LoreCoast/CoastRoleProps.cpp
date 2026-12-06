@@ -12,7 +12,7 @@
 namespace
 {
 using UE::Geometry::FDynamicMesh3;
-enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red, Aluminum, RecordingLed };
+enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red, Aluminum, RecordingLed, PaperUnderside };
 
 struct FSheet
 {
@@ -107,7 +107,7 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
     if (!Base) Base = LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     const FColor Colors[] = {FColor(240,221,176),FColor(88,159,175),FColor(37,48,52),
         FColor(171,133,76),FColor(93,180,163),FColor(122,86,58),FColor(174,67,48),
-        FColor(181,190,192), FColor(238,47,43)};
+        FColor(181,190,192), FColor(238,47,43), FColor(132,115,100)};
     TArray<UMaterialInterface*> Palette;
     for (int I = 0; I < UE_ARRAY_COUNT(Colors); ++I)
     {
@@ -129,18 +129,20 @@ void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
         auto Strip = [&](double X0,double X1,double Z0,double Z1,ESurface Color)
         { Paper.Quad(At(X0,Z0),At(X1,Z0),At(X1,Z1),At(X0,Z1),Color); };
         // Two genuinely cut-out windows in each broadside, with light passing through.
-        Strip(-11.,11.,0.,1.1,Blue); Strip(-11.,11.,1.1,3.1,Ivory);
+        Strip(-11.,11.,0.,1.1,Blue); Strip(-11.,11.,1.1,3.1,PaperUnderside);
         for (const FVector2D Beam : {FVector2D(-11,-7),FVector2D(-3,3),FVector2D(7,11)})
             Strip(Beam.X,Beam.Y,3.1,6.8,Ivory);
         Strip(-11.,11.,6.8,8.2,Ivory);
         for (double End : {-1.,1.})
         {
             const FVector Proa(End*23.,0,10.1);
-            Paper.Face(At(End*11.,0.),At(End*11.,8.2),Proa,Ivory);
+            const FVector Crease = At(End*11.,3.1);
+            Paper.Face(At(End*11.,0.),Crease,Proa,PaperUnderside);
+            Paper.Face(Crease,At(End*11.,8.2),Proa,Ivory);
             Paper.Face(At(End*11.,8.2),FVector(End*13.7,0,5.5),Proa,Blue);
         }
     }
-    Paper.Quad(FVector(-11,-.65,0),FVector(11,-.65,0),FVector(11,.65,0),FVector(-11,.65,0),Ivory);
+    Paper.Quad(FVector(-11,-.65,0),FVector(11,-.65,0),FVector(11,.65,0),FVector(-11,.65,0),PaperUnderside);
     Paper.Apply(Hull,Palette);
     for (int I=0; I<2; ++I)
     {

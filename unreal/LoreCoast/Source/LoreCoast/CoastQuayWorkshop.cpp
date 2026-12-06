@@ -120,6 +120,7 @@ void ACoastCrewDock::BuildQuay()
         Box(Side>0 ? TEXT("PortRail") : TEXT("StarboardRail"),{Side*70.,60,39},{2.8,3,46},Brass);
     }
     auto* Screen=Box(TEXT("TheatreScreen"),{0,61,39},{137,1.2,44},Paper);
+    Box(TEXT("TheatreSill"),{0,59.8,18.4},{139,3.2,3.6},Timber);
     Box(TEXT("TheatreHeader"),{0,60,62},{143,3,2.5},Timber);
     QuayPaper=QuayPart<USceneComponent>(*this,QuaySet,TEXT("PaperFerryAtBench"));
     auto* Hull=QuayPart<UDynamicMeshComponent>(*this,QuayPaper,TEXT("WorkshopHull"));

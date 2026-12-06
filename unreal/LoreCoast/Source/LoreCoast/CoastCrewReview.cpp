@@ -2,6 +2,7 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 
 #include "CoastCrewDock.h"
+#include "CoastFerryBench.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
@@ -25,10 +26,13 @@ struct FExpected
 constexpr FExpected Sequence[] = {
     {TEXT("02-five-empty-places"), 0, 0, false},
     {TEXT("02a-two-boards"), 0, 3, false},
+    {TEXT("02a1-three-mid-pivot"), 0, 31, false},
     {TEXT("02b-three-joins-two"), 0, 31, false},
     {TEXT("02c-direct-welcome"), 0, 31, true},
     {TEXT("02d-friends-replay"), 0, 0, false},
     {TEXT("02e-three-boards-first"), 0, 28, false},
+    {TEXT("02e1-two-joins-three"), 0, 31, false},
+    {TEXT("02e2-reopened-three-two"), 0, 31, false},
     {TEXT("02f-return-to-the-pier"), 0, 0, false},
     {TEXT("03-split-three"), 1, 0, false},
     {TEXT("04-singleton-aboard"), 1, 16, false},
@@ -73,7 +77,7 @@ const TCHAR* FCoastCrewReview::Name() const
 
 bool FCoastCrewReview::NeedsNewWorld() const
 {
-    return !bReopened && (Step == EStep::RestoreOne || Step == EStep::RestoreFive || Step == EStep::RestoreWorkshop);
+    return !bReopened && (Step == EStep::RestoreReverse || Step == EStep::RestoreOne || Step == EStep::RestoreFive || Step == EStep::RestoreWorkshop);
 }
 
 bool FCoastCrewReview::CheckFresh(ACoastCrewDock& Actor, FString& Error)
@@ -94,7 +98,7 @@ bool FCoastCrewReview::CheckFresh(ACoastCrewDock& Actor, FString& Error)
 bool FCoastCrewReview::CheckUnlock(FString& Error) const
 {
     if (!Dock.IsValid() || !Dock->Crew.HasShoreCrew()) return false;
-    const FCoastCrewPuzzle::FRecord Earned{'L','C',1,1,0,0,0,0};
+    const FCoastCrewPuzzle::FRecord Earned{'L','C',2,1,0,0,0,0};
     if (Dock->IsHidden() || Dock->SaveSlot != Slot || Dock->Crew.Encode() != Earned || !SlotMatches(Slot, Earned))
     {
         Error = TEXT("Landing the final signal party did not persist the starting shore crew in the QA slot.");
@@ -109,20 +113,21 @@ bool FCoastCrewReview::Stage(ACoastCrewDock& Actor, FString& Error)
     if (!Actor.Driver.IsValid()) return false;
     Dock = &Actor;
     if (Step>=EStep::OpenWorkshop) return StageWorkshop(Actor,Error);
-    const bool Restore = Step == EStep::RestoreOne || Step == EStep::RestoreFive;
+    const bool Restore = Step == EStep::RestoreReverse || Step == EStep::RestoreOne || Step == EStep::RestoreFive;
     if (Actor.SaveSlot != Slot || Actor.bUnreadableSave || Actor.bWriteFailed || (Restore && !Actor.bLoadedCrewSlot))
     {
         Error = TEXT("The new dock failed to read or write its isolated QA crew slot.");
         return false;
     }
+    if (Step == EStep::DirectBoth) bIssued = true; // Continue the real move after the mid-pivot still.
     if (!bIssued)
     {
         Action Command;
         switch (Step)
         {
-        case EStep::Select: case EStep::RestoreOne: case EStep::RestoreFive: Command = Action::Dock; break;
-        case EStep::DirectTwo: Command = Action::BoardA; break;
-        case EStep::DirectBoth: case EStep::ThreeFirst: Command = Action::BoardB; break;
+        case EStep::Select: case EStep::RestoreReverse: case EStep::RestoreOne: case EStep::RestoreFive: Command = Action::Dock; break;
+        case EStep::DirectTwo: case EStep::ReverseBoth: Command = Action::BoardA; break;
+        case EStep::MidPivot: case EStep::ThreeFirst: Command = Action::BoardB; break;
         case EStep::DirectWelcome: Command = Action::Welcome; break;
         case EStep::DirectRestart: case EStep::ResetForSplit: Command = Action::Restart; break;
         case EStep::Split: Command = Action::Split; break;
@@ -140,9 +145,16 @@ bool FCoastCrewReview::Stage(ACoastCrewDock& Actor, FString& Error)
         }
         // The exact command used by both the actor's key bindings and its Slate buttons.
         Actor.Act(Command);
+        if (Step == EStep::MidPivot)
+        {
+            // Advance the ordinary movement once to half a transit. Freeze only
+            // this isolated review actor while the real viewport presents it.
+            Actor.Tick(.46f);
+            Actor.SetActorTickEnabled(false);
+        }
         bIssued = true;
     }
-    if (!Actor.InDock() || Actor.Travel < 1.f) return false;
+    if (!Actor.InDock() || (Step != EStep::MidPivot && Actor.Travel < 1.f)) return false;
     if (Actor.IsHidden()) { Error = TEXT("The dock geometry is hidden."); return false; }
     const auto* Lens = Actor.FindComponentByClass<UCameraComponent>();
     const APlayerCameraManager* Camera = Actor.Driver->PlayerCameraManager;
@@ -150,8 +162,12 @@ bool FCoastCrewReview::Stage(ACoastCrewDock& Actor, FString& Error)
         !Camera->GetCameraRotation().Equals(Lens->GetComponentRotation(), .1)) return false;
 
     const FExpected& Want = Sequence[int(Step)];
-    const FCoastCrewPuzzle::FRecord Record{'L','C',1,1,uint8(Want.Layout),uint8(Want.Aboard),
-        uint8(Step >= EStep::DirectWelcome),uint8(Want.Five)};
+    uint8 OrderCode = 0;
+    if (Step == EStep::ThreeFirst || Step == EStep::ReverseBoth || Step == EStep::RestoreReverse ||
+        Step == EStep::Mix || Step == EStep::BoardFour || Step == EStep::Welcome || Step == EStep::RestoreFive) OrderCode = 2;
+    if (Step == EStep::BoardOne || Step == EStep::RestoreOne) OrderCode = 4;
+    const FCoastCrewPuzzle::FRecord Record{'L','C',2,1,uint8(Want.Layout),uint8(Want.Aboard),
+        uint8(Step >= EStep::DirectWelcome),uint8(2*OrderCode+Want.Five)};
     if (Actor.Crew.Encode() != Record || !SlotMatches(Slot, Record))
     {
         Error = TEXT("The live crew or the persisted bytes differ from the expected layout, passenger IDs or roster.");
@@ -185,6 +201,16 @@ bool FCoastCrewReview::Stage(ACoastCrewDock& Actor, FString& Error)
         Error = TEXT("A restored dock must keep Five's original resting glove pose.");
         return false;
     }
+    if (Step == EStep::MidPivot)
+    {
+        const FVector Segment = Actor.Cells[4]->GetRelativeLocation()-Actor.Cells[3]->GetRelativeLocation();
+        const FQuat Upright=Actor.GetActorQuat()*Actor.FiveFacing.Quaternion();
+        if (!FMath::IsNearlyEqual(Actor.Travel,.5f,.005f) || Actor.PivotParty != 28 ||
+            Segment.X < 12. || Segment.Z < 12. || !FMath::IsNearlyEqual(Segment.Size(),19.,.16) ||
+            !Actor.PassengerDetails[4]->GetComponentQuat().Equals(Upright,.001f))
+        { Error=TEXT("The captured moving party must have physical cells on a diagonal and an upright crowned face."); return false; }
+        return true;
+    }
     if (!Actor.CheckPassengers(Error)) return false;
     const FVector Waiting[][5] = {
         {{80,15,19.475},{80,15,38.475},{-80,15,19.475},{-80,15,38.475},{-80,15,57.475}},
@@ -194,15 +220,17 @@ bool FCoastCrewReview::Stage(ACoastCrewDock& Actor, FString& Error)
     for (int32 Id = 0; Id < 5; ++Id)
     {
         const auto* Cell = Actor.Cells[Id].Get();
-        const auto* Marker = Actor.Lamps[Id].Get();
+        const auto Seat=CoastFerryBench::ForId(Actor.Crew,Id);
+        const auto* Marker = Actor.Lamps[Seat.Place].Get();
+        const FVector TickTarget=Want.Five ? FVector((2-Seat.Place)*32,2,1.25) : FVector(Seat.X,Seat.Y-11.15,5.66);
         const FVector Target = Want.Five ? FVector(0,2,21.025 + 19.0 * Id) :
-            (Want.Aboard & (1u << Id)) ? FVector((2-Id)*32,2,12) : Waiting[Want.Layout][Id];
+            (Want.Aboard & (1u << Id)) ? FVector(Seat.X,Seat.Y,CoastFerryBench::SeatHeight) : Waiting[Want.Layout][Id];
         if (!Cell->IsVisible() || !Cell->IsRegistered() || !Cell->GetStaticMesh() ||
             !Marker->IsVisible() || !Marker->IsRegistered() || !Marker->GetStaticMesh() ||
             (Want.Five && (Cell->GetStaticMesh() != Actor.FiveCellMesh.Get() || Cell->GetNumMaterials() != 1 ||
              !Cell->GetRelativeScale3D().Equals(FVector(.2375), .0001))) ||
             !Cell->GetRelativeLocation().Equals(Target, .05) ||
-            !Marker->GetRelativeLocation().Equals(FVector((2-Id)*32,2,1.25), .05))
+            !Marker->GetRelativeLocation().Equals(TickTarget,.05))
         {
             Error = FString::Printf(TEXT("Passenger or berth marker %d was missing or misplaced."), Id);
             return false;
@@ -246,7 +274,7 @@ bool FCoastCrewReview::StageWorkshop(ACoastCrewDock& Actor, FString& Error)
     using Key = ACoastCrewDock::EQuayAction;
     using Maker = FCoastQuayScore::EMaker;
     const bool Restoring=Step==EStep::RestoreWorkshop;
-    const FCoastCrewPuzzle::FRecord Earned{'L','C',1,1,2,31,1,1};
+    const FCoastCrewPuzzle::FRecord Earned{'L','C',2,1,2,31,1,5};
     if (Actor.SaveSlot!=Slot || Actor.Crew.Encode()!=Earned || !SlotMatches(Slot,Earned) ||
         Actor.bQuayReadOnly || Actor.bQuayWriteFailed || !Actor.bLoadedCrewSlot)
     {
@@ -468,7 +496,7 @@ FString FCoastCrewReview::Evidence() const
 
 void FCoastCrewReview::Next()
 {
-    if ((Step==EStep::Welcome || Step==EStep::Replay) && Dock.IsValid()) Dock->SetActorTickEnabled(true);
+    if ((Step==EStep::MidPivot || Step==EStep::Welcome || Step==EStep::Replay) && Dock.IsValid()) Dock->SetActorTickEnabled(true);
     Step = static_cast<EStep>(int(Step) + 1);
     if (Step==EStep::OpenWorkshop && !bIncludeWorkshop) Step=EStep::Done;
     QuayCommand=0;

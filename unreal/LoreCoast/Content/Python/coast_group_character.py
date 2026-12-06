@@ -48,8 +48,11 @@ def arrays(gltf, binary, accessor_id):
 
 def split_study(data, character):
     body, height, required = STUDIES[character]
-    if character == "Five" and hashlib.sha256(data).hexdigest() != "536571f006b9344d5d007a6135006bf78cca314a8222a64c3f56f382b51899d3":
-        raise ValueError("Five must use the reviewed Study 01 export")
+    if character == "Five" and hashlib.sha256(data).hexdigest() not in {
+        "536571f006b9344d5d007a6135006bf78cca314a8222a64c3f56f382b51899d3",
+        "41abc588715d27beca866e0372babb6d4138b8aa72c20fc9a3a40cd2af1f13fb",
+    }:
+        raise ValueError("Five must use the original studio export or the selected rounded-glove study")
     gltf, binary = unpack_source(data)
     top = 1.18 if character == "Five" else 1.22
     pieces = {"Cell": [], "Features": []}
@@ -183,6 +186,11 @@ def pack_mesh(name, batches):
     )
 
 
+def study_source(project, character):
+    revision = "Glove02" if character == "Five" else "Study01"
+    return project / "SourceArt" / "Characters" / f"SM_Coast{character}_{revision}.glb"
+
+
 def import_group_studies():
     import unreal
 
@@ -192,9 +200,7 @@ def import_group_studies():
     generated = project / "Saved" / "CoastCharacterImport"
     generated.mkdir(parents=True, exist_ok=True)
     for character in STUDIES:
-        source = (
-            project / "SourceArt" / "Characters" / f"SM_Coast{character}_Study01.glb"
-        )
+        source = study_source(project, character)
         for name, data, materials, bounds in split_study(
             source.read_bytes(), character
         ).values():

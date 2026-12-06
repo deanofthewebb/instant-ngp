@@ -1,5 +1,6 @@
 #include "CoastCrewDock.h"
 #include "CoastCrewFilm.h"
+#include "CoastFerryBench.h"
 #include "CoastDockFinish.h"
 #include "CoastSaveSlot.h"
 
@@ -64,8 +65,6 @@ constexpr float SeatSpacing = 32.f;
 constexpr float TransitSeconds = .53f;
 constexpr float FiveScale = 19.f / 80.f;
 const FVector FiveFeet(0, 2, 2.5);
-const FLinearColor SeaGlass(.12f, .78f, .60f);
-const FLinearColor Brass(.90f, .56f, .17f);
 
 void InstallBoardingLamp(ACoastCrewDock& Dock, UStaticMesh* Cylinder)
 {
@@ -231,6 +230,7 @@ void ACoastCrewDock::BeginPlay()
     InstallBoardingLamp(*this, Lamps[0]->GetStaticMesh());
     LoadFiveStudy();
     LoadPassengerArt();
+    BuildFerryBench();
     ApplyMobileGloveFill(*this);
     LoadProgress();
     LoadQuay();
@@ -319,7 +319,9 @@ void ACoastCrewDock::Act(EAction Action)
     {
     case EAction::BoardA:
     case EAction::BoardB:
-    case EAction::BoardC: Crew.Board(static_cast<int>(Action)); break;
+    case EAction::BoardC:
+        PivotParty = Crew.Groups()[static_cast<int>(Action)];
+        Crew.Board(static_cast<int>(Action)); break;
     case EAction::Split: Crew.SplitThree(); break;
     case EAction::Mix: Crew.MixTwos(); break;
     case EAction::Welcome:
@@ -335,7 +337,11 @@ void ACoastCrewDock::Act(EAction Action)
 FVector ACoastCrewDock::UnitTarget(int32 Id) const
 {
     if (ShowingFive()) return FiveFeet + FVector(0, 0, (78.f + 80.f * Id) * FiveScale);
-    if (Crew.Boarded() & (1u << Id)) return FVector((2 - Id) * SeatSpacing, 2, 12);
+    if (Crew.Boarded() & (1u << Id))
+    {
+        const auto Seat = CoastFerryBench::ForId(Crew, Id);
+        return FVector(Seat.X, Seat.Y, CoastFerryBench::SeatHeight);
+    }
     // Keep the same left-to-right identity order as the five berth markers.
     // Within a party the blocks touch. Separate waiting parties have a visible gap.
     const auto Groups = Crew.Groups();
@@ -446,17 +452,16 @@ void ACoastCrewDock::RefreshBoard(bool Animate)
     Travel = Animate ? 0.f : 1.f;
     SetFivePresentation(Animate);
     SetPassengerArt();
+    RefreshFerryBench();
+    if (!Animate) PivotParty = 0;
     if (IsQuayWorkshopOpen()) return;
     for (int32 I = 0; I < Cells.Num(); ++I)
     {
         StartPositions[I] = Cells[I]->GetRelativeLocation();
         if (!Animate) Cells[I]->SetRelativeLocation(UnitTarget(I));
-        const bool Occupied = (Crew.Boarded() & (1u << I)) != 0;
-        Lamps[I]->SetRelativeLocation(FVector((2-I)*SeatSpacing,2,1.25f));
-        Lamps[I]->SetRelativeScale3D(FVector(.28f,.28f,.025f));
-        CoastDockFinish(Lamps[I], Crew.IsWelcomed() ? Brass : Occupied ? SeaGlass : FLinearColor(.055f, .22f, .22f),
-             .38f, Crew.IsWelcomed() ? .45f : .12f, Occupied ? .10f : .025f);
+
     }
+    if (!Animate) PosePassengers(1.f);
     bGatheringPassengers = false;
     if (Animate && !bSeparatingFive)
         for (int32 I = 1; I < 5; ++I)
@@ -520,7 +525,7 @@ void ACoastCrewDock::Tick(float DeltaSeconds)
     if (IsQuayWorkshopOpen()) { TickQuay(DeltaSeconds); return; }
     if (Travel >= 1.f) return;
     const bool Stacking = ShowingFive() || bSeparatingFive;
-    Travel = FMath::Min(1.f, Travel + DeltaSeconds / (Stacking ? .92f : TransitSeconds));
+    Travel = FMath::Min(1.f, Travel + DeltaSeconds / (Stacking || PivotParty ? .92f : TransitSeconds));
     const float T = FMath::SmoothStep(0.f, 1.f, Travel);
     for (int32 I = 0; I < Cells.Num(); ++I)
     {
@@ -537,6 +542,8 @@ void ACoastCrewDock::Tick(float DeltaSeconds)
             At.Z = FMath::Lerp(StartPositions[I].Z, End.Z, LiftFirst ? First : Second);
         }
         else if (StartPositions[I].Y != End.Y) At.Z += 10.f * FMath::Sin(PI * T);
+        if ((PivotParty & (1u << I)) && HasPassengerArt(FCoastCrewPuzzle::Count(PivotParty)))
+            At = BoardingPoint(I, T);
         Cells[I]->SetRelativeLocation(At);
     }
     PosePassengers(Travel);

@@ -39,6 +39,9 @@ for role, (stem, paint, count, base) in ROLES.items():
             assert paint not in slots
             if key == 'Feet':
                 add_triangles(reconstructed, data, base)
+            elif key.startswith('Arm'):
+                assert key in ('ArmNeg', 'ArmPos')
+                add_triangles(reconstructed, data, base + .4 + .8 * int(role == 'Three'))
             else:
                 rank = int(key[-1]); add_triangles(reconstructed, data, base + .4 + rank * .8)
                 assert (role + '_Numberling' in slots) == (rank == count - 1)

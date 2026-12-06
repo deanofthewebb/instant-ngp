@@ -49,6 +49,14 @@ private:
     void RefreshBoard(bool Animate);
     FVector UnitTarget(int32 Id) const;
     void LoadPassengerArt();
+    void BuildFerryBench();
+    void RefreshFerryBench();
+    FVector BoardingPoint(int32 Id, float T) const;
+    unsigned PivotParty = 0;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BenchBoards;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BracketParts;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PassengerArms;
+    float CellTilt[5]{}, FromTilt[5]{};
     bool HasPassengerArt(int32 Count) const;
     void SetPassengerArt();
     void PosePassengers(float Progress);

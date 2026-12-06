@@ -84,9 +84,11 @@ int main()
     assert(Crew::Decode(OldWelcomedFive, Loaded));
     assert(ReadAlbum(Loaded) == (std::set<int>{1, 2, 3, 5}));
     assert(Loaded.Restart() && !Loaded.IsWelcomed() && Loaded.HasFive());
-    assert(Loaded.Encode() == OldFiveAfterRestart);
     Crew Reopened;
     assert(Crew::Decode(OldFiveAfterRestart, Reopened));
+    const Crew::FRecord MigratedFiveAfterRestart{'L', 'C', 2, 1, 0, 0, 1, 0};
+    assert(Loaded.Encode() == MigratedFiveAfterRestart);
+    assert(Reopened.Encode() == MigratedFiveAfterRestart);
     assert(ReadAlbum(Reopened) == ReadAlbum(Loaded));
 
     // A rejected checkpoint must leave the last known state intact.

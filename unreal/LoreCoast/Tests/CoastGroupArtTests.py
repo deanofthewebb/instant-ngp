@@ -6,7 +6,7 @@ import sys
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "Content" / "Python"))
-from coast_group_character import STUDIES, arrays, split_study, unpack_source  # noqa: E402
+from coast_group_character import STUDIES, arrays, split_study, study_source, unpack_source  # noqa: E402
 
 
 def triangles(data, lift=0.0):
@@ -30,9 +30,7 @@ def triangles(data, lift=0.0):
 
 
 for study, (_, count, _) in STUDIES.items():
-    original = (
-        PROJECT / "SourceArt" / "Characters" / f"SM_Coast{study}_Study01.glb"
-    ).read_bytes()
+    original = study_source(PROJECT, study).read_bytes()
     pieces = split_study(original, study)
     if study == "Five":
         hand_materials = {"Five_DeepBlueGlove", "Five_PalmStar"}
