@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastTwentyOneOverlook.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Components/StaticMeshComponent.h"
 
 // Scripted public review of mission 20 through the same actions as the keys and buttons.
@@ -30,7 +33,15 @@ void ACoastTwentyGarden::Review(float Dt)
     {
         UE_LOG(LogTemp,Display,TEXT("Twenty garden review %s beats=%d slides=%d,%d kept=%d walked=%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,Puzzle.Shift[0],Puzzle.Shift[1],int(Puzzle.HasKept),int(Puzzle.Walked),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Twenty-One's overlook.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastTwentyOneReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastTwentyOneOverlook::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>14.f) {Finish(false,TEXT("timed out"));return;}
     // Let each move settle and every playback finish before the next choice.

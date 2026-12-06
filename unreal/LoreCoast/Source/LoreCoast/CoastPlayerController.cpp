@@ -7,6 +7,7 @@
 #include "CoastFifteenHarbor.h"
 #include "CoastEighteenLock.h"
 #include "CoastTwentyGarden.h"
+#include "CoastTwentyOneOverlook.h"
 
 #include "CoastNumberEncounter.h"
 #include "CoastCrewDock.h"
@@ -482,6 +483,9 @@ void ACoastPlayerController::OpenCrewAlbum()
             ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge())
         .HasTwenty(HasSeven && ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
             ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge() && ACoastTwentyGarden::HasSavedTrail())
+        .HasTwentyOne(HasSeven && ACoastNineBench::HasSavedPhrase() && ACoastTenWindows::HasSavedDuet() && ACoastTwelveCrane::HasSavedCrates() &&
+            ACoastFifteenHarbor::HasSavedExhibit() && ACoastEighteenLock::HasSavedBridge() && ACoastTwentyGarden::HasSavedTrail() &&
+            ACoastTwentyOneOverlook::HasSavedSurvey())
         .OnClosed(FSimpleDelegate::CreateUObject(this, &ACoastPlayerController::CloseCrewAlbum));
     Viewport->AddViewportWidgetContent(CrewAlbum.ToSharedRef(), 100);
     bShowMouseCursor = true;

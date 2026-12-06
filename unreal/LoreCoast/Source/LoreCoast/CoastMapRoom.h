@@ -25,7 +25,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     enum class EAction : uint8
     {
-        DialLeft,DialRight,Read,Split,Reach,TwoCatch,OneCatch,Lift,Skip,Replay,Calm,Leave,Courtyard,Bench,Duet,Crane,Harbor,Bridge,Garden
+        DialLeft,DialRight,Read,Split,Reach,TwoCatch,OneCatch,Lift,Skip,Replay,Calm,Leave,Courtyard,Bench,Duet,Crane,Harbor,Bridge,Garden,Overlook
     };
     void Use(EAction Action);
     bool HasSavedCourtyardInvitation() const;

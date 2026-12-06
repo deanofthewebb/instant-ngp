@@ -63,7 +63,7 @@ void ACoastMapRoom::AddControls()
     using A=EAction;
     const TPair<FKey,A> Bindings[]={{EKeys::Q,A::DialLeft},{EKeys::E,A::DialRight},{EKeys::F,A::Read},
         {EKeys::J,A::Split},{EKeys::H,A::Reach},{EKeys::Two,A::TwoCatch},{EKeys::One,A::OneCatch},
-        {EKeys::L,A::Lift},{EKeys::SpaceBar,A::Skip},{EKeys::R,A::Replay},{EKeys::M,A::Calm},{EKeys::Escape,A::Leave},{EKeys::Eight,A::Courtyard},{EKeys::Nine,A::Bench},{EKeys::T,A::Duet},{EKeys::C,A::Crane},{EKeys::P,A::Harbor},{EKeys::G,A::Bridge},{EKeys::N,A::Garden}};
+        {EKeys::L,A::Lift},{EKeys::SpaceBar,A::Skip},{EKeys::R,A::Replay},{EKeys::M,A::Calm},{EKeys::Escape,A::Leave},{EKeys::Eight,A::Courtyard},{EKeys::Nine,A::Bench},{EKeys::T,A::Duet},{EKeys::C,A::Crane},{EKeys::P,A::Harbor},{EKeys::G,A::Bridge},{EKeys::N,A::Garden},{EKeys::O,A::Overlook}};
     for (const auto& B:Bindings)
     {
         FInputKeyBinding Key(FInputChord(B.Key),IE_Pressed);
@@ -141,6 +141,7 @@ void ACoastMapRoom::AddControls()
     Button(A::Harbor,LOCTEXT("FifteenHarbor","P · Visit Fifteen’s quay workbench"));
     Button(A::Bridge,LOCTEXT("EighteenBridge","G · Visit Eighteen’s lock bridge"));
     Button(A::Garden,LOCTEXT("TwentyGarden","N · Visit Twenty’s garden path"));
+    Button(A::Overlook,LOCTEXT("TwentyOneOverlook","O · Visit Twenty-One’s overlook"));
     Button(A::Leave,LOCTEXT("Leave","Return to the cab"));
     Panel=SNew(SOverlay)
         .Visibility_Lambda([this]{return IsCurrent() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})

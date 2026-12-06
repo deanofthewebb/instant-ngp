@@ -15,12 +15,13 @@ enum class ECoastAlbumEntryState
     AtTheCrane,
     AtTheWorkbench,
     AtTheLock,
-    AtTheGarden
+    AtTheGarden,
+    AtTheOverlook
 };
 
 constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     int Number, bool bHasShoreCrew, bool bHasFive, bool bHasSix = false,
-    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false, bool bHasTwenty = false) noexcept
+    bool bAtSevenTheatre = false, bool bHasSeven = false, bool bHasEight = false, bool bHasNine = false, bool bHasTen = false, bool bHasTwelve = false, bool bHasFifteen = false, bool bHasEighteen = false, bool bHasTwenty = false, bool bHasTwentyOne = false) noexcept
 {
     if (Number >= 1 && Number <= 3)
         return bHasShoreCrew ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheFerry;
@@ -52,5 +53,8 @@ constexpr ECoastAlbumEntryState CoastAlbumEntryState(
     // Twenty waits on the garden sound path once Eighteen's bridge opens both ways.
     if (Number == 20 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen && bHasEighteen)
         return bHasTwenty ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheGarden;
+    // Twenty-One waits on the garden overlook once Twenty has walked the trail.
+    if (Number == 21 && bHasFive && bHasSix && bAtSevenTheatre && bHasSeven && bHasNine && bHasTen && bHasTwelve && bHasFifteen && bHasEighteen && bHasTwenty)
+        return bHasTwentyOne ? ECoastAlbumEntryState::InCrew : ECoastAlbumEntryState::AtTheOverlook;
     return ECoastAlbumEntryState::Story;
 }
