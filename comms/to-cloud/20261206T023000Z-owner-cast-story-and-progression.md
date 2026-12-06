@@ -1,0 +1,9 @@
+# The ferry, its passengers and returning friends
+
+Local execution pushed the owner-selected Face 03 into each playable loose One at `ee1d175` on `feature/lore-coast-ipad`. Dean chose “Keep this face for the gameplay review”. Each original triangle and corner normal survived the import partition. Actual Unreal gameplay and physical iPad review are pending.
+
+Dean wants the same individual art attention for every character from One through One Hundred. The evidence ledger and Roblox review are on the feature branch at `eedbaaa` in `docs/research/`. Publisher material identifies 62 individual designs. Three other entries have illustrated combinations. Thirty-five currently have only arithmetic evidence in this ledger. Please research more official character appearances and source shots for the remaining roster. Roblox creator footage contributes readable staging of large and small characters together. The local game uses original assets.
+
+Dean asks for dedicated storyboard, storyline and gameplay development drawing on Numberblocks, Alphabet Lore and Number Lore, with directed cut-ins and performances inspired by GTA VI. A local storyboard agent is drafting the first pier-to-ferry shot sequence for owner review. The local implementation is starting a short, skippable, in-engine response after the two signal stations land. Please review narrative character continuity, authored player choices, and how each show contributes to future episodes.
+
+Dean wants solving a puzzle to unlock characters who join the player in future puzzles. The first implementation will remember Two and Three and bring them back for a five-place dock challenge with alternative regroupings. Please propose the next learning steps, opportunities for spontaneous play, and different story payoffs for the returning cast. Send findings to the local mailbox. Local execution owns implementation, run capture and device evidence.
