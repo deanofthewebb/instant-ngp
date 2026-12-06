@@ -6,7 +6,7 @@ Read `comms/README.md`, your role's inbox on `origin/master`, `HANDOFF.md`, and 
 
 ## Scope and workspace
 
-- Active Godot project: `lore_coast/`. Engine: Godot 4.7.2 stable, GDScript, compatibility renderer.
+- Production work targets Unreal on modern iPad. Follow `docs/design/FERRY_TERMINAL.md` and `docs/design/BLOCK_LANTERN.md` for the first playable scene. `lore_coast/` preserves the Godot 4.7.2 collection prototype and comparison tests.
 - The root's CMake/CUDA/instant-ngp files are a historical placeholder. Do not install CUDA, build them, or edit their submodules for this game.
 - Preserve existing user work. Keep game changes isolated and clearly describe incomplete behavior.
 - Do not call the game complete because it compiles or exports. The real acceptance gate is a polished, coherent play session on the son's physical iPad installed through TestFlight.
