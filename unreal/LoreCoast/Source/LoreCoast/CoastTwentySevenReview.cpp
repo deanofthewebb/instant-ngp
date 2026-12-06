@@ -58,7 +58,7 @@ void ACoastTwentySevenModel::Review(float Dt)
     {
         const FVector At=Plate[L]->GetRelativeLocation();
         const int Level=Puzzle.LevelOf(L);
-        const bool Placed=Level>=0 ? FMath::Abs(At.X)<1. && FMath::Abs(At.Y+30.)<1. && FMath::Abs(At.Z-(31.+16.*Level))<1. :
+        const bool Placed=Level>=0 ? FMath::Abs(At.X)<1. && FMath::Abs(At.Y+30.)<1. && FMath::Abs(At.Z-(31.+22.*Level))<1. :
             FMath::Abs(At.X)>60. && FMath::Abs(At.Z-(Puzzle.Lifted==L ? 104. : 10.))<1.;
         if (!Placed) {Finish(false,TEXT("a layer is not where the rules say"));return;}
     }
@@ -79,7 +79,7 @@ void ACoastTwentySevenModel::Review(float Dt)
         Back();
         const bool Reopened=Enter(*MapRoom.Get());
         const bool ReturnValid=Reopened && Puzzle.Encode()==Disk.Encode() && HasSavedLayers() &&
-            ChartShows[4]==int(FCoastTwentySevenPuzzle::ECell::Path) && FMath::Abs(Plate[0]->GetRelativeLocation().Z-63.)<1.;
+            ChartShows[4]==int(FCoastTwentySevenPuzzle::ECell::Path) && FMath::Abs(Plate[0]->GetRelativeLocation().Z-75.)<1.;
         LoreCoastPlayRecording::ScriptedAction(TEXT("reopen the chart table with the cube built and the low route on top"));
         ReviewStep=UE_ARRAY_COUNT(Beats);
         Finish(ReturnValid,ReturnValid?TEXT("reopened"):TEXT("reopen differs"));

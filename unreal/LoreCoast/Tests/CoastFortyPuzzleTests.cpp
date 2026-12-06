@@ -101,12 +101,14 @@ int main()
 
     // Every reachable state survives the save record. A refused test is part of the state but not of the save.
     std::set<std::pair<P::FRecord, int>> Reached;
+    std::set<P::FRecord> Saves;
     std::vector<P> Frontier{P{}};
     while (!Frontier.empty())
     {
         const P State = Frontier.back();
         Frontier.pop_back();
         if (!Reached.insert({State.Encode(), State.RefusedTest()}).second) continue;
+        Saves.insert(State.Encode());
         P Copy;
         assert(P::Decode(State.Encode(), Copy) && Copy.Encode() == State.Encode() && Copy.RefusedTest() == 0);
         // Tonight's opening can always be changed, and Forty can always regroup or leave.
@@ -134,6 +136,20 @@ int main()
         }
     }
     assert(Reached.size() > 500);
+    // The loader accepts exactly the saves that play can reach: every other record of the same shape is refused.
+    int Accepted = 0;
+    for (int Flags = 0; Flags < 256; ++Flags)
+        for (int Paper = 0; Paper < 8; ++Paper)
+            for (int Sound = 0; Sound < 8; ++Sound)
+                for (int Shows = 0; Shows < 8; ++Shows)
+                {
+                    const P::FRecord Record{'F', 'D', 1, std::uint8_t(Flags), std::uint8_t(Paper), std::uint8_t(Sound), std::uint8_t(Shows), 0};
+                    P Loaded;
+                    const bool Loads = P::Decode(Record, Loaded);
+                    assert(Loads == (Saves.count(Record) == 1));
+                    if (Loads) { assert(Loaded.Encode() == Record); ++Accepted; }
+                }
+    assert(Accepted == int(Saves.size()));
     // The steps the game uses to write a complete save for a later review are all accepted, and they finish the mission.
     P Seeded;
     for (A Step : {A::Begin, A::Regroup, A::PaperDoor, A::RehearsePaper, A::RehearsePaper, A::RehearsePaper, A::RehearsePaper, A::SoundDoor,
@@ -142,7 +158,7 @@ int main()
     assert(Seeded.Complete() && Reached.count({Seeded.Encode(), 0}) == 1);
     P Fresh, Read;
     assert(P::Decode(Fresh.Encode(), Read) && !Read.Split && !Read.JoinHolds() && Read.Opener == 0 && !Read.Complete());
-    std::printf("Forty doors: either door first, four fives to twenty, a join refused until both openings reach it, forty cues from either door, %zu save states passed.\n",
-        Reached.size());
+    std::printf("Forty doors: either door first, four fives to twenty, a join refused until both openings reach it, forty cues from either door, %zu reachable states in %zu saves passed.\n",
+        Reached.size(), Saves.size());
     return 0;
 }

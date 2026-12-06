@@ -1,5 +1,6 @@
 #include "../Source/LoreCoast/CoastThirtyPuzzle.h"
 #include <cassert>
+#include <cstddef>
 #include <cstdio>
 #include <set>
 #include <utility>
@@ -161,6 +162,25 @@ int main()
     assert(Saves.size() > 200 && Reached.size() > Saves.size() && Finished > 0);
     P Fresh, Read;
     assert(P::Decode(Fresh.Encode(), Read) && !Read.Joined && !Read.Split && Read.Screen == S::Waiting);
+    // The loader accepts exactly the saves that play can reach: no record outside them decodes.
+    std::size_t Accepted = 0;
+    for (int Flags = 0; Flags < 256; ++Flags)
+        for (int Left = 0; Left < 5; ++Left)
+            for (int Right = 0; Right < 5; ++Right)
+                for (int Screen = 0; Screen < 5; ++Screen)
+                    for (int Tray = 0; Tray < 5; ++Tray)
+                    {
+                        const P::FRecord Record{'T', 'C', 1, std::uint8_t(Flags), std::uint8_t(Left), std::uint8_t(Right),
+                            std::uint8_t(Screen), std::uint8_t(Tray)};
+                        P Loaded;
+                        if (!P::Decode(Record, Loaded)) continue;
+                        assert(Saves.count(Record) == 1 && Loaded.Encode() == Record);
+                        ++Accepted;
+                    }
+    assert(Accepted == Saves.size());
+    P::FRecord Wrong = Fresh.Encode();
+    Wrong[2] = 2;
+    assert(!P::Decode(Wrong, Read));
     std::printf("Thirty big top: either wheel first, three turns of five, uneven and low rooflines refused, centre spot refused, props trade sides, review and seed replayed, %zu save states (%zu with refusals) passed.\n",
         Saves.size(), Reached.size());
     return 0;

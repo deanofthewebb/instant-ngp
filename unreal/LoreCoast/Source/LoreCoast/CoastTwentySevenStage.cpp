@@ -18,7 +18,7 @@ namespace
 constexpr double Mini=Scale*.7;
 // One cell of the model, the table top, the stands' tops, the height a Nine lifts its layer by
 // and the wall chart's tile pitch, in toy-scale centimetres.
-constexpr double Block=16., TableTop=30., StandTop=10., LiftBy=94., ChartStep=30.;
+constexpr double Block=22., TableTop=30., StandTop=10., LiftBy=94., ChartStep=30.;
 constexpr float LiftTilt=70.f;
 const FVector ModelBase(0,-30,TableTop+1.), ChartCentre(0,112,150), HomeFloor(130,75,0);
 const FColor Oak(176,128,86),DarkOak(112,78,52),Plaster(226,214,190),Wainscot(92,116,112),Sky(168,208,226),Slate(54,63,72),
@@ -28,7 +28,7 @@ const FColor Oak(176,128,86),DarkOak(112,78,52),Plaster(226,214,190),Wainscot(92
 FVector Local(int Id) { return FVector((1-Id%3)*80.*Mini,0,(76.+80.*(Id/3))*Mini); }
 // Twenty-Seven and Eighteen stand on the left. Eighteen's two Nines stay there side by side,
 // and the Nine that left first stands on the right. Each Nine has a stand in front for its layer.
-FVector NineFloor(int Nine) { return FVector(Nine==0 ? 165. : Nine==1 ? 95. : -130.,75,0); }
+FVector NineFloor(int Nine) { return FVector(Nine==0 ? 172. : Nine==1 ? 98. : -130.,75,0); }
 FVector StandSpot(int Layer) { return FVector(NineFloor(Layer).X,20,StandTop); }
 // A plate's cells count along the rows from the front edge, column 0 on the left.
 FVector OnPlate(int K,double Step,double Z) { return FVector((1-K%3)*Step,(K/3-1)*Step,Z); }
@@ -55,7 +55,7 @@ void ACoastTwentySevenModel::Build()
     // The chart room: a boarded floor with a rug, and a plaster wall with a wainscot and two windows on the inlet.
     Box(Root,{0,40,-2},{1100,640,4},Oak,0.f,.7f);
     for (double Y=-200.;Y<230.;Y+=54.) Box(Root,{0,Y,.05},{1100,1,.3},DarkOak);
-    Box(Root,{0,-20,.3},{170,130,.6},Rug,0.f,.9f);
+    Box(Root,{0,-24,.3},{196,150,.6},Rug,0.f,.9f);
     Box(Root,{0,236,170},{1100,12,340},Plaster,0.f,.9f);
     Box(Root,{0,229,45},{1100,2,90},Wainscot,0.f,.8f);
     Box(Root,{0,227.5,92},{1100,5,4},DarkOak);
@@ -68,15 +68,15 @@ void ACoastTwentySevenModel::Build()
         Box(Root,{S*300,225.8,158},{116,1,4},DarkOak);
     }
     // The chart table, with the slate base the model is built on.
-    Box(Root,{0,-30,TableTop-2.},{88,80,4},Oak,0.f,.5f);
-    for (double X:{-38.,38.}) for (double Y:{-64.,4.}) Box(Root,{X,Y,(TableTop-4.)*.5},{5,5,TableTop-4.},DarkOak);
-    Box(Root,ModelBase-FVector(0,0,.5),{56,56,1},Slate,.1f,.5f);
+    Box(Root,{0,-30,TableTop-2.},{108,96,4},Oak,0.f,.5f);
+    for (double X:{-47.,47.}) for (double Y:{-71.,11.}) Box(Root,{X,Y,(TableTop-4.)*.5},{5,5,TableTop-4.},DarkOak);
+    Box(Root,ModelBase-FVector(0,0,.5),{3*Block+8.,3*Block+8.,1},Slate,.1f,.5f);
 
     int Found=0;
     for (int L=0;L<3;++L)
     {
         // A low stand in front of each Nine holds its layer until the layer goes onto the model.
-        Box(Root,{StandSpot(L).X,StandSpot(L).Y,StandTop*.5},{54,54,StandTop},DarkOak);
+        Box(Root,{StandSpot(L).X,StandSpot(L).Y,StandTop*.5},{3*Block+2.,3*Block+2.,StandTop},DarkOak);
         // A layer: nine cells on a tray, three by three, each one land, water or path.
         Plate[L]=Scene(Root,StandSpot(L));
         auto* Tray=Plate[L].Get();
@@ -84,11 +84,11 @@ void ACoastTwentySevenModel::Build()
         for (int K=0;K<9;++K)
         {
             const auto Kind=TwentySeven::CellAt(L,K);
-            auto* Piece=Box(Tray,OnPlate(K,Block,8.5),{Block-1.6,Block-1.6,13},CellColor(Kind),0.f,Kind==TwentySeven::ECell::Water ? .3f : .7f);
+            auto* Piece=Box(Tray,OnPlate(K,Block,11),{Block-2.,Block-2.,18},CellColor(Kind),0.f,Kind==TwentySeven::ECell::Water ? .3f : .7f);
             if (Kind==TwentySeven::ECell::Path && Found<3) PathBlock[Found++]=Piece;
         }
         // Brass studs on the front edge count the layer: one for the seabed, two for the shore, three for the hilltops.
-        for (int N=0;N<=L;++N) CoastBench::Solid(*this,Tray,Ball,{(L*.5-N)*8.,-1.5*Block-.2,8.5},{4,2,4},Brass,.6f,.35f);
+        for (int N=0;N<=L;++N) CoastBench::Solid(*this,Tray,Ball,{(L*.5-N)*10.,-1.5*Block-.2,11},{5,2,5},Brass,.6f,.35f);
     }
 
     // The wall chart stands behind the table and shows the model from above: nine tiles, and never more.
@@ -216,13 +216,13 @@ void ACoastTwentySevenModel::Draw(float Dt)
         Resting &= PlateClock[L]>=1.f;
         const float U=FMath::SmoothStep(0.f,1.f,PlateClock[L]);
         FVector At=FMath::Lerp(A,B,U);
-        if (Slide) At.Z+=40.*FMath::Sin(PI*U);
+        if (Slide) At.Z+=60.*FMath::Sin(PI*U);
         else if (Trade)
         {
-            // Reversing: the bottom layer draws out to the front, climbs and goes in on top, while the
-            // top layer draws out to the back, comes down and goes in beneath. The middle layer stays.
+            // Reversing: the bottom layer draws out to the left, climbs and goes in on top, while the
+            // top layer draws out to the right, comes down and goes in beneath. The middle layer stays.
             At.Z=FMath::Lerp(A.Z,B.Z,double(FMath::SmoothStep(.25f,.75f,U)));
-            At.Y+=(B.Z>A.Z ? -62. : 62.)*FMath::Min(1.f,2.2f*FMath::Sin(PI*U));
+            At.X+=(B.Z>A.Z ? 84. : -84.)*FMath::Min(1.f,2.2f*FMath::Sin(PI*U));
         }
         Tilt[L]=FMath::FInterpConstantTo(Tilt[L],Up ? LiftTilt : 0.f,Dt,170.f);
         // A lifted layer tips its nine cells toward the camera to be looked at.
