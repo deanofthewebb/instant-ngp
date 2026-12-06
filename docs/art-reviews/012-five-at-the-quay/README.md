@@ -19,3 +19,25 @@ The player added a seam after the fourth cell and kept a three-phrase sound post
 ![A newly reopened world restores the edited order and both keepsakes](both-keepsakes-reopened.jpg)
 
 Moving the singleton to the middle changed the draft from 2 + 2 + 1 to 2 + 1 + 2. Replaying the postcard still used the kept order. A third level reopen restored the edited order, the short draft pause and both keepsakes. The run checked the five component identities across the performance, visible group sizes, expected gaps, playback state and saved bytes. Physical iPad input and the owner's aesthetic review are still open.
+
+## Boarding and the paper theatre
+
+![Two waits in his glasses while Three gestures by the empty berths](waiting-on-the-pier.jpg)
+
+![Two and Three fill the same five berths](boarding-two-and-three.jpg)
+
+In the revised Mac run the same five body cells occupied all five berths. Two kept his glasses, and Three kept her crown and smile. The test boarded them in both orders, returned the crew to the pier and checked the component identities and saved state at every stop. The empty space between the cells makes the seated bodies look disconnected. The standing silhouettes give the clearer likeness. The colored discs and numerals are still needed to count the arrangement at gameplay distance.
+
+![The real folded ferry projects two windows on the theatre cloth above the two groups](paper-theatre-shadow.jpg)
+
+The paper ferry now projects its own cut-out windows onto the cloth. The dark backing under each group number holds up against the pale boards. In the resting pose the broad triangular shadow fills much of the screen, and the bright actual prop almost disappears against its lower edge. The gap between the two cell groups stays visible throughout the performance.
+
+![The active sound pulse and three labeled groups in the workshop](sound-postcard-lenses.jpg)
+
+The checks covered 21 live frames, both boarding orders, the moving glove, the two postcard arrangements, replay and restoration. A reopened level restored the saved postcards independently of the edited draft.
+
+[Watch the revised 22-second Mac performance with game audio](boarding-and-shadow-ferry.mp4). The continuous take contains 346 encoded frames across 21.679 seconds. Scripted controller actions moved the real dock actors. The in-game recording contains all five pulses for each postcard. The median recorded interval was 60 ms and the longest was 301 ms.
+
+![The ferry glides across the theatre cloth near the fifth paper pulse](paper-ferry-in-motion.jpg)
+
+![The reloaded workshop with both keepsakes and the edited draft](restored-workshop.jpg)

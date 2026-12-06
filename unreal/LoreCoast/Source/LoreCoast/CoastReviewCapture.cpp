@@ -299,8 +299,8 @@ struct FReview
         Crew.Next();
         if (Crew.Step == FCoastCrewReview::EStep::Done)
             return Finish(true, Crew.bIncludeWorkshop ?
-                TEXT("Fifteen live frames saved. Both kept takes played through their normal controls. The same five cells changed order and a fresh game world restored both keepsakes and the edited draft.") :
-                TEXT("Nine live frames saved. Fresh game worlds restored the partial boarding and the welcomed Five from the isolated slot."));
+                TEXT("Both kept takes played through their normal controls. The same five cells changed order and a fresh game world restored both keepsakes and the edited draft.") :
+                TEXT("Fresh game worlds restored the partial boarding and the welcomed Five from the isolated slot."));
         ReadyFrames = 0;
         Deadline = Now + 45.;
         return true;
