@@ -100,10 +100,10 @@ void ACoastCrewDock::BeginPlay()
         SetActorTickEnabled(false);
         return;
     }
-    for (TActorIterator<ACoastNumberEncounter> It(GetWorld()); It; ++It)
+    TActorIterator<ACoastNumberEncounter> FirstSignal(GetWorld());
+    if (FirstSignal)
     {
-        Signal = *It;
-        break;
+        Signal = *FirstSignal;
     }
     LoadProgress();
     SetActorHiddenInGame(!Crew.HasShoreCrew());

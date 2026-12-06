@@ -152,10 +152,10 @@ ACoastNumberEncounter* ACoastPlayerController::FindNearbyEncounter()
     }
     if (!Encounter.IsValid())
     {
-        for (TActorIterator<ACoastNumberEncounter> It(GetWorld()); It; ++It)
+        TActorIterator<ACoastNumberEncounter> FirstSignal(GetWorld());
+        if (FirstSignal)
         {
-            Encounter = *It;
-            break;
+            Encounter = *FirstSignal;
         }
     }
     return Encounter.Get();
