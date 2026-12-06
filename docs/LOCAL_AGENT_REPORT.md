@@ -8,9 +8,9 @@ The owner rejected the Godot world treatment and requested Unreal gameplay rende
 
 The Mac ran the standalone Unreal Engine 5.8.4 development game using Metal SM6 on Apple M4. Two automated runs produced eleven lantern frames and nine dock frames, including two real level reopens. A separate keyboard playthrough through Computer Use cleared the signal and recorded the game’s own audio. The review includes the visible art and HUD issues found in those runs. [Mac gameplay, film and critique](art-reviews/010-mac-lantern/README.md)
 
-The owner approved the two sibling openings and their reunion when Five joins the crew. The sibling gameplay changes compiled and linked successfully on macOS. The local agent keeps the family reference art and personalized models on this Mac. [Opening storyboard](story/two-ways-to-the-pier.md) · [Play instructions](../unreal/LoreCoast/README.md)
+The owner approved the two sibling openings and their reunion when Five joins the crew. In one Mac playthrough the Explorer folded the ferry, called the Navigator, handed over control and finished the sound postcard. The siblings cleared the lantern, boarded Two and Three, welcomed Five and freely switched back. A second playthrough started with the Navigator and confirmed the companion could walk alongside the player. Both 13-bone characters loaded and walked in Unreal. The opening close-ups show the folded ferry at the bench and the handheld recorder at the quay. Family reference art, rigs, display names and captures stay on the Mac. [Opening storyboard](story/two-ways-to-the-pier.md) · [Play instructions](../unreal/LoreCoast/README.md)
 
-The Mac has Xcode Metal Toolchain 17F109. Xcode compiled an iOS Metal shader and linked its metallib. Epic’s iOS platform component is being installed. The owner chose Mac testing for the present review. Physical iPad timings and native touch verification are pending.
+Epic’s iOS platform component is installed for Unreal 5.8.4. Xcode Metal Toolchain 17F109 compiled an iOS shader and linked its metallib. The owner chose Mac testing for this review. Physical iPad timings and native touch verification are pending.
 
 Once the signed iPad development build exists, Epic's 5.8 workflow can launch that build on a registered Apple Silicon Mac through **Designed for iPad**. Use that run for layout, input and mobile rendering review. Use the physical iPad for frame times, touch ergonomics and thermal behavior. [Epic's Designed for iPad workflow](https://dev.epicgames.com/documentation/unreal-engine/test-on-mac-with-designed-for-ipad-in-unreal-engine?application_version=5.8)
 
@@ -26,6 +26,8 @@ Epic Turnkey `VerifySdk` reported `IOS Status=Valid` and exited 0. UnrealBuildTo
 
 The Xcode app finalization then stopped with `No Accounts: Add a new account in Accounts settings.` and `No profiles for 'com.deanwebb.LoreCoast' were found`. UBT exited 6. The installed development profiles do not cover the game’s bundle ID for team `X5Q5HSR36P`. Automatic signing needs a signed-in Xcode account for that team with authority to provision the game. The manual signing route needs a matching development profile covering the test device. With signing available, run the [iPad packaging tool](../unreal/LoreCoast/Tools/package-ipad.py) to cook, stage and verify the signed app. The present artifact is the native executable. Cooking, a signed device install and TestFlight validation remain pending. [Epic’s Apple build workflow](https://dev.epicgames.com/documentation/unreal-engine/using-modern-xcode-in-unreal-engine?application_version=5.8)
 
+The opt-in private Development packaging path staged 43 selected Unreal asset packages and the two role mappings into an isolated project. The source portraits and source models stayed outside the package. The private path requires a compatible installed Development profile. Signed cooking, container inspection on the real app, and physical playback still require that profile. [Local packaging instructions](../unreal/LoreCoast/README.md)
+
 ## PrintPilot release workflow
 
 The local reference is the PrintPilot checkout under the Mac's Development folder. Its `ios/project.yml` and `scripts/release-ios.sh` define the targets and release procedure. A saved App Store Connect receipt records PrintPilot 1.2.4 build 24 as `VALID`. A separate iPad UI run recorded three passing tests.
@@ -35,7 +37,7 @@ The local reference is the PrintPilot checkout under the Mac's Development folde
 3. Archive for a generic iOS device with `xcodebuild archive`. Verify the distribution signature and embedded profile, then export the IPA with `xcodebuild -exportArchive`. PrintPilot selects the system tools for export to avoid a local Homebrew rsync conflict.
 4. Validate the IPA with `xcrun altool --validate-app` using the Mac's existing App Store Connect authentication workflow. PrintPilot runs the upload step only with its explicit `--upload` option. For Lore Coast, record the build number, processing result, and TestFlight installation on the target iPad when those steps occur.
 
-## Local test results
+## Historical Godot test results
 
 - Godot imported a fresh copy of the project. The headless smoke passed world, actors, HUD, vehicle entry and exit, pause, and pickups. All six map importer tests passed.
 - The Mac game window rendered the character selector and “Let's Explore” at 1024 × 768. The dark title panel was legible. Large areas of the sunlit buildings, road, and foreground rendered nearly white, making the edges of those objects hard to distinguish. Recheck exposure and contrast in the gameplay camera.
