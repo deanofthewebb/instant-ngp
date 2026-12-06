@@ -21,3 +21,9 @@ The exported study contains 15,646 triangles and seven independently addressable
 In the first playable 4:3 take, Seven separates into Five and Two. Five steadies the brass handle with her raised glove. Two steps off and back onto the two feet. Moving the folded ferry away from the lamp shrinks its shadow from 126.53 to 87.12, 66.43, 53.68 and 45.03 cm across the five stops. These widths come from the vertices of the clipped projected hull. Each detail frame uses the same camera, crop and magnification. A fresh read of the save restored the fourth outline and both harbor beacons after the player rejoined Seven. [Mac Metal film](desktop-shadow-rail.mp4) · [Mac frame evidence](desktop-frame-evidence.json) · [Mobile Metal film on Mac](mobile-shadow-rail.mp4) · [Mobile frame board](mobile-five-shadow-sizes.jpg) · [Mobile frame evidence](mobile-frame-evidence.json)
 
 The paper fold and the cutout in its bow stay legible across the five sizes. Five’s glove reads where it meets the handle. At full touch-panel height the left controls obscure Two’s feet. The fifth silhouette also comes close in value to the surrounding dark linen. Both changes need the same 4:3 framing in the next review. Both excerpts are silent because their master audio clocks exceeded the quarter-second synchronization tolerance. Both were captured on Mac.
+
+## After the framing fixes
+
+![Five's glove at the rail, Two's feet above the panel, the ferry nearest the screen](seven-rail-retake.jpg)
+
+The rail camera now stands 15 cm further back and 4 cm higher with a 60° field of view (54° before), aimed 6 cm lower. Five's raised glove stays inside the 4:3 frame at every stop, and Two's feet clear the touch panel. The scanner and its glass no longer take the projector lamp's light, so the blue enamel keeps its color while the beam is on. Desktop Metal retake from the public journey review on December 6. The mobile renderer retake is still open.
