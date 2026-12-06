@@ -1,6 +1,7 @@
 """Import checked-in Crew Album atlases before preview/cook. No runtime decoder."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import struct
 
@@ -58,8 +59,12 @@ def import_crew_portraits():
         for name,value in settings.items():
             if texture.get_editor_property(name)!=value:
                 texture.set_editor_property(name,value)
-        if texture.blueprint_get_size_x()!=1024 or texture.blueprint_get_size_y()!=1024:
-            raise RuntimeError(f"Crew Album imported texture has unexpected size: {source.stem}")
+        # Texture2D's Dimensions asset tag is populated from the imported source.
+        # Its render resource may still show the placeholder during async encoding.
+        asset_data = unreal.AssetRegistryHelpers.create_asset_data(texture)
+        dimensions = asset_data.get_tag_value("Dimensions")
+        if not re.fullmatch(r"1024\s*[xX×]\s*1024", str(dimensions).strip()):
+            raise RuntimeError(f"{source.stem}: expected imported dimensions 1024x1024, got {dimensions!r}")
         library.set_metadata_tag(texture,"CoastCrewAtlasManifestSHA256",hashlib.sha256(manifest_bytes).hexdigest())
         library.set_metadata_tag(texture,"CoastCrewPortraitCount",str(min(16,100-index*16)))
         if not library.save_loaded_asset(texture,only_if_is_dirty=False):

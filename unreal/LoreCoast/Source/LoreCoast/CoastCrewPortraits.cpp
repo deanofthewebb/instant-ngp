@@ -67,7 +67,7 @@ const FSlateBrush* FCoastCrewPortraits::GetBrush(int32 Number)
 
 void FCoastCrewPortraits::AddReferencedObjects(FReferenceCollector& Collector)
 {
-    for (UTexture2D*& Texture : Textures) Collector.AddReferencedObject(Texture);
+    for (TObjectPtr<UTexture2D>& Texture : Textures) Collector.AddReferencedObject(Texture);
 }
 
 FString FCoastCrewPortraits::GetReferencerName() const

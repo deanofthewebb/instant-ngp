@@ -14,13 +14,17 @@ using EChapter = FCoastRoleProgress::EChapter;
 
 FText ACoastRoleSession::Heading() const
 {
+    if (InPortrait()) return RoleDisplayName(PortraitRole);
     if (HandoffLeft>0.f) return LOCTEXT("Handoff","The three brass bands");
     if (IsChoosing()) return LOCTEXT("ChooseRoute","Where will you begin?");
     if (!HasMetSibling())
-        return Story.Lead == ECoastSibling::Explorer ? LOCTEXT("PaperTitle","The paper windows")
+    {
+        const FText Title = Story.Lead == ECoastSibling::Explorer ? LOCTEXT("PaperTitle","The paper windows")
             : LOCTEXT("SoundTitle","A postcard you can hear");
-    return Story.Lead == ECoastSibling::Explorer ? LOCTEXT("ExplorerLead","Explorer")
-        : LOCTEXT("NavigatorLead","Navigator");
+        if (DisplayNames[Story.Index()].IsEmpty()) return Title;
+        return FText::Format(LOCTEXT("NamedChapter","{0} · {1}"),RoleDisplayName(Story.Lead),Title);
+    }
+    return RoleDisplayName(Story.Lead);
 }
 
 FText ACoastRoleSession::StoryLine() const
@@ -34,12 +38,12 @@ FText ACoastRoleSession::StoryLine() const
     {
         if (Story.Step()==0) return LOCTEXT("PaperAction","I cut two little windows in this ferry. Can I get sunlight through both?");
         if (Story.Step()==1) return LOCTEXT("PaperAligned","There! Both windows catch the sun. What is that lamp under the canopy?");
-        return LOCTEXT("PaperSaw","Explorer: Which light can you see from up there?");
+        return FText::Format(LOCTEXT("PaperSawNamed","{0}: Which light can you see from up there?"),RoleDisplayName(Story.Lead));
     }
-    if (Story.Step()==0) return LOCTEXT("RecorderReady","Navigator: Rope, water… my sound postcard is missing an answer. First, that knock.");
+    if (Story.Step()==0) return FText::Format(LOCTEXT("RecorderReadyNamed","{0}: Rope, water… my sound postcard is missing an answer. First, that knock."),RoleDisplayName(Story.Lead));
     if (Story.Step()==1) return LOCTEXT("KnockCaught","Mooring line  •  •    •     Now listen beyond the rail for the wash of the water.");
     if (Story.Step()==2) return LOCTEXT("WaterCaught","Water  ≈ ≈ ≈     The ferry leaves one long, quiet beat. Mark the shore lamp on the chart.");
-    return LOCTEXT("QuaySaw","Navigator: Could you try the lamp below my balcony?");
+    return FText::Format(LOCTEXT("QuaySawNamed","{0}: Could you try the lamp below my balcony?"),RoleDisplayName(Story.Lead));
 }
 
 void ACoastRoleSession::AddControls()
@@ -49,7 +53,7 @@ void ACoastRoleSession::AddControls()
     enum class EButton { Explorer, Navigator, Advance, Ask, Switch, Stay, Project };
     auto Visible = [this](EButton B)
     {
-        if (HandoffLeft>0.f) return B==EButton::Advance;
+        if (InPortrait() || HandoffLeft>0.f) return B==EButton::Advance;
         switch (B)
         {
         case EButton::Explorer: case EButton::Navigator: return IsChoosing();
@@ -66,14 +70,14 @@ void ACoastRoleSession::AddControls()
         const bool Explorer = Story.Lead == ECoastSibling::Explorer;
         switch (B)
         {
-        case EButton::Explorer: return LOCTEXT("StartPaper","Explorer · Paper ferry");
-        case EButton::Navigator: return LOCTEXT("StartSound","Navigator · Sound postcard");
-        case EButton::Ask: return Explorer ? LOCTEXT("CallNavigator","Call Navigator") : LOCTEXT("CallExplorer","Call Explorer");
+        case EButton::Explorer: return FText::Format(LOCTEXT("StartPaperNamed","{0} · Paper ferry"),RoleDisplayName(ECoastSibling::Explorer));
+        case EButton::Navigator: return FText::Format(LOCTEXT("StartSoundNamed","{0} · Sound postcard"),RoleDisplayName(ECoastSibling::Navigator));
+        case EButton::Ask: return FText::Format(LOCTEXT("CallPartner","Call {0}"),RoleDisplayName(Story.Partner()));
         case EButton::Stay: return LOCTEXT("Defer","Stay here");
-        case EButton::Switch: return Explorer ? LOCTEXT("AsNavigator","Lead as Navigator") : LOCTEXT("AsExplorer","Lead as Explorer");
+        case EButton::Switch: return FText::Format(LOCTEXT("AsPartner","Lead as {0}"),RoleDisplayName(Story.Partner()));
         case EButton::Project: return Explorer ? LOCTEXT("ReturnPaper","Paper ferry") : LOCTEXT("ReturnChart","Sound postcard");
         case EButton::Advance:
-            if (HandoffLeft>0.f) return LOCTEXT("SkipHandoff","Skip");
+            if (InPortrait() || HandoffLeft>0.f) return LOCTEXT("SkipHandoff","Skip");
             if (Story.Chapter==EChapter::Meet) return LOCTEXT("Walk","Meet at the lantern");
             if (Explorer) return Story.Step()==0 ? LOCTEXT("TiltFold","Turn the fold") : LOCTEXT("Sight","Sight the lantern");
             if (Story.Step()==0) return LOCTEXT("RecordRope","Record the mooring line");
@@ -106,7 +110,7 @@ void ACoastRoleSession::AddControls()
                 })
                 [
                     SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",13))
-                    .ColorAndOpacity(FLinearColor(.011f,.026f,.032f))
+                    .ColorAndOpacity(FLinearColor::White)
                     .Text_Lambda([Label,B,Key]
                     {
 #if PLATFORM_IOS
@@ -120,7 +124,7 @@ void ACoastRoleSession::AddControls()
     };
     Panel = SNew(SSafeZone).HAlign(HAlign_Left)
         .VAlign(VAlign_Top)
-        .Visibility_Lambda([this]{ return DuringCut() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+        .Visibility_Lambda([this]{ return DuringCut() || bPortraitHeld ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
         .Padding(15)
         [
             SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))

@@ -50,3 +50,13 @@ At the same camera position, Three now glances across to the lever hand. The clo
 ![One and Two occupy their own pads with the lamp lit above them](signal-lens-after-split.jpg)
 
 The new bronze housing gives the lit lens a visible edge. Two’s numeral has cleared the tower. The rim still reads bright yellow when lit, and the low horizon has little cloud detail. Both images come from the same 1280 × 960 Metal SM6 standalone run at 03:27 UTC.
+
+### The waterfront at gameplay distance
+
+![Three at the lantern, with the palm crowns silhouetted against the cloud bank](three-at-the-harbor.jpg)
+
+The photographed cloud bank gives the crown, pupils and signal arm a common light direction. The M4 standalone game captured this frame during the eleven-shot signal sequence on December 5. The enamel mouth and eyes remain readable at this distance. The conspicuous horizontal bands across the water still compete with Three's face.
+
+![The answering ferry against the extended horizon](ferry-on-the-open-water.jpg)
+
+The water extends past the visible horizon and the evening sky continues through the open cabin. The hull reads clearly against the clouds. The cabin interior and nearby architecture still need the lived-in detail of the waterfront art target.

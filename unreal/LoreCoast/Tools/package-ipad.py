@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 
+from private_ipad import installed_signing_profile, make_private_project, verify_private_contents
+
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 PROJECT = PROJECT_DIR / "LoreCoast.uproject"
 IOS_SETTINGS = "/Script/IOSRuntimeSettings.IOSRuntimeSettings"
@@ -57,22 +59,25 @@ def verify_app(app, bundle_id, team):
     print(f"Verified signed iPad Development app: {app}")
 
 
-def package():
+def package(private_roles, bundle_id, team):
+    profile_id = installed_signing_profile(bundle_id, team) if private_roles else None
     engine = Path(os.environ.get("UE_ROOT", "/Users/Shared/Epic Games/UE_5.8")).expanduser()
     uat = engine / "Engine/Build/BatchFiles/RunUAT.sh"
     if not uat.is_file():
         raise ValueError(f"Missing UE 5.8 AutomationTool at {uat}. Install UE with iOS support or set UE_ROOT.")
     subprocess.run(["/usr/bin/xcrun", "--sdk", "iphoneos", "--show-sdk-version"], check=True)
     subprocess.run(["/usr/bin/xcrun", "--sdk", "iphoneos", "--find", "metal"], check=True)
-    subprocess.run(["/bin/bash", str(PROJECT_DIR / "Tools/play-mac.sh"), "--prepare-only"], check=True,
+    flags = ["-LoreCoastExplorer"] if private_roles else []
+    subprocess.run(["/bin/bash", str(PROJECT_DIR / "Tools/play-mac.sh"), "--prepare-only", *flags], check=True,
                    env={**os.environ, "UE_ROOT": str(engine.resolve())})
     builds = PROJECT_DIR / "Saved/iPadDevelopment"
     builds.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="build-", dir=builds))
     print(f"Packaging Development build in {run}", flush=True)
+    active_project = make_private_project(PROJECT_DIR, run, profile_id) if private_roles else PROJECT
     archive = run / "product"
     stage = run / "stage"
-    subprocess.run(["/bin/bash", str(uat), "BuildCookRun", f"-project={PROJECT}", "-target=LoreCoast",
+    subprocess.run(["/bin/bash", str(uat), "BuildCookRun", f"-project={active_project}", "-target=LoreCoast",
                     "-platform=IOS", "-clientconfig=Development", "-build", "-cook", "-stage", "-pak",
                     "-iostore", "-package", "-archive", f"-stagingdirectory={stage}",
                     f"-archivedirectory={archive}", "-noP4", "-unattended", "-utf8output"], check=True)
@@ -99,13 +104,18 @@ def package():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path, metavar="APP", help="Verify an existing signed Development .app.")
+    parser.add_argument("--private-local-roles", action="store_true",
+                        help="Include both local playable roles in an isolated iPad Development package.")
     args = parser.parse_args()
     config = configparser.ConfigParser(interpolation=None, strict=False)
     config.read(PROJECT_DIR / "Config/DefaultEngine.ini")
     bundle_id = config[IOS_SETTINGS]["BundleIdentifier"]
     team = config[XCODE_SETTINGS]["CodeSigningTeam"]
-    app = args.verify if args.verify is not None else package()
+    app = args.verify if args.verify is not None else package(args.private_local_roles, bundle_id, team)
     verify_app(app.resolve(), bundle_id, team)
+    if args.private_local_roles:
+        engine = Path(os.environ.get("UE_ROOT", "/Users/Shared/Epic Games/UE_5.8"))
+        verify_private_contents(app.resolve(), engine / "Engine/Binaries/Mac/UnrealPak")
 
 
 if __name__ == "__main__":

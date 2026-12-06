@@ -1,4 +1,6 @@
 #include "CoastNumberEncounter.h"
+#include "CoastCrewFilm.h"
+#include "CoastSaveSlot.h"
 #include "CoastGameMode.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -96,6 +98,8 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     TwoFeatures = MakePart(TEXT("TwoStudyFeatures"), nullptr, FVector::ZeroVector, FVector(100));
     ThreeFeatures = MakePart(TEXT("ThreeStudyFeatures"), nullptr, FVector::ZeroVector, FVector(100));
     ThreeLeverArm = MakePart(TEXT("ThreeStudyLeverArm"), nullptr, FVector::ZeroVector, FVector(100));
+    ThreePupils = MakePart(TEXT("ThreeStudyPupils"), nullptr, FVector::ZeroVector, FVector(100));
+    ThreePupils->SetupAttachment(ThreeFeatures);
 
     DoubleContact = MakePart(TEXT("DoubleContact"), Cube.Object, FVector(-PadX, PadY, 3), FVector(134, 122, 6));
     SingleContact = MakePart(TEXT("SingleContact"), Cylinder.Object, FVector(PadX, PadY, 3), FVector(148, 138, 6));
@@ -112,7 +116,13 @@ ACoastNumberEncounter::ACoastNumberEncounter()
     MakePart(TEXT("SignalJib"), Cube.Object, FVector(165, 80, 260), FVector(134, 8, 8));
     MakePart(TEXT("SignalReturn"), Cube.Object, FVector(102, -4, 260), FVector(8, 176, 8));
     MakePart(TEXT("LeverHousing"), Cube.Object, LeverAnchor + FVector(0, 0, 14), FVector(12, 10, 29));
-    Lantern = MakePart(TEXT("Lantern"), Sphere.Object, LeverAnchor + FVector(0, 0, 19), FVector(27));
+    // A cast-metal case, bronze bezel and convex lens stay distinct even with the signal on.
+    const FVector LampCenter = LeverAnchor + FVector(0, 0, 20);
+    LampHousing = MakePart(TEXT("LampCase"), Cylinder.Object, LampCenter, FVector(34, 34, 17));
+    LampHousing->SetRelativeRotation(FRotator(0, 0, 90));
+    LampBezel = MakePart(TEXT("LampBezel"), Cylinder.Object, LampCenter + FVector(0, -9, 0), FVector(31, 31, 3));
+    LampBezel->SetRelativeRotation(FRotator(0, 0, 90));
+    Lantern = MakePart(TEXT("Lantern"), Sphere.Object, LampCenter + FVector(0, -10.5, 0), FVector(23, 7, 23));
     SignalArm = MakePart(TEXT("SemaphoreBlade"), Cube.Object, FVector(PostX, 80, 273), FVector(12, 12, 90));
 
     LeverPivot = CreateDefaultSubobject<USceneComponent>(TEXT("LeverPivot"));
@@ -129,10 +139,11 @@ ACoastNumberEncounter::ACoastNumberEncounter()
 
     Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("SignalGlow"));
     Glow->SetupAttachment(GetRootComponent());
-    Glow->SetRelativeLocation(LeverAnchor + FVector(0, -15, 19));
+    Glow->SetRelativeLocation(LeverAnchor + FVector(0, -44, 10));
     Glow->SetCastShadows(false);
     Glow->IntensityUnits = ELightUnits::Lumens;
-    Glow->SetAttenuationRadius(420);
+    Glow->SetSourceRadius(6.f);
+    Glow->SetAttenuationRadius(290);
     Glow->SetIntensity(0.0f);
 }
 
@@ -148,18 +159,21 @@ void ACoastNumberEncounter::BeginPlay()
         auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Coast/Materials/M_CoastFinish.M_CoastFinish"));
         if (Finish) Lantern->CreateDynamicMaterialInstance(0, Finish);
     }
+    SetColor(LampHousing, FLinearColor(FColor(42, 60, 60)));
+    SetColor(LampBezel, FLinearColor(FColor(146, 101, 48)));
     ShowResult();
 }
 
 void ACoastNumberEncounter::LoadProgress()
 {
+    SaveSlot = CoastSaveSlot(TEXT("LoreCoastLantern"));
     const TCHAR* Args = FCommandLine::Get();
-    bSaveProgress = !FParse::Param(Args, TEXT("LoreCoastRecord")) &&
+    bSaveProgress = !LoreCoastCrewFilm::IsRequested() && !FParse::Param(Args, TEXT("LoreCoastRecord")) &&
         !FParse::Param(Args, TEXT("LoreCoastCrewReview")) && !FParse::Param(Args, TEXT("LoreCoastReview"));
-    if (!bSaveProgress || !UGameplayStatics::DoesSaveGameExist(TEXT("LoreCoastLantern"), 0)) return;
+    if (!bSaveProgress || !UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) return;
     TArray<uint8> Bytes;
     FCoastNumberPuzzle::FRecord Record{};
-    if (UGameplayStatics::LoadDataFromSlot(Bytes, TEXT("LoreCoastLantern"), 0) &&
+    if (UGameplayStatics::LoadDataFromSlot(Bytes, SaveSlot, 0) &&
         Bytes.Num() == static_cast<int32>(Record.size()))
     {
         FMemory::Memcpy(Record.data(), Bytes.GetData(), Record.size());
@@ -179,7 +193,7 @@ void ACoastNumberEncounter::SaveProgress() const
     auto Record = Puzzle.Encode();
     TArray<uint8> Bytes;
     Bytes.Append(Record.data(), Record.size());
-    if (!UGameplayStatics::SaveDataToSlot(Bytes, TEXT("LoreCoastLantern"), 0))
+    if (!UGameplayStatics::SaveDataToSlot(Bytes, SaveSlot, 0))
     {
         UE_LOG(LogTemp, Warning, TEXT("The lantern state could not be saved."));
     }
@@ -229,9 +243,10 @@ void ACoastNumberEncounter::LoadGroupStudies()
     ThreeCell = Load(TEXT("Three"), TEXT("Cell"));
     ThreeFeatures->SetStaticMesh(Load(TEXT("Three"), TEXT("Features")));
     ThreeLeverArm->SetStaticMesh(Load(TEXT("Three"), TEXT("LeverArm")));
+    ThreePupils->SetStaticMesh(Load(TEXT("Three"), TEXT("Pupils")));
     if (!bHasReviewedOne || !TwoFeatures->GetStaticMesh()) TwoCell = nullptr;
     if (!bHasReviewedOne || !ThreeFeatures->GetStaticMesh() || !ThreeLeverArm->GetStaticMesh()) ThreeCell = nullptr;
-    for (auto* Part : {TwoFeatures.Get(), ThreeFeatures.Get(), ThreeLeverArm.Get()})
+    for (auto* Part : {TwoFeatures.Get(), ThreeFeatures.Get(), ThreeLeverArm.Get(), ThreePupils.Get()})
     {
         Part->SetMobility(EComponentMobility::Movable);
         Part->SetVisibility(false);
@@ -254,6 +269,8 @@ void ACoastNumberEncounter::PoseStudy(float Progress)
     TwoFeatures->SetVisibility(bShow && Group.StackHeight == 2);
     ThreeFeatures->SetVisibility(bShow && Group.StackHeight == 3);
     ThreeLeverArm->SetVisibility(ThreeFeatures->IsVisible());
+    ThreePupils->SetVisibility(ThreeFeatures->IsVisible());
+    if (!bOperatingLever) ThreePupils->SetRelativeLocation(FVector::ZeroVector);
     if (!bShow) return;
     const FVector Sole = Units[0]->GetRelativeLocation() - FVector(0, 0, UnitSize / 2.f + SoleHeight * Blend.Weight);
     const FRotator StudyFacing(0, FMath::GridSnap(AisleFacing.Yaw, 90.0), 0);
@@ -534,6 +551,9 @@ void ACoastNumberEncounter::AnimateReach(float Progress)
     ReachHand->SetRelativeLocation(Hand);
     if (bStudy)
     {
+        // Her eyes find the grip before the hand moves, then settle back as she releases it.
+        const float Look = FMath::SmoothStep(0.f, .17f, Progress) * (1.f - FMath::SmoothStep(.76f, 1.f, Progress));
+        ThreePupils->SetRelativeLocation(ThreeFeatures->GetRelativeRotation().UnrotateVector(FVector(6.2, .4, -1.25)) * Look);
         PoseLeverArm(Hand, Joint, RestHand);
     }
     else if (!Span.IsNearlyZero())
@@ -607,7 +627,7 @@ void ACoastNumberEncounter::ShowResult()
         Numeral->SetVisibility(Rank >= Puzzle.StackHeight - 1 && !(bHasReviewedOne && bOne) && !(bInStack && bShowGroup));
     }
 
-    const FLinearColor LampColor = Puzzle.bFerryCalled ? FLinearColor(FColor(255, 207, 142)) :
+    const FLinearColor LampColor = Puzzle.bFerryCalled ? FLinearColor(FColor(249, 173, 77)) :
         (Puzzle.bLanternReached ? Yellow : FLinearColor(0.12f, 0.14f, 0.17f));
     const FLinearColor UnlitContact(0.08f, 0.16f, 0.19f);
     SetColor(DoubleContact, Puzzle.bDoublePlaced ? SeaGreen : UnlitContact);
@@ -621,10 +641,10 @@ void ACoastNumberEncounter::ShowResult()
     if (ReachHand->GetStaticMesh()) SetColor(ReachHand, Yellow);
     SetColor(Lantern, LampColor);
     if (auto* Lens = Cast<UMaterialInstanceDynamic>(Lantern->GetMaterial(0)))
-        Lens->SetScalarParameterValue(TEXT("Glow"), Puzzle.bLanternReached ? 2.6f : 0.f);
+        Lens->SetScalarParameterValue(TEXT("Glow"), Puzzle.bLanternReached ? .72f : 0.f);
     SetColor(SignalArm, Puzzle.bFerryCalled ? SeaGreen : Red);
     Glow->SetLightColor(LampColor);
-    Glow->SetIntensity(Puzzle.bLanternReached ? 800.0f : 0.0f);
+    Glow->SetIntensity(Puzzle.bLanternReached ? 55.0f : 0.0f);
     SignalArm->SetRelativeRotation(FRotator(Puzzle.bFerryCalled ? 65.0f : 0.0f, 0.0f, 0.0f));
 }
 

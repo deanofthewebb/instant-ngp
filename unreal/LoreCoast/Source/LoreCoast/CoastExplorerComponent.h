@@ -13,6 +13,7 @@ class LORECOAST_API UCoastExplorerComponent : public USkeletalMeshComponent
 public:
     UCoastExplorerComponent();
     static bool IsRequested();
+    static FString RoleDataDirectory();
     bool LoadRole(FName RoleKey);
     void MoveBy(const FVector2D& WorldDelta);
     bool HasRole() const { return Walk != nullptr; }

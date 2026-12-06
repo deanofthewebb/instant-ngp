@@ -11,11 +11,13 @@ class FLoreCoastModule : public FDefaultGameModuleImpl
 public:
     virtual void StartupModule() override
     {
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
         if (!UCoastExplorerComponent::IsRequested()) return;
         const FString Path = FPaths::ConvertRelativePathToFull(
             FPaths::ProjectSavedDir() / TEXT("PrivateExplorer/Content/"));
         if (IFileManager::Get().MakeDirectory(*Path, true))
             LocalMount = FPackageName::RegisterMountPoint(TEXT("/LocalExplorer/"), Path);
+#endif
     }
     virtual void ShutdownModule() override
     {

@@ -44,5 +44,29 @@
         "sha256": "ec4642059b7dd9baf3f89830b9968710f69601874516ffdc2922b822163a90dc"
       }
     }
+  },
+  "Timber": {
+    "name": "Weathered Planks",
+    "author": [
+      "Dimitrios Savva",
+      "Dario Barresi"
+    ],
+    "source": "https://polyhaven.com/a/weathered_planks",
+    "license": "CC0-1.0",
+    "units": "1K source maps, 2 m tile",
+    "maps": {
+      "BaseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg",
+        "sha256": "01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349"
+      },
+      "Normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_dx_1k.jpg",
+        "sha256": "a6fbf1afbc34d9538e9ec679ac4769fa7d86b40f0c07ec15bd5e544cca707cf7"
+      },
+      "ORM": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_arm_1k.jpg",
+        "sha256": "f0d81d945dbb267ed8b411af4db55141ae52b87313403667dd06aead9532fbef"
+      }
+    }
   }
 }

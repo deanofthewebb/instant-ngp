@@ -24,6 +24,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+    friend struct FCoastAlbumReview;
     ACoastNumberEncounter* FindNearbyEncounter();
     void Join();
     void Split();

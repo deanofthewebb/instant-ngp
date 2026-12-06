@@ -1,4 +1,5 @@
 #include "CoastAlbumBookmark.h"
+#include "CoastSaveSlot.h"
 
 #include "Kismet/GameplayStatics.h"
 
@@ -9,12 +10,13 @@
 
 namespace
 {
-    const FString BookmarkSlot = TEXT("LoreCoastAlbumBookmark01");
+    constexpr const TCHAR* BookmarkSlot = TEXT("LoreCoastAlbumBookmark01");
     constexpr uint8 BookmarkVersion = 1;
     constexpr int32 LastCharacter = 100;
 
     int32 ReadBookmark(const FString& Slot)
     {
+        if (!UGameplayStatics::DoesSaveGameExist(Slot, 0)) return 0;
         TArray<uint8> Record;
         if (UGameplayStatics::LoadDataFromSlot(Record, Slot, 0) &&
             Record.Num() == 2 && Record[0] == BookmarkVersion && Record[1] <= LastCharacter)
@@ -37,12 +39,12 @@ namespace
 
 int32 FCoastAlbumBookmark::Read()
 {
-    return ReadBookmark(BookmarkSlot);
+    return ReadBookmark(CoastSaveSlot(BookmarkSlot));
 }
 
 bool FCoastAlbumBookmark::Write(int32 Number)
 {
-    return WriteBookmark(BookmarkSlot, Number);
+    return WriteBookmark(CoastSaveSlot(BookmarkSlot), Number);
 }
 
 #if WITH_DEV_AUTOMATION_TESTS

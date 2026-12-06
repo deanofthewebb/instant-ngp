@@ -162,7 +162,7 @@ void SCoastCrewAlbum::Construct(const FArguments& InArgs)
                                 ]
                                 + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
                                 [
-                                    SNew(SBox).WidthOverride(160).HeightOverride(56)
+                                    SNew(SBox).MinDesiredWidth(180).MinDesiredHeight(56)
                                     [
                                         SAssignNew(BackButton, SButton)
                                         .ButtonStyle(&PrimaryButtonStyle).IsFocusable(true)
@@ -216,6 +216,7 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildPortrait(int32 Number, float Size)
         + SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
         [
             SNew(SImage)
+            .Tag(Number == 0 ? FName(TEXT("AlbumDetailPortrait")) : NAME_None)
             .Image_Lambda([this, Number] { return FCoastCrewPortraits::Get().GetBrush(Number > 0 ? Number : SelectedNumber); })
             .ColorAndOpacity_Lambda([this, Number]
             {
@@ -241,7 +242,7 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildCard(int32 Number)
 {
     using namespace CoastAlbumStyle;
     TSharedPtr<SButton> Button;
-    TSharedRef<SWidget> Card = SNew(SBox).WidthOverride(140).HeightOverride(225)
+    TSharedRef<SWidget> CardWidget = SNew(SBox).WidthOverride(140).HeightOverride(238)
     [
         SNew(SBorder)
         .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
@@ -271,9 +272,9 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildCard(int32 Number)
                         .Font(FCoreStyle::GetDefaultFontStyle("Bold", 9)).ColorAndOpacity(Blue)]
                 ]
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 3, 0, 1)
-                [BuildPortrait(Number, 119)]
-                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-                [SNew(STextBlock).Text(NumberName(Number)).Justification(ETextJustify::Center).WrapTextAt(120)
+                [BuildPortrait(Number, 115)]
+                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Fill)
+                [SNew(STextBlock).Text(NumberName(Number)).Justification(ETextJustify::Center).AutoWrapText(true)
                     .Font(FCoreStyle::GetDefaultFontStyle("Bold", 15)).ColorAndOpacity(Ink)]
                 + SVerticalBox::Slot().FillHeight(1).VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 4, 0, 3)
                 [SNew(STextBlock).Text_Lambda([this, Number] { return StatusText(Number); })
@@ -284,7 +285,7 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildCard(int32 Number)
         ]
     ];
     CardButtons.Add(Button);
-    return Card;
+    return CardWidget;
 }
 
 TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
@@ -311,8 +312,6 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
             + SVerticalBox::Slot().FillHeight(1)
             [
                 SAssignNew(DetailScroll, SScrollBox)
-                + SScrollBox::Slot().HAlign(HAlign_Center).Padding(0, 0, 0, 10)
-                [BuildPortrait(0, 205)]
                 + SScrollBox::Slot().Padding(0, 0, 8, 8)
                 [SNew(STextBlock)
                     .Text_Lambda([this]
@@ -321,6 +320,8 @@ TSharedRef<SWidget> SCoastCrewAlbum::BuildDetails()
                         return Entry ? ContentText(Entry->Title) : FText::GetEmpty();
                     })
                     .WrapTextAt(293).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).ColorAndOpacity(Ink)]
+                + SScrollBox::Slot().HAlign(HAlign_Center).Padding(0, 0, 0, 8)
+                [BuildPortrait(0, 172)]
                 + SScrollBox::Slot().Padding(0, 0, 8, 12)
                 [SNew(STextBlock)
                     .Text_Lambda([this]

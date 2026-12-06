@@ -1,4 +1,5 @@
 #include "CoastRoleSession.h"
+#include "CoastQuayInstruments.h"
 #include "Components/AudioComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "DynamicMesh/DynamicMesh3.h"
@@ -11,7 +12,7 @@
 namespace
 {
 using UE::Geometry::FDynamicMesh3;
-enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red };
+enum ESurface { Ivory, Blue, Ink, Brass, SeaGlass, Timber, Red, Aluminum, RecordingLed };
 
 struct FSheet
 {
@@ -24,7 +25,7 @@ struct FSheet
     }
     void Face(FVector A, FVector B, FVector C, ESurface Surface)
     {
-        const FVector3f N = FVector3f(FVector::CrossProduct(B-A,C-A).GetSafeNormal());
+        const FVector3f N = FVector3f(FVector::CrossProduct(C-A,B-A).GetSafeNormal());
         // Each side has an independent normal, like a hard crease in heavy drawing paper.
         for (int32 Side = 0; Side < 2; ++Side)
         {
@@ -52,6 +53,37 @@ struct FSheet
         Quad(V[0],V[1],V[5],V[4],Surface); Quad(V[2],V[3],V[7],V[6],Surface);
         Quad(V[1],V[3],V[7],V[5],Surface); Quad(V[0],V[2],V[6],V[4],Surface);
     }
+    void Tube(FVector A,FVector B,double Radius,ESurface Surface,int Sides=12)
+    {
+        const FVector Axis=(B-A).GetSafeNormal();
+        FVector U,V;
+        Axis.FindBestAxisVectors(U,V);
+        auto Rim = [&](int I)
+        {
+            const double Angle=2.*PI*I/Sides;
+            return Radius*(U*FMath::Cos(Angle)+V*FMath::Sin(Angle));
+        };
+        for (int I=0; I<Sides; ++I)
+        {
+            const FVector P=Rim(I), Q=Rim(I+1);
+            Quad(A+P,A+Q,B+Q,B+P,Surface);
+            Face(A,A+Q,A+P,Surface);
+            Face(B,B+P,B+Q,Surface);
+        }
+    }
+    void Case(double HalfWidth,double HalfLength,double Lower,double Upper,ESurface Surface)
+    {
+        const double X=HalfWidth,Y=HalfLength,C=.8;
+        const FVector2D Rim[]={{-X+C,-Y},{X-C,-Y},{X,-Y+C},{X,Y-C},
+            {X-C,Y},{-X+C,Y},{-X,Y-C},{-X,-Y+C}};
+        for (int I=0; I<8; ++I)
+        {
+            const FVector2D P=Rim[I],Q=Rim[(I+1)%8];
+            Quad(FVector(P,Lower),FVector(Q,Lower),FVector(Q,Upper),FVector(P,Upper),Surface);
+            Face(FVector(0,0,Upper),FVector(P,Upper),FVector(Q,Upper),Surface);
+            Face(FVector(0,0,Lower),FVector(Q,Lower),FVector(P,Lower),Surface);
+        }
+    }
     void Apply(UDynamicMeshComponent* Part, const TArray<UMaterialInterface*>& Palette)
     {
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -64,19 +96,28 @@ struct FSheet
 
 void ACoastRoleSession::BuildPaperBoat()
 {
+    CoastBuildQuayInstruments(this,Hull,Flaps,Handset,Recorder,Bands);
+}
+
+void CoastBuildQuayInstruments(UObject* Owner, UDynamicMeshComponent* Hull,
+    const TArray<TObjectPtr<UDynamicMeshComponent>>& Flaps, UDynamicMeshComponent* Handset,
+    UDynamicMeshComponent* Recorder, UDynamicMeshComponent* Bands)
+{
     auto* Base = LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Coast/Materials/M_CoastFinish.M_CoastFinish"));
     if (!Base) Base = LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     const FColor Colors[] = {FColor(240,221,176),FColor(88,159,175),FColor(37,48,52),
-        FColor(171,133,76),FColor(93,180,163),FColor(122,86,58),FColor(174,67,48)};
+        FColor(171,133,76),FColor(93,180,163),FColor(122,86,58),FColor(174,67,48),
+        FColor(181,190,192), FColor(238,47,43)};
     TArray<UMaterialInterface*> Palette;
     for (int I = 0; I < UE_ARRAY_COUNT(Colors); ++I)
     {
-        auto* Mat = Base ? UMaterialInstanceDynamic::Create(Base,this) : nullptr;
+        auto* Mat = Base ? UMaterialInstanceDynamic::Create(Base,Owner) : nullptr;
         if (Mat)
         {
             Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Colors[I]));
             Mat->SetScalarParameterValue(TEXT("Roughness"), I==Brass ? .32f : .66f);
-            Mat->SetScalarParameterValue(TEXT("Metallic"), I==Brass ? .65f : .015f);
+            Mat->SetScalarParameterValue(TEXT("Metallic"), I==Brass || I==Aluminum ? .52f : .015f);
+            if (I==RecordingLed) Mat->SetScalarParameterValue(TEXT("Glow"),1.7f);
         }
         Palette.Add(Mat);
     }
@@ -110,27 +151,64 @@ void ACoastRoleSession::BuildPaperBoat()
     }
 
     // A working field-recorder prop and engraved chart rest on a quay lectern.
-    FSheet Postcard;
-    Postcard.Box({0,0,35},{6,5,70},Brass);
-    Postcard.Box({0,0,71},{59,46,3},Timber);
-    Postcard.Box({-6,3,72.6},{35,31,.28},Ivory);
-    for (int I=0; I<3; ++I)
-        Postcard.Box({-17.+9.*I,5.+2.*I,72.82},{1.2,13,.08},Blue);
-    Postcard.Box({-8,12,72.82},{24,1,.08},Blue);
-    Postcard.Box({-6,2,72.91},{3,2,.19},Red,28);
-    Postcard.Box({14,-7,74.2},{9,17,3},Ink);
-    Postcard.Box({14,-7,75.77},{5.7,5,.24},SeaGlass);
-    Postcard.Box({14,-11.8,75.81},{2.1,1.45,.3},Red);
+    if (Recorder)
+    {
+        FSheet Postcard;
+        Postcard.Box({0,0,35},{6,5,70},Brass);
+        Postcard.Box({0,0,71},{59,46,3},Timber);
+        Postcard.Box({-6,3,72.6},{35,31,.28},Ivory);
+        for (int I=0; I<3; ++I)
+            Postcard.Box({-17.+9.*I,5.+2.*I,72.82},{1.2,13,.08},Blue);
+        Postcard.Box({-8,12,72.82},{24,1,.08},Blue);
+        Postcard.Box({-6,2,72.91},{3,2,.19},Red,28);
+        Postcard.Tube({-25,18,72.6},{-25,18,95.5},.66,Brass);
+        Postcard.Tube({-25,18,95.5},{-20,18,105},.66,Brass);
+        Postcard.Tube({-20,18,105},{-12,14,106},.66,Brass);
+        Postcard.Tube({-12,14,104},{-12,14,106},3.8,Brass,20);
+        Postcard.Tube({-12,14,103.7},{-12,14,104},3.15,Ivory,20);
+        Postcard.Apply(Recorder,Palette);
+    }
+
+    FSheet Device;
+    Device.Case(3.9,7.6,0.,2.35,Ink);
+    Device.Case(3.83,7.48,2.35,2.61,Aluminum);
+    Device.Case(3.69,7.36,2.61,2.84,Ink);
+    Device.Box({0,1.6,2.96},{5.7,4.3,.2},SeaGlass);
+    for (int Channel=0;Channel<2;++Channel)
+        for (int Bar=0;Bar<4-Channel;++Bar)
+            Device.Box({-1.82+Bar*.78,1.25+Channel*.88,3.08},{.54,.41,.1},Ink);
+    Device.Tube({0,-2.47,2.88},{0,-2.47,3.19},1.08,Aluminum,18);
+    Device.Tube({0,-2.47,3.19},{0,-2.47,3.38},.72,RecordingLed,18);
+    Device.Face({-2.79,-2.78,2.92},{-1.89,-2.39,2.92},{-2.79,-1.98,2.92},Ivory);
+    Device.Box({2.28,-2.38,2.99},{.83,.83,.2},Ivory);
+    for (int Slit=0;Slit<5;++Slit)
+        Device.Box({(Slit-2)*.66,-5.62,2.89},{.24,1.48,.12},Aluminum);
+    // Two crossed, angled capsules with open dark gaps between the protective ribs.
     for (double Side : {-1.,1.})
     {
-        Postcard.Box({14.+Side*2.2,2.,75.3},{2.7,6.8,2.6},Brass,Side*34.f);
-        for (int Rib=0; Rib<4; ++Rib)
-            Postcard.Box({14.+Side*(1.9+.42*Rib),.55+Rib*.67,76.68},{2.85,.24,.22},Ink,Side*34.f);
+        const FVector BasePoint(Side*2.22,5.85,1.6);
+        const FVector Tip(-Side*1.65,12.5,3.8+Side*1.05);
+        const FVector Axis=Tip-BasePoint;
+        Device.Tube(BasePoint,BasePoint+Axis*.24,.82,Brass);
+        Device.Tube(BasePoint+Axis*.22,Tip,.99,Ink,16);
+        for (int Rib=0;Rib<=6;++Rib)
+        {
+            const double T=.29+.108*Rib;
+            Device.Tube(BasePoint+Axis*T,BasePoint+Axis*(T+.032),1.10,Aluminum,16);
+        }
+        Device.Tube(Tip,Tip+Axis*.065,.96,Aluminum,16);
     }
-    Postcard.Apply(Recorder,Palette);
-    FSheet Marks;
-    for (double Z : {146.,160.,174.}) Marks.Box({0,0,Z},{10.4,10.4,3.6},Brass);
-    Marks.Apply(Bands,Palette);
+    // Short woven wrist loop attached to the case. It travels with the portable recorder.
+    const FVector Cord[]={{2.8,-7.1,1.2},{3.3,-8.2,.72},{3.7,-10.1,.42},
+        {3.0,-11.9,.37},{1.8,-11.2,.37},{2.0,-9.3,.53},{2.8,-7.1,1.2}};
+    for (int I=1;I<UE_ARRAY_COUNT(Cord);++I) Device.Tube(Cord[I-1],Cord[I],.17,Ink,6);
+    Device.Apply(Handset,Palette);
+    if (Bands)
+    {
+        FSheet Marks;
+        for (double Z : {146.,160.,174.}) Marks.Box({0,0,Z},{10.4,10.4,3.6},Brass);
+        Marks.Apply(Bands,Palette);
+    }
 }
 
 void ACoastRoleSession::PlayHarbourSound(bool Water)

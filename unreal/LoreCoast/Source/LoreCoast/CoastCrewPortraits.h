@@ -26,6 +26,6 @@ private:
     bool LoadPage(int32 Page);
 
     FSlateBrush Brushes[CoastCrewPortraitLayout::Count];
-    UTexture2D* Textures[CoastCrewPortraitLayout::PageCount] = {};
+    TObjectPtr<UTexture2D> Textures[CoastCrewPortraitLayout::PageCount] = {};
     bool bPageAttempted[CoastCrewPortraitLayout::PageCount] = {};
 };

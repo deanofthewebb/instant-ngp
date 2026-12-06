@@ -1,4 +1,4 @@
-"""Prepare the authored stack cells, faces and Three's articulated arm for Interchange."""
+"""Prepare the authored stack cells, faces and dock greeting for Interchange."""
 
 import hashlib
 import json
@@ -10,7 +10,9 @@ from coast_character import import_mesh
 STUDIES = {
     "Two": ("Two_Apricot", 2, {"Two_Spectacles", "Two_DanceShoes", "Two_Numberling"}),
     "Three": ("Three_Marigold", 3, {"Three_Gold", "Three_EyeRim", "Three_Numberling"}),
+    "Five": ("Five_Cyan", 5, {"Five_IndigoEye", "Five_DeepBlueGlove", "Five_PalmStar", "Five_Numberling"}),
 }
+FIVE_HAND_MATERIALS = {"Five_DeepBlueGlove", "Five_PalmStar"}
 
 
 def unpack_source(data):
@@ -46,10 +48,17 @@ def arrays(gltf, binary, accessor_id):
 
 def split_study(data, character):
     body, height, required = STUDIES[character]
+    if character == "Five" and hashlib.sha256(data).hexdigest() != "536571f006b9344d5d007a6135006bf78cca314a8222a64c3f56f382b51899d3":
+        raise ValueError("Five must use the reviewed Study 01 export")
     gltf, binary = unpack_source(data)
+    top = 1.18 if character == "Five" else 1.22
     pieces = {"Cell": [], "Features": []}
+    if character == "Five":
+        # A distinct asset name lets older installs keep their complete standing pose.
+        pieces = {"Cell": [], "StationaryFeatures": [], "RaisedGlove": []}
     if height == 3:
         pieces["LeverArm"] = []
+        pieces["Pupils"] = []
     for prim in gltf["meshes"][0]["primitives"]:
         material = gltf["materials"][prim["material"]]
         if (
@@ -68,12 +77,16 @@ def split_study(data, character):
                 # Coplanar faces at a cell seam have opposite normals. Keep the
                 # upward lid of the base cell, leave the next cell's sole behind.
                 ys = [points[v][1] for v in triangle]
-                if max(ys) > 1.22001 or (
-                    min(ys) > 1.21999 and normals[triangle[0]][1] < 0
+                if max(ys) > top + .00001 or (
+                    min(ys) > top - .00001 and normals[triangle[0]][1] < 0
                 ):
                     continue
                 piece = "Cell"
                 cell_count += 1
+            elif character == "Five":
+                piece = "RaisedGlove" if material["name"] in FIVE_HAND_MATERIALS else "StationaryFeatures"
+            elif material["name"] == "Three_Pupil":
+                piece = "Pupils"
             elif material["name"] == "Three_Rose" and all(
                 points[v][0] < -0.29 and points[v][1] > 1.25 for v in triangle
             ):
@@ -85,8 +98,11 @@ def split_study(data, character):
             raise ValueError("Base cell did not reproduce the source cell topology")
         for piece, chosen in selected.items():
             if chosen:
-                pieces[piece].append((material, points, normals, chosen))
-    feature_mats = {item[0]["name"] for item in pieces["Features"]}
+                # Dock passengers keep a center pivot while boarding and forming Five.
+                coords = ([(x, y - .78, z) for x, y, z in points]
+                          if character == "Five" and piece == "Cell" else points)
+                pieces[piece].append((material, coords, normals, chosen))
+    feature_mats = {item[0]["name"] for part, batches in pieces.items() if part != "Cell" for item in batches}
     if not required <= feature_mats or any(not batches for batches in pieces.values()):
         raise ValueError(f"Missing required parts from {character}")
     return {

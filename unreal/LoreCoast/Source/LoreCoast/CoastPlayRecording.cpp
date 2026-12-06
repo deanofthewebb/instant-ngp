@@ -4,7 +4,9 @@
 
 #include "Async/Async.h"
 #include "AudioMixerBlueprintLibrary.h"
+#include "AudioDevice.h"
 #include "CoastGameMode.h"
+#include "CoastCrewFilm.h"
 #include "Containers/Ticker.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -21,6 +23,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
+#include "Sound/SoundSubmix.h"
 #include "Widgets/SViewport.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCoastPlayRecording, Log, All);
@@ -49,8 +52,13 @@ struct FPlayRecording
     FDelegateHandle Teardown;
     FString Directory;
     double StartTime = 0, AudioStart = -1, NextSample = 0, StopTime = 0, HoldThrough = 0;
+    double HornCue = -1;
+    TWeakObjectPtr<USoundSubmix> RecordedMix;
+    bool bRestoreAutoDisable = false;
     int32 Requested = 0, Received = 0;
     bool bFailed = false;
+    bool bPrivateStory = false, bCrewFilm = false, bCrewFilmFinished = false;
+    FString Actions = TEXT("seconds,action\n");
     TArray<TFuture<bool>> Writers;
     TArray<TPair<int32, double>> Samples;
 
@@ -87,7 +95,10 @@ struct FPlayRecording
         if (AudioStart >= 0 && World.IsValid())
         {
             UAudioMixerBlueprintLibrary::StopRecordingOutput(World.Get(),
-                EAudioRecordingExportType::WavFile, TEXT("game-audio"), Directory);
+                EAudioRecordingExportType::WavFile, TEXT("game-audio"), Directory, RecordedMix.Get());
+            if (bRestoreAutoDisable && RecordedMix.IsValid())
+                if (FAudioDevice* Device = World->GetAudioDeviceRaw())
+                    Device->SetSubmixAutoDisable(RecordedMix.Get(), true);
         }
     }
 
@@ -109,10 +120,19 @@ struct FPlayRecording
         if (Samples.Num() < 2 || !FFileHelper::SaveStringToFile(CSV, *(Directory / TEXT("frames.csv")),
             FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
 
+        if (bPrivateStory && StopTime - StartTime < RecordingSeconds) bFailed = true;
+        if (bCrewFilm)
+        {
+            if (!FFileHelper::SaveStringToFile(Actions, *(Directory / TEXT("actions.csv")),
+                FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) bFailed = true;
+            if (!bCrewFilmFinished || AudioStart < 0 || StopTime - StartTime < 15.) bFailed = true;
+        }
         const FString Result = FString::Printf(TEXT("source=standalone Metal game viewport and Slate HUD\n")
+            TEXT("private_story=%d\ninput=%s\n")
             TEXT("clock=wall seconds sampled at gameplay frame request\naudio_start_s=%.6f\n")
-            TEXT("audio=%s\nrequested_frames=%d\nsaved_frames=%d\n"),
-            AudioStart, AudioStart >= 0 ? TEXT("game master output; see game-audio.wav") : TEXT("silent"),
+            TEXT("audio_stop_s=%.6f\nhorn_cue_s=%.6f\naudio=%s\nrequested_frames=%d\nsaved_frames=%d\n"),
+            int(bPrivateStory), bCrewFilm ? TEXT("scripted public Five and quay gameplay") : TEXT("manual"), AudioStart, StopTime - StartTime, HornCue,
+            AudioStart >= 0 ? TEXT("continuous game master output; see game-audio.wav") : TEXT("silent"),
             Requested, Samples.Num());
         const FString Marker = Directory / (bFailed ? TEXT("FAILED.txt") : TEXT("COMPLETE.txt"));
         if (FFileHelper::SaveStringToFile(Result, *Marker, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
@@ -142,8 +162,9 @@ struct FPlayRecording
         {
             auto* PC = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
             const auto* Pawn = PC ? Cast<ACoastViewPawn>(PC->GetPawn()) : nullptr;
-            if (Pawn && Pawn->IsFerryAnswerPlaying()) HoldThrough = Now + 0.4;
+            if (!bPrivateStory && !bCrewFilm && Pawn && Pawn->IsFerryAnswerPlaying()) HoldThrough = Now + 0.4;
             const double Age = Now - StartTime;
+            if (!bCrewFilm && Pawn && HornCue < 0 && Pawn->IssuedFerryHorn()) HornCue = Age;
             if (bFailed || !World.IsValid() || Age >= RecordingSeconds + 6.0 ||
                 (Age >= RecordingSeconds && Now >= HoldThrough))
                 Stop(Now);
@@ -162,15 +183,15 @@ struct FPlayRecording
         return Grabber || !Writers.IsEmpty() || Finalize();
     }
 };
-}
 
-void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
+TWeakPtr<FPlayRecording> ActiveCrewFilm;
+
+bool StartRecording(UWorld& World, bool bPrivateStory, bool bCrewFilm = false)
 {
     static bool bStarted = false;
-    if (bStarted || World.WorldType != EWorldType::Game ||
-        !FParse::Param(FCommandLine::Get(), TEXT("LoreCoastRecord")) ||
+    if (bStarted || (LoreCoastCrewFilm::IsRequested() != bCrewFilm) || World.WorldType != EWorldType::Game ||
         FParse::Param(FCommandLine::Get(), TEXT("LoreCoastReview")) ||
-        FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview"))) return;
+        FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview"))) return false;
 
     auto* Client = World.GetGameViewport();
     const auto Widget = Client ? Client->GetGameViewportWidget() : nullptr;
@@ -180,16 +201,25 @@ void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
         !FApp::CanEverRender() || !FApp::GetGraphicsRHI().Contains(TEXT("Metal")))
     {
         UE_LOG(LogCoastPlayRecording, Warning, TEXT("Recording requires the standalone Metal game viewport."));
-        return;
+        return false;
     }
     const FIntPoint Native = Scene->GetSizeXY();
-    if (Native.X < 2 || Native.Y < 2) return;
-    if (!FModuleManager::Get().LoadModule(TEXT("ImageWrapper"))) return;
+    if (Native.X < 2 || Native.Y < 2) return false;
+    if (!FModuleManager::Get().LoadModule(TEXT("ImageWrapper"))) return false;
 
+    if (bCrewFilm && (!World.GetAudioDeviceRaw() || FParse::Param(FCommandLine::Get(), TEXT("nosound"))))
+    {
+        UE_LOG(LogCoastPlayRecording, Error, TEXT("Public crew film requires an active game mixer."));
+        return false;
+    }
     auto Run = MakeShared<FPlayRecording>();
-    Run->Directory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("LoreCoastRecordings") /
+    Run->bCrewFilm = bCrewFilm;
+    Run->bPrivateStory = bPrivateStory;
+    const TCHAR* Folder = bCrewFilm ? TEXT("LoreCoastCrewFilms") :
+        bPrivateStory ? TEXT("PrivateStoryRecordings") : TEXT("LoreCoastRecordings");
+    Run->Directory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / Folder /
         (FDateTime::UtcNow().ToString(TEXT("%Y%m%d-%H%M%S")) + TEXT("-") + FGuid::NewGuid().ToString()));
-    if (!IFileManager::Get().MakeDirectory(*Run->Directory, true)) return;
+    if (!IFileManager::Get().MakeDirectory(*Run->Directory, true)) return false;
     bStarted = true;
     Run->World = &World;
     // Slate crops the viewport in back-buffer coordinates. Scaling its RHI
@@ -198,10 +228,17 @@ void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
         Native, PF_B8G8R8A8, SurfaceCount);
     Run->Grabber->StartCapturingFrames();
     Run->StartTime = FPlatformTime::Seconds();
-    if (World.GetAudioDeviceRaw() && !FParse::Param(FCommandLine::Get(), TEXT("nosound")))
+    if (FAudioDevice* Device = World.GetAudioDeviceRaw();
+        Device && !FParse::Param(FCommandLine::Get(), TEXT("nosound")))
     {
+        USoundSubmix& Master = Device->GetMainSubmixObject();
+        Run->RecordedMix = &Master;
+        Run->bRestoreAutoDisable = Master.bAutoDisable;
+        // The default mixer suspends during silence. A WAV made from only the active
+        // callbacks loses the entire time between Join and the wheelhouse response.
+        if (Master.bAutoDisable) Device->SetSubmixAutoDisable(&Master, false);
         Run->AudioStart = FPlatformTime::Seconds() - Run->StartTime;
-        UAudioMixerBlueprintLibrary::StartRecordingOutput(&World, RecordingSeconds + 6.0f);
+        UAudioMixerBlueprintLibrary::StartRecordingOutput(&World, RecordingSeconds + 6.0f, &Master);
     }
     Run->Teardown = FWorldDelegates::OnWorldBeginTearDown.AddLambda(
         [Weak = Run.ToWeakPtr()](UWorld* Closing)
@@ -212,9 +249,55 @@ void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
                 Active->ReleaseGrabber();
             }
         });
+    if (bCrewFilm) ActiveCrewFilm = Run;
     Run->Tick();
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Run](float) { return Run->Tick(); }));
-    UE_LOG(LogCoastPlayRecording, Display, TEXT("Recording manual play to %s"), *Run->Directory);
+    UE_LOG(LogCoastPlayRecording, Display, TEXT("Recording %s to %s"),
+        bCrewFilm ? TEXT("scripted crew film") : TEXT("manual play"), *Run->Directory);
+    return true;
+}
+}
+
+bool LoreCoastPlayRecording::StartCrewFilm(UWorld& World)
+{
+    return StartRecording(World, false, true);
+}
+
+bool LoreCoastPlayRecording::CrewFilmAction(const TCHAR* Action)
+{
+    const auto Run = ActiveCrewFilm.Pin();
+    if (!Run || Run->StopTime != 0.) return false;
+    Run->Actions += FString::Printf(TEXT("%.6f,%s\n"), FPlatformTime::Seconds() - Run->StartTime, Action);
+    return true;
+}
+
+void LoreCoastPlayRecording::FinishCrewFilm(bool Success)
+{
+    if (const auto Run = ActiveCrewFilm.Pin(); Run && Run->StopTime == 0.)
+    {
+        Run->bCrewFilmFinished = Success;
+        Run->bFailed |= !Success;
+        Run->Stop(FPlatformTime::Seconds());
+    }
+}
+
+void LoreCoastPlayRecording::OnManualJoin(UWorld& World)
+{
+    if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastRecord")))
+        StartRecording(World, false);
+}
+
+void LoreCoastPlayRecording::OnManualStoryChoice(UWorld& World, bool bLocalRolesReady)
+{
+    const TCHAR* Cmd = FCommandLine::Get();
+    if (!FParse::Param(Cmd, TEXT("LoreCoastStoryRecord")) ||
+        FApp::IsUnattended() || World.IsPlayingReplay() || FParse::Param(Cmd, TEXT("LoreCoastPortraitReview"))) return;
+    if (!bLocalRolesReady)
+    {
+        UE_LOG(LogCoastPlayRecording, Warning, TEXT("Story recording needs both local roles loaded at the first lead choice."));
+        return;
+    }
+    StartRecording(World, true);
 }
 
 #endif

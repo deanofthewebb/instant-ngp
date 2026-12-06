@@ -130,16 +130,25 @@ def import_mesh(source, digest, materials, bounds_cm, destination=DESTINATION):
     # face, pupil and numeral. Empty/default slots can look plausible at a glance.
     keep_authored_geometry(mesh)
     slots = mesh.get_editor_property("static_materials")
-    if len(slots) != len(materials):
-        raise RuntimeError(f"{name} imported with {len(slots)} material slots; expected {len(materials)}")
-    for slot in slots:
+    # Interchange retains old slot entries when a reimport moves a feature into
+    # its own mesh. Check the materials actually bound to the rendered sections.
+    editor = unreal.get_default_object(unreal.StaticMeshEditorSubsystem)
+    bound = set()
+    for section in range(mesh.get_num_sections(0)):
+        index = editor.get_lod_material_slot(mesh, 0, section)
+        if not 0 <= index < len(slots):
+            raise RuntimeError(f"{name} section {section} has no material slot")
+        slot = slots[index]
         material = slot.get_editor_property("material_interface")
         if not material or not material.get_path_name().startswith(destination + "/"):
             raise RuntimeError(f"{name} is missing its authored material for {slot.material_slot_name}")
+        bound.add(material.get_name())
+    if bound != materials:
+        raise RuntimeError(f"{name} rendered with {sorted(bound)}; expected {sorted(materials)}")
     bounds = mesh.get_bounding_box()
     if abs(bounds.min.z - bounds_cm[0]) > 1. or abs(bounds.max.z - bounds_cm[1]) > 1.:
         raise RuntimeError(f"{name} has incorrect imported scale or pivot; expected vertical bounds {bounds_cm} cm")
     assets.set_metadata_tag(mesh, "CoastSourceSHA256", digest)
     if not assets.save_loaded_asset(mesh, only_if_is_dirty=False):
         raise RuntimeError(f"Could not save {package}")
-    unreal.log(f"Lore Coast character mesh ready: {package} ({len(slots)} material slots)")
+    unreal.log(f"Lore Coast character mesh ready: {package} ({len(bound)} bound materials)")

@@ -1,4 +1,6 @@
 #include "CoastRoleSession.h"
+#include "CoastCrewFilm.h"
+#include "CoastSaveSlot.h"
 
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -6,9 +8,11 @@
 #include "CoastExplorerComponent.h"
 #include "CoastGameMode.h"
 #include "CoastNumberEncounter.h"
+#include "CoastPlayRecording.h"
 #include "Components/AudioComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -17,6 +21,9 @@
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "HAL/FileManager.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 
@@ -25,12 +32,38 @@ using EChapter = FCoastRoleProgress::EChapter;
 
 namespace
 {
-const TCHAR* StorySlot = TEXT("LoreCoastSiblings01");
+
 const FVector BenchBoat(613, -1475, 46.3);
 const FVector QuayBell(510, -225, 77);
-FText SiblingName(ECoastSibling Role)
+constexpr double LanternBridgeSeconds = .30;
+
+// The playable camera sits 238 cm landward of the lead and 64 cm to +X.
+// Preserve the helper's current flank while there is room; near either edge
+// take the inward flank instead of clamping both people onto the same mark.
+FVector CompanionBerth(const FVector& Lead, const FVector& Other)
 {
-    return Role == ECoastSibling::Explorer ? LOCTEXT("Explorer", "Explorer") : LOCTEXT("Navigator", "Navigator");
+    constexpr double Spacing = 122.;
+    double Side = Other.X > Lead.X ? 1. : -1.;
+    if (Lead.X > 230. - Spacing) Side = -1.;
+    if (Lead.X < -230. + Spacing) Side = 1.;
+    return FVector(Lead.X + Side * Spacing, FMath::Clamp(Lead.Y + 38., -2520., -520.), 0);
+}
+
+FVector CompanionStep(const FVector& Lead, const FVector& Old, float Seconds)
+{
+    const FVector Berth = CompanionBerth(Lead, Old);
+    // A shortcut can move the player the entire length of the hall in one tick.
+    if (FVector::DistSquared2D(Lead, Old) > FMath::Square(390.)) return Berth;
+    const double Side = FMath::Sign(Berth.X - Lead.X);
+    FVector Target = Berth;
+    // Cross on the harbor side of the lead, clear of both the feet and the
+    // camera. The open apron extends beyond the last playable approach mark.
+    if ((Old.X - Lead.X) * Side < 66.)
+    {
+        Target.Y = Lead.Y + 112.;
+        if (Old.Y < Target.Y - 3.) Target.X = Old.X;
+    }
+    return FMath::VInterpConstantTo(Old, Target, Seconds, 170.f);
 }
 }
 
@@ -60,6 +93,19 @@ ACoastRoleSession::ACoastRoleSession()
     Recorder = CreateDefaultSubobject<UDynamicMeshComponent>(TEXT("SoundPostcard"));
     Recorder->SetupAttachment(GetRootComponent());
     Recorder->SetRelativeLocation(FVector(490, -255, 0));
+    Handset = CreateDefaultSubobject<UDynamicMeshComponent>(TEXT("PortableFieldRecorder"));
+    Handset->SetupAttachment(Recorder);
+    Handset->SetRelativeLocationAndRotation(FVector(16, -4, 72.55), FRotator(0, -14, 0));
+    auto* DeskLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("ReadingLamp"));
+    DeskLight->SetupAttachment(Recorder);
+    DeskLight->SetRelativeLocation(FVector(-12, 14, 101));
+    DeskLight->IntensityUnits = ELightUnits::Lumens;
+    DeskLight->SetIntensity(14.f);
+    DeskLight->SetAttenuationRadius(90.f);
+    DeskLight->SetSourceRadius(4.f);
+    DeskLight->SetCastShadows(false);
+    DeskLight->SetSpecularScale(.24f);
+    DeskLight->SetLightColor(FLinearColor(FColor(255, 236, 205)));
     Bands = CreateDefaultSubobject<UDynamicMeshComponent>(TEXT("BrassSignalBands"));
     Bands->SetupAttachment(GetRootComponent());
     Bands->SetRelativeLocation(FVector(FCoastNumberPuzzle::SignalPostX,80,0));
@@ -72,14 +118,17 @@ ACoastRoleSession::ACoastRoleSession()
 bool ACoastRoleSession::ShouldStart(const UWorld& World)
 {
     const TCHAR* Cmd = FCommandLine::Get();
-    return World.GetNetMode() != NM_DedicatedServer && !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
+    return World.GetNetMode() != NM_DedicatedServer && !LoreCoastCrewFilm::IsRequested() &&
+        !FParse::Param(Cmd, TEXT("LoreCoastReview")) &&
         !FParse::Param(Cmd, TEXT("LoreCoastCrewReview")) && !FParse::Param(Cmd, TEXT("LoreCoastRecord"));
 }
 
 void ACoastRoleSession::BeginPlay()
 {
     Super::BeginPlay();
+    LoadDisplayNames();
     BuildPaperBoat();
+    StorySlot = CoastSaveSlot(TEXT("LoreCoastSiblings01"));
     LoadProgress();
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &ACoastRoleSession::Suspend);
     TActorIterator<ACoastCrewDock> Board(GetWorld());
@@ -91,6 +140,33 @@ void ACoastRoleSession::BeginPlay()
 FName ACoastRoleSession::RoleKey(ECoastSibling Sibling)
 {
     return Sibling == ECoastSibling::Explorer ? FName(TEXT("Explorer")) : FName(TEXT("Sibling"));
+}
+
+void ACoastRoleSession::LoadDisplayNames()
+{
+    if (!UCoastExplorerComponent::IsRequested()) return;
+    const FString Folder = UCoastExplorerComponent::RoleDataDirectory();
+    for (ECoastSibling Role : {ECoastSibling::Explorer, ECoastSibling::Navigator})
+    {
+        const FString Path = Folder / (RoleKey(Role).ToString() + TEXT(".display"));
+        const int64 Bytes = IFileManager::Get().FileSize(*Path);
+        if (Bytes <= 0 || Bytes > 256) continue;
+        FString Value;
+        if (!FFileHelper::LoadFileToString(Value, *Path)) continue;
+        Value.TrimStartAndEndInline();
+        if (Value.IsEmpty() || Value.Len() > 48) continue;
+        bool Clean = true;
+        for (TCHAR C : Value)
+            if (FChar::IsControl(C)) { Clean = false; break; }
+        if (Clean) DisplayNames[static_cast<int32>(Role)] = FText::AsCultureInvariant(Value);
+    }
+}
+
+FText ACoastRoleSession::RoleDisplayName(ECoastSibling Sibling) const
+{
+    const FText& Display = DisplayNames[static_cast<int32>(Sibling)];
+    if (!Display.IsEmpty()) return Display;
+    return Sibling == ECoastSibling::Explorer ? LOCTEXT("Explorer", "Explorer") : LOCTEXT("Navigator", "Navigator");
 }
 
 void ACoastRoleSession::ApplyRoles()
@@ -111,20 +187,31 @@ bool ACoastRoleSession::DuringCut() const { return Player.IsValid() && Player->I
 
 bool ACoastRoleSession::CanOpenCrewAlbum() const
 {
-    return Driver.IsValid() && Player.IsValid() && !IsChoosing() && HandoffLeft <= 0.f &&
-        !DuringCut() && (!Signal.IsValid() || !Signal->IsChangingShape());
+    return Driver.IsValid() && Player.IsValid() && !IsChoosing() && !InPortrait() && HandoffLeft <= 0.f &&
+        !DuringCut() && (!Signal.IsValid() || !Signal->IsChangingShape()) &&
+        (!Dock.IsValid() || !Dock->IsQuayChanging());
 }
 
 void ACoastRoleSession::Choose(ECoastSibling Sibling)
 {
-    if (!Story.Choose(Sibling)) return;
+    if (InPortrait() || !Story.Choose(Sibling)) return;
+    const double ReturnBy = FPlatformTime::Seconds() + RadioInsertSeconds;
     ShowChapter(false);
     SaveProgress();
+    BeginPortrait(Sibling, false, ReturnBy);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (FParse::Param(FCommandLine::Get(),TEXT("LoreCoastStoryRecord")))
+    {
+        const auto* Lead = Player.IsValid() ? Player->FindComponentByClass<UCoastExplorerComponent>() : nullptr;
+        LoreCoastPlayRecording::OnManualStoryChoice(*GetWorld(), Lead && Lead->HasRole() && Companion->HasRole());
+    }
+#endif
 }
 
 void ACoastRoleSession::Advance()
 {
-    if (HandoffLeft > 0.f) { FinishHandover(); return; }
+    if (InPortrait()) { FinishPortrait(); return; }
+    if (HandoffLeft > 0.f) { FinishHandover(true); return; }
     if (Story.Discover())
     {
         if (Story.Lead == ECoastSibling::Navigator && Story.Step() <= 2) PlayHarbourSound(Story.Step() == 2);
@@ -149,7 +236,11 @@ void ACoastRoleSession::ShowChapter(bool TravelToEntrance)
         const auto& Place = Story.Places[Story.Index()];
         if (TravelToEntrance) Player->RestorePierPosition(FVector2D(Place.X, Place.Y));
         const auto& Other = Story.Places[1 - Story.Index()];
-        Companion->SetWorldLocation(FVector(Other.X, Other.Y, 0));
+        const FVector Lead = Player->GetActorLocation();
+        const FVector Saved(Other.X, Other.Y, 0);
+        // Restore the helper beside the incoming playable sibling before the
+        // first presented frame, including older saves with coincident feet.
+        Companion->SetWorldLocation(CompanionBerth(Lead, Saved));
         Driver->SetViewTarget(Place.AtDock && Dock.IsValid() && Dock->HasShoreCrew()
             ? static_cast<AActor*>(Dock.Get()) : static_cast<AActor*>(Player.Get()));
         return;
@@ -164,12 +255,13 @@ void ACoastRoleSession::ShowChapter(bool TravelToEntrance)
     if (!IsChoosing() && Quay)
     {
         const FVector Chart = Recorder->GetComponentLocation()+FVector(0,0,73);
-        Eye = Chart+FVector(-45,-55,44);
-        Aim = Chart;
-        Fov = 47.f;
+        // Stand on the pier, lean over the lectern and look across the microphones to the chart.
+        Eye = Chart+FVector(6,-59,39);
+        Aim = Chart+FVector(2,0,1);
+        Fov = 54.f;
         if (Story.Step()==1) { Eye=FVector(400,-402,138); Aim=FVector(526,-246,45); }
         if (Story.Step()==2) { Eye=FVector(436,-434,143); Aim=FVector(660,565,-20); }
-        if (Story.Step()==3) { Eye=Chart+FVector(-39,-48,41); Aim=Chart-FVector(6,0,0); }
+        if (Story.Step()==3) { Eye=Chart+FVector(-9,-56,40); Aim=Chart-FVector(2,0,0); }
     }
     else if (!IsChoosing())
     {
@@ -192,9 +284,16 @@ void ACoastRoleSession::ShowChapter(bool TravelToEntrance)
 
 void ACoastRoleSession::Handover()
 {
-    if (HandoffLeft>0.f || DuringCut() || (Signal.IsValid() && Signal->IsChangingShape())) return;
+    if (InPortrait() || HandoffLeft>0.f || DuringCut() || (Signal.IsValid() && Signal->IsChangingShape())) return;
+    if (Dock.IsValid() && Dock->IsQuayChanging() && Story.CanHandOver(AtMission(),EarnedFive()))
+    {
+        bHandoverAfterQuay=true;
+        return;
+    }
+    HandoffStarted = FPlatformTime::Seconds();
     RememberPlace();
     if (!Story.HandOver(AtMission(), EarnedFive())) return;
+    if (Dock.IsValid()) Dock->SuspendQuay();
     const bool First = !Story.Bridged;
     Story.Bridged = true;
     SaveProgress();
@@ -205,35 +304,41 @@ void ACoastRoleSession::Handover()
         Lens->SetFieldOfView(37.f);
         Driver->SetViewTarget(this);
         PlayHarbourSound(false);
-        HandoffLeft = .42f;
+        HandoffLeft = LanternBridgeSeconds;
         if (Driver->PlayerCameraManager)
             Driver->PlayerCameraManager->StartCameraFade(.3f,0.f,.12f,FLinearColor::Black);
     }
     else FinishHandover();
 }
 
-void ACoastRoleSession::FinishHandover()
+void ACoastRoleSession::FinishHandover(bool SkipPortrait)
 {
     HandoffLeft = 0.f;
     ShowChapter(true);
-    Response = FText::Format(LOCTEXT("TakingLead", "{0}: My turn. I'll take it from here."), SiblingName(Story.Lead));
+    Response = FText::Format(LOCTEXT("TakingLead", "{0}: My turn. I'll take it from here."), RoleDisplayName(Story.Lead));
     SpeechLeft = HasMetSibling() ? 4.f : 0.f;
+    if (!SkipPortrait) BeginPortrait(Story.Lead, false, HandoffStarted + RadioInsertSeconds);
 }
 
 void ACoastRoleSession::Ask()
 {
-    if (HandoffLeft>0.f || DuringCut() || !Story.Call()) return;
+    if (InPortrait() || HandoffLeft>0.f || DuringCut() || !Story.Call()) return;
+    const double ReturnBy = FPlatformTime::Seconds() + RadioInsertSeconds;
     SaveProgress();
     if (!HasMetSibling())
     {
-        Response = Story.Lead == ECoastSibling::Explorer
-            ? LOCTEXT("NavigatorAnswers", "Navigator: The one with three brass bands. I can see it from the quay!")
-            : LOCTEXT("ExplorerAnswers", "Explorer: I see it! Look for the two little windows in my paper ferry.");
+        Response = FText::Format(Story.Lead == ECoastSibling::Explorer
+            ? LOCTEXT("NavigatorAnswersNamed", "{0}: The one with three brass bands. I can see it from the quay!")
+            : LOCTEXT("ExplorerAnswersNamed", "{0}: I see it! Look for the two little windows in my paper ferry."),
+            RoleDisplayName(Story.Partner()));
         SpeechLeft = 12.f;
-        return;
     }
-    Response = FText::Format(LOCTEXT("RadioHint", "{0}: {1}"), SiblingName(Story.Partner()), Hint());
-    SpeechLeft = 8.f;
+    else
+    {
+        Response = FText::Format(LOCTEXT("RadioHint", "{0}: {1}"), RoleDisplayName(Story.Partner()), Hint());
+        SpeechLeft = 8.f;
+    }
+    BeginPortrait(Story.Partner(), false, ReturnBy);
 }
 
 FText ACoastRoleSession::Hint() const
@@ -303,12 +408,18 @@ void ACoastRoleSession::Tick(float Seconds)
         InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ACoastRoleSession::Handover);
         InputComponent->BindKey(EKeys::C, IE_Pressed, this, &ACoastRoleSession::Stay);
         InputComponent->BindKey(EKeys::P, IE_Pressed, this, &ACoastRoleSession::Revisit);
+        BindPortraitReview();
         ShowChapter(HasMetSibling());
         AddControls();
     }
+    if (bHandoverAfterQuay && (!Dock.IsValid() || !Dock->IsQuayChanging()))
+    {
+        bHandoverAfterQuay=false;
+        Handover();
+    }
     if (HandoffLeft > 0.f)
     {
-        HandoffLeft -= Seconds;
+        HandoffLeft = FMath::Max(0., HandoffStarted + LanternBridgeSeconds - FPlatformTime::Seconds());
         if (HandoffLeft <= 0.f) FinishHandover();
         else return;
     }
@@ -322,6 +433,11 @@ void ACoastRoleSession::Tick(float Seconds)
     const float Fold = FMath::SmoothStep(0.f, 1.f, PaperOpen) * 60.f;
     for (int32 I = 0; I < Flaps.Num(); ++I)
         Flaps[I]->SetRelativeRotation(FRotator(0, 0, I == 0 ? -Fold : Fold));
+    if (InPortrait())
+    {
+        UpdatePortrait();
+        if (InPortrait()) return;
+    }
     SpeechLeft = FMath::Max(0.f, SpeechLeft - Seconds);
     if (!HasMetSibling() || !Player.IsValid()) return;
     if (!bKnewFive && EarnedFive())
@@ -331,11 +447,10 @@ void ACoastRoleSession::Tick(float Seconds)
         SpeechLeft = 9.f;
     }
     const FVector Old = Companion->GetComponentLocation();
-const FVector Pos = Player->GetActorLocation();
-    const FVector Dest(FMath::Clamp(Pos.X + 115., -230., 230.), FMath::Clamp(Pos.Y + 145., -2520., -520.), 0);
-    const FVector Next = FMath::VInterpConstantTo(Old, Dest, Seconds, 170.f);
+    const FVector Next = CompanionStep(Player->GetActorLocation(), Old, Seconds);
     Companion->SetWorldLocation(Next);
-    Companion->MoveBy(FVector2D(Next.X - Old.X, Next.Y - Old.Y));
+    const FVector2D Step(Next.X - Old.X, Next.Y - Old.Y);
+    if (Step.SizeSquared() <= FMath::Square(170. * Seconds + .01)) Companion->MoveBy(Step);
     SincePositionSave += Seconds;
     if (SincePositionSave >= 3.f) { SincePositionSave = 0.f; Suspend(); }
 }
@@ -352,7 +467,7 @@ void ACoastRoleSession::EndPlay(const EEndPlayReason::Type Reason)
 
 void ACoastRoleSession::Stay()
 {
-    if (!Story.Offered) return;
+    if (InPortrait() || !Story.Offered) return;
     Story.Offered = false;
     SpeechLeft = 0.f;
     SaveProgress();
@@ -360,7 +475,7 @@ void ACoastRoleSession::Stay()
 
 void ACoastRoleSession::Revisit()
 {
-    if (DuringCut() || (Signal.IsValid() && Signal->IsChangingShape())) return;
+    if (InPortrait() || DuringCut() || (Signal.IsValid() && Signal->IsChangingShape())) return;
     RememberPlace();
     if (!Story.RevisitProject()) return;
     ShowChapter(false);
@@ -369,12 +484,12 @@ void ACoastRoleSession::Revisit()
 
 void ACoastRoleSession::RememberPlace()
 {
-    if (HandoffLeft > 0.f || !HasMetSibling() || !Player.IsValid() || !Driver.IsValid()) return;
+    if (InPortrait() || HandoffLeft > 0.f || !HasMetSibling() || !Player.IsValid() || !Driver.IsValid()) return;
     const FVector Feet = Player->GetActorLocation();
     const FVector Other = Companion->GetComponentLocation();
     const bool InDock = Dock.IsValid() && Driver->GetViewTarget() == Dock.Get();
     Story.Places[Story.Index()] = {FMath::RoundToInt(Feet.X), FMath::RoundToInt(Feet.Y), InDock};
-    Story.Places[1 - Story.Index()] = {FMath::RoundToInt(Other.X), FMath::RoundToInt(Other.Y), InDock};
+    Story.Places[1 - Story.Index()] = {FMath::RoundToInt(Other.X), FMath::Clamp(FMath::RoundToInt(Other.Y), -2520, -520), InDock};
 }
 
 void ACoastRoleSession::Suspend()

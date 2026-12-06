@@ -38,7 +38,7 @@ bool FCoastAlbumPortraitTest::RunTest(const FString& Parameters)
             TestEqual(Label + TEXT(" texture width"), Texture->GetSizeX(), Layout::AtlasSize);
             TestEqual(Label + TEXT(" texture height"), Texture->GetSizeY(), Layout::AtlasSize);
         }
-        const auto& UV = Brush->GetUVRegion();
+        const FBox2f UV = Brush->GetUVRegion();
         const float Scale = 1.0f / Layout::AtlasSize;
         const bool CorrectRegion = UV.bIsValid &&
             FMath::Abs(UV.Min.X - Region.X * Scale) < KINDA_SMALL_NUMBER &&

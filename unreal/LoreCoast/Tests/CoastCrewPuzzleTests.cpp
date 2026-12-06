@@ -1,4 +1,5 @@
 #include "../Source/LoreCoast/CoastCrewPuzzle.h"
+#include "../Source/LoreCoast/CoastFiveGreeting.h"
 #include <cassert>
 #include <set>
 
@@ -35,6 +36,12 @@ static void Explore(FPuzzle Puzzle, std::set<FPuzzle::FRecord>& Seen)
 
 int main()
 {
+    using FGreeting = FCoastFiveGreeting;
+    assert(FGreeting::At(0.f).Roll == 0.f && FGreeting::At(0.f).Turn == 0.f);
+    assert(FGreeting::At(.16f).Roll > 0.f && FGreeting::At(.16f).Turn < 0.f);
+    assert(FGreeting::At(.42f).Roll == -12.f && FGreeting::At(.60f).Turn == 8.f);
+    assert(FGreeting::At(.90f).Roll > 0.f);
+    assert(FGreeting::At(FGreeting::End).Roll == 0.f && FGreeting::At(FGreeting::End + 1.f).Turn == 0.f);
     FPuzzle Locked;
     assert(!Locked.Board(0) && !Locked.SplitThree() && !Locked.MixTwos() && !Locked.WelcomeFive());
     std::set<FPuzzle::FRecord> Seen;

@@ -49,37 +49,52 @@ def keep_authored_geometry(mesh):
         editor.set_nanite_settings(mesh, settings, True)
 
 
-def import_surface(material, surface_name, uv=None):
-    library = unreal.MaterialEditingLibrary
-    props = unreal.MaterialProperty
-    samp = unreal.MaterialSamplerType
+def prepare_surface(surface_name):
     comp = unreal.TextureCompressionSettings
     maps = (
-        ("BaseColor", True, comp.TC_DEFAULT, samp.SAMPLERTYPE_COLOR, (("RGB", props.MP_BASE_COLOR),)),
-        ("Normal", False, comp.TC_NORMALMAP, samp.SAMPLERTYPE_NORMAL, (("RGB", props.MP_NORMAL),)),
-        ("ORM", False, comp.TC_MASKS, samp.SAMPLERTYPE_MASKS,
-         (("R", props.MP_AMBIENT_OCCLUSION), ("G", props.MP_ROUGHNESS), ("B", props.MP_METALLIC))),
+        ("BaseColor", True, comp.TC_DEFAULT),
+        ("Normal", False, comp.TC_NORMALMAP),
+        ("ORM", False, comp.TC_MASKS),
     )
     source = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())) / "SourceArt" / "Surfaces" / surface_name
     manifest = json.loads((source.parent / "sources.json").read_text(encoding="utf-8"))
     destination = f"/Game/Coast/Materials/Scans/{surface_name}"
-    samples = {}
-    for row, (name, srgb, compression, sampler, outputs) in enumerate(maps):
+    textures = {}
+    for name, srgb, compression in maps:
         filename = source / f"{name}.jpg"
         asset_path = f"{destination}/{name}"
         texture = import_source_asset(filename, destination, unreal.Texture2D,
                                       manifest[surface_name]["maps"][name]["sha256"])
-        texture.set_editor_property("compression_settings", compression)
-        texture.set_editor_property("srgb", srgb)
-        if name == "Normal":
-            # The source normals already use Unreal's DirectX convention.
-            texture.set_editor_property("flip_green_channel", False)
+        settings = {"compression_settings": compression, "srgb": srgb}
+        if name == "Normal":  # Source normals already use Unreal's DirectX convention.
+            settings["flip_green_channel"] = False
+        for key, value in settings.items():
+            if texture.get_editor_property(key) != value:
+                texture.set_editor_property(key, value)
         if not unreal.EditorAssetLibrary.save_loaded_asset(texture, only_if_is_dirty=False):
             raise RuntimeError(f"Could not save {asset_path}")
+        textures[name] = texture
+    return textures
+
+
+def connect_surface(material, textures, uv):
+    library = unreal.MaterialEditingLibrary
+    props = unreal.MaterialProperty
+    samp = unreal.MaterialSamplerType
+    outputs_by_map = (
+        ("BaseColor", samp.SAMPLERTYPE_COLOR, (("RGB", props.MP_BASE_COLOR),)),
+        ("Normal", samp.SAMPLERTYPE_NORMAL, (("RGB", props.MP_NORMAL),)),
+        ("ORM", samp.SAMPLERTYPE_MASKS,
+         (("R", props.MP_AMBIENT_OCCLUSION), ("G", props.MP_ROUGHNESS), ("B", props.MP_METALLIC))),
+    )
+    samples = {}
+    for row, (name, sampler, outputs) in enumerate(outputs_by_map):
+        texture = textures[name]
+        asset_path = texture.get_path_name()
         sample = library.create_material_expression(material, unreal.MaterialExpressionTextureSample, -380, row * 240)
         sample.set_editor_property("texture", texture)
         sample.set_editor_property("sampler_type", sampler)
-        if uv is not None and not library.connect_material_expressions(uv, "", sample, "UVs"):
+        if not library.connect_material_expressions(uv, "", sample, "UVs"):
             raise RuntimeError(f"Could not connect UVs for {asset_path}")
         samples[name] = sample
         for channel, prop in outputs:
