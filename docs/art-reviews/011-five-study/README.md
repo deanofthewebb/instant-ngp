@@ -1,6 +1,6 @@
 # Five · The high five
 
-**Studio study 01 · awaiting owner review.** Five meets the viewer’s eye and offers an open palm. All five fingers separate against the background. The five cyan cells remain individually countable down to the feet. The dock currently celebrates earning Five with its five berth lights and numeral. This sculpt is a candidate for the later character performance.
+**Studio study 01 · awaiting owner review.** Five meets the viewer’s eye and offers an open palm. All five fingers separate against the background. The five cyan cells remain individually countable down to the feet. The dock greeting now uses this sculpt in the playable review path. The images below are the Blender studio renders.
 
 ![Close view of Five offering a padded blue glove, with a pale star on the palm](five-high-five.jpg)
 
@@ -18,7 +18,19 @@ The frontal pose reads most clearly. The three-quarter view brings out the padde
 
 ## Export and checks
 
-The Blender authoring script constructs the geometry in metres. Five separate 80 cm cyan cells form a four-metre stack above the two feet. The soles are within 2 mm of the floor. The exported figure spans 2.180 m across the raised hand, 0.916 m in depth and 4.942 m to the top of the numeral. It contains one static mesh with 20,022 triangles, ten opaque material slots and zero textures. The authoring pass verifies the five cell positions. The fresh import checks the five cyan height bands, sole and figure height. The study contains a held pose. Rigging, dock integration and iPad rendering remain open. [Authoring source](../../../unreal/LoreCoast/SourceArt/Characters/build_five.py) · [Reviewed GLB](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastFive_Study01.glb)
+The Blender authoring script constructs the geometry in metres. Five separate 80 cm cyan cells form a four-metre stack above the two feet. The soles are within 2 mm of the floor. The exported figure spans 2.180 m across the raised hand, 0.916 m in depth and 4.942 m to the top of the numeral. It contains one static mesh with 20,022 triangles, ten opaque material slots and zero textures. The authoring pass verifies the five cell positions. The fresh import checks the five cyan height bands, sole and figure height. The study contains a held pose. Finger articulation, contact performance and iPad rendering remain open. [Authoring source](../../../unreal/LoreCoast/SourceArt/Characters/build_five.py) · [Reviewed GLB](../../../unreal/LoreCoast/SourceArt/Characters/SM_CoastFive_Study01.glb)
+
+The dock preserves its five passenger IDs. After the last berth is filled and the player chooses **Welcome Five**, each cyan cell rises to its own tier and the five move together. The character stands on the central brass berth marker with one sculpted numberling above the head. The geometry check reconstructs the original 20,022 triangles with their source normals and materials from five instances of the base cell, the stationary features and the raised glove. The recorded dock image shows the original held pose.
+
+The revised runtime gives the wrist 0.16 seconds of anticipation, presents the palm star from 0.42 to 0.61 seconds and settles at 1.22 seconds. The gesture invites a high five. It plays once after **Welcome Five** stacks the cells. The isolated Mac review frames are `08-welcome-five` for the offered hand and `09-reopened-five` for the original pose after reopening the saved dock. A new live capture is needed to judge the motion and fingertip separation at device size.
+
+![Five on the dock in the standalone Mac game](five-on-the-dock.jpg)
+
+In the Mac game at 03:27 UTC, the original five cells rose into the same five tiers. The open fingers hold their silhouette against the harbor, but the pale star loses contrast inside the dark glove. The dark feet and gray berth discs also merge. The next matched capture tests a hooded dock lamp, brass discs and a moving wrist against this frame.
+
+![Five turns the palm toward the player](dock-open-palm.jpg)
+
+The next Mac run at 03:38 UTC caught the hand at the offered pose. The cuff stayed fixed while the glove turned more than nine degrees and returned to its authored rest pose on reload. The warm work light separates the palm star and fingertips. Five's feet also separate from the five brass berth discs. The fingers move together. Contact with the player and independent finger pressure remain future performance work. [Five at the workshop](../012-five-at-the-quay/README.md)
 
 A second independent export reproduced the same GLB byte for byte. The studio renders use Blender 5.2.1 LTS and Cycles. The script clears the authoring scene, imports the exported file, and adds the studio sweep, lights and cameras. The three full-figure views use the same lens and image scale. The high-five detail uses its own closer camera.
 

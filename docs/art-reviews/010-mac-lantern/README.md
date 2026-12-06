@@ -27,3 +27,26 @@ The [full sequence](revised-sequence) runs from the approach and concourse throu
 ![The same three units clear the signal as One and Two on separate marked stations](revised-030701-one-and-two-on-stations.jpg)
 
 **Frame 08 · Both stations.** The camera stays put through the split. One stands over a single dot and Two over a pair. Their separation, the tilted green signal and the live Join and Split controls make the result and the next choice readable in one view. The lit lamp loses its rim in a white disc, and Two’s numeral overlaps the clock tower. Resolve those silhouettes before judging the final scene lighting. These frames cover the shore signal. Five’s boarding workshop and physical iPad playback need their own review.
+
+## Ferry horn timing in the two manual films
+
+The game calls the wheelhouse horn 0.34 seconds into the waterline shot, while the boarding lamp is coming on. Each original master WAV captured 1.771 seconds around that sound because the mixer suspended during silence. For these two exports, the encoder preserved the recorded waveform and restored the surrounding silence. It copied every original picture packet with its original timestamps.
+
+| Manual film | First waterline source frame | Cut in the edited picture | Audible horn in the MP4 | Picture / sound duration |
+| --- | --- | --- | --- | --- |
+| [First, 720 × 540](lantern-first-play.mp4) | 216 at 14.138974 s | 14.152174 s | 14.492167 s | 21.065217 / 21.065000 s |
+| [Revised, 1280 × 960](lantern-revised-play.mp4) | 269 at 16.416260 s | 16.416000 s | 16.756021 s | 23.952000 / 23.952000 s |
+
+The preceding source frame shows One and the shore lamp in each take. The next shows the moored ferry. Matching that transition in the existing 21-second edit accounts for its crop and frame timing. The horn first crosses −60 dBFS at 0.141833 seconds in both source WAVs. Decoding the final AAC tracks gives the onset times above. Source picture packet hashes and all 315 and 393 packet timestamps matched across the repair.
+
+To reproduce with the local take and its existing film, run `python3 Tools/encode-play-recording.py TAKE --repair-picture FILM --horn-at CUE --output NEW.mp4` from the Unreal project. Use 14.492174 for the first film and 16.756000 for the revised film. New recordings ask the master mixer to stay awake through silence and log the horn cue on the frame clock.
+
+## Three at the lever and the signal after the split
+
+![Three turns both pupils toward the hand pulling the lever](three-finds-the-grip.jpg)
+
+At the same camera position, Three now glances across to the lever hand. The clock tower leaves clear sky around all three crown points. Her elbow and the line of her gaze both lead to the handle. The smile stays fixed through contact. Watch the held expression in the next movement review.
+
+![One and Two occupy their own pads with the lamp lit above them](signal-lens-after-split.jpg)
+
+The new bronze housing gives the lit lens a visible edge. Two’s numeral has cleared the tower. The rim still reads bright yellow when lit, and the low horizon has little cloud detail. Both images come from the same 1280 × 960 Metal SM6 standalone run at 03:27 UTC.
