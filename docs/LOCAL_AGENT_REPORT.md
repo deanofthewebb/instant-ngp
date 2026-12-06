@@ -1,14 +1,14 @@
 # Local deployment report for Lore Coast
 
-Verified on December 5, 2026, on the Mac. The local tests below used game revision `d94f7c5` on `feature/lore-coast-ipad`.
+Verified on December 5, 2026, on the Mac. The active local checkout tracks `origin/feature/lore-coast-ipad`. The historical Godot device and UI checks used revision `d94f7c5`.
 
 ## Unreal redesign follow-up · December 5
 
 The owner rejected the Godot world treatment and requested Unreal gameplay renders for a modern iPad. The [Unreal project](../unreal/LoreCoast/LoreCoast.uproject) and [environment concept review](art-reviews/004-ferry-terminal/README.md) are on the feature branch. The earlier Godot checks below are historical.
 
-Epic Games Launcher was present and opened to its sign-in screen. The installed-engine manifest was empty. Xcode's Metal compiler component was missing initially. Local installed Metal Toolchain 17F109 with Xcode and verified it by compiling an iOS Metal shader and linking a metallib. The standalone C++ arithmetic test passed. The Unreal Editor build, imported materials, recorded gameplay, and iPad frame times still require verification. The first device pass needs the specific iPad model and OS.
+The Mac now has Epic's Unreal Engine 5.8.4 and Xcode Metal Toolchain 17F109. The native arm64 LoreCoastEditor development target compiled and linked with the macOS 26.5 SDK at revision `8504f83`. Xcode also compiled an iOS Metal shader and linked its metallib. The first milestone for video and performance is the Mac standalone Metal game. The owner selected Mac testing for now. Physical iPad timings and touch validation remain open.
 
-Epic sign-in succeeded. The launcher now offers Mac **5.8.4** and is open at install options. Epic's build manifest lists 43.721 GB for the core editor and 4.203 GB more for the iOS platform. The volume had approximately 32 GB free at the local check. The installation needs a larger destination or additional free space for both the engine and build products.
+The installed Mac core is 40.7 GiB. Epic lists another 4.203 GB for its iOS platform support. The current Mac pass covers the lantern and five-berth dock, the cut back to the boat, and the save/restore path. The original Two and Three studio meshes have been selected for performance review. [Storyboards](story/the-ferry-wave.md) · [Two](art-reviews/008-two-study/README.md) · [Three](art-reviews/009-three-study/README.md)
 
 The [Unreal play instructions](../unreal/LoreCoast/README.md) cover the passenger hall, player-operated lantern, gameplay capture and iPad packaging. At `86d1514`, Apple Clang with AddressSanitizer and UndefinedBehaviorSanitizer passed both adjacent pairs, both split directions and both station orders. [One's studio study](art-reviews/005-one-study/README.md) and the [revised smile](art-reviews/005-one-study/smile-revision.md) remain open for owner review.
 
