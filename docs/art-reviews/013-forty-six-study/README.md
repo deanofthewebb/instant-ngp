@@ -18,7 +18,7 @@ The measured bounds cover the eye and mouth mesh projections. Both full figures 
 
 Both full figures use the same 0.34-unit eye radius, ±0.54-unit eye offsets and 0.40-unit mouth half-width. The improvement comes from the compact formation's lower height, not enlarged eyes. The numeral and limb positions adapt to the new body width. The face crosses the boundary between the violet cap and the green row below; its light sclera and dark pupils remain readable against both colors.
 
-The current procedural interpretation uses 40 green units (`#65B742`) and six violet units (`#8651AB`). This palette is preserved for comparison. Forty-Six has an individual reference in the [source ledger](../../research/numberblocks-cast-1-100.md), but this compact formation and its facial treatment are authored study choices. They are not newly verified canonical features. See the [cast reference limits](../../cast/REFERENCES.md) and [cast art notes](../../cast/ART.md).
+The current procedural interpretation uses 40 green units (`#65B742`) and six violet units (`#8651AB`). This palette is preserved for comparison. Forty-Six has an individual reference in the [source ledger at the inspected feature revision](https://github.com/deanofthewebb/instant-ngp/blob/3cd59f2c3081f55d683bb425ab02cc6b9ef15544/docs/research/numberblocks-cast-1-100.md), but this compact formation and its facial treatment are authored study choices. They are not newly verified canonical features. See the [cast reference limits](../../cast/REFERENCES.md) and [cast art notes](../../cast/ART.md).
 
 ## Count evidence
 
