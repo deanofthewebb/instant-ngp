@@ -1,0 +1,502 @@
+[
+  {
+    "number": 1,
+    "role": "Main",
+    "title": "Two Little Windows",
+    "chapter": "1 · Shore Lantern and Reunion",
+    "action": "Begin as Explorer turning the paper ferry toward the light, or Navigator aiming the recorder toward the quay. Accept or defer the sibling call. Follow One to the shore lantern and choose which two of the three waiting Ones join; the third stays visible.",
+    "payoff": "Keep both siblings' starting places and personal projects. Record the shared lantern clue and the first voluntary handoff without completing the other opening for the player.",
+    "left": 1,
+    "right": 1
+  },
+  {
+    "number": 2,
+    "role": "Main",
+    "title": "I'll Take This Side",
+    "chapter": "1 · Shore Lantern and Reunion",
+    "action": "Join the chosen two Ones into Two, split them again, and try the other pairing while the spare One waits. Let Two show the low two-mark station; joining with the remaining One still makes Three from the same three cells.",
+    "payoff": "Save the chosen grouping and the two-mark station discovery. Two becomes returning crew when the shared lantern encounter is completed, not a source of extra cells inside it.",
+    "left": 1,
+    "right": 1
+  },
+  {
+    "number": 3,
+    "role": "Main",
+    "title": "Can You See My Light?",
+    "chapter": "1 · Shore Lantern and Reunion",
+    "action": "Join Two and One into Three, reach the lantern handle, then split back into Two and One. Place both groups on their matching lower stations in either order. Watch or skip the ferry reply while the paper windows glow and Navigator records the missing horn note.",
+    "payoff": "Persist the lit shore signal, first keepsake, and access to One, Two and Three. Both sibling projects receive their own response, including when the cut-in is skipped or muted.",
+    "left": 2,
+    "right": 1
+  },
+  {
+    "number": 4,
+    "role": "Side",
+    "title": "Room Another Way",
+    "chapter": "1 · Shore Lantern and Reunion",
+    "action": "At the five-berth dock, split Three into Two and One beside the original Two. Join the two Twos into Four, then board Four and the waiting One in either order. Start again returns those same five cells for the Two-plus-Three route.",
+    "payoff": "Keep a second-solution entry on the dock board and Four's regrouping practice. This shares the five-berth completion record; it cannot award a second Five or replace the direct route.",
+    "left": 2,
+    "right": 2
+  },
+  {
+    "number": 5,
+    "role": "Main",
+    "title": "Welcome Five",
+    "chapter": "1 · Shore Lantern and Reunion",
+    "action": "Fill the five berths with Two and Three or the alternative Four and One, then choose Welcome Five. Let the siblings reunite and choose who leads next. Invite Five back to carry the paper ferry safely and to try the sound-postcard table on later outings.",
+    "payoff": "Unlock Five as returning crew, free sibling switching, and both continuing personal projects. Save each sibling's position and camera; welcoming Five does not teleport either child or duplicate the encounter cells.",
+    "left": 2,
+    "right": 3
+  },
+  {
+    "number": 6,
+    "role": "Main",
+    "title": "A Seat for a Paper Ferry",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Collect C, A and B at the shelters and form CAB. Beside the cab, join returning Five and One into Six to raise the paper-case lid, then split so Five steadies its five-pad tray while One clips the catch. The player boards and drives A's cab to the map room.",
+    "payoff": "Keep the padded paper-ferry case, the CAB route and the optional lookout stop. C, A and B remain distinct letter friends and contribute no Numberblocks cells.",
+    "left": 5,
+    "right": 1
+  },
+  {
+    "number": 7,
+    "role": "Main",
+    "title": "Five Positions for a Shadow",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "After Three or Two and One latch the map-room shutter, split Seven into returning Five and Two. Five holds the five-stop screen rail while Two steadies its paired feet. As Explorer, slide the paper ferry through the real beam and compare five shadow sizes; rejoin Seven to reset the rig.",
+    "payoff": "Save Explorer's chosen shadow outline and unlock the adjustable paper theatre. Preserve the original shutter solution and Salcedo's blue numeral 1 as the zero-cell scanner guide.",
+    "left": 5,
+    "right": 2
+  },
+  {
+    "number": 8,
+    "role": "Side",
+    "title": "A Shade for the Small Screen",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Split Eight into two Fours and place them at opposite canopy rollers. Pull either roller by hand, watching the projected boat lose or regain contrast, until both cloth edges shade the screen without hiding the harbor. Rejoin Eight before trying a different canopy width.",
+    "payoff": "The chosen canopy width remains in the courtyard. Explorer can revisit the readable outdoor shadow screen in daylight, with an optional Eight-led roller practice.",
+    "left": 4,
+    "right": 4
+  },
+  {
+    "number": 9,
+    "role": "Main",
+    "title": "The Knock Between the Notes",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Bring Nine to the listening bench and split into returning Five and Four. Five enables a five-slot phrase tray while Four holds a four-beat pulse wheel. As Navigator, place the rope knock, water slap and saved ferry reply in the slots, leaving intentional silences; join Nine to hear the whole phrase.",
+    "payoff": "Save Navigator's first editable harbor phrase and its visual pulse strip. Five remains a collaborator in the sound postcard as well as Explorer's paper theatre.",
+    "left": 5,
+    "right": 4
+  },
+  {
+    "number": 10,
+    "role": "Main",
+    "title": "Two Verses Across the Quay",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Split Ten into two distinct Fives at the paired listening windows. From either sibling, arrange one five-slot verse, call the other sibling, and choose whether to take over for the reply. Rejoin Ten to play both verses beside Explorer's saved shadow without overwriting either project.",
+    "payoff": "The map room gains a permanent duet corner and both editable verses. A harbor-worker invitation opens the working-quay outings; deferred sibling contributions remain available.",
+    "left": 5,
+    "right": 5
+  },
+  {
+    "number": 11,
+    "role": "Side",
+    "title": "The Extra Window",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "At the paper press, separate Eleven into Ten and One. Ten advances the ten-window stencil while One holds an eleventh blank. Explorer chooses where that extra window belongs, then joins Eleven and rolls a test print beneath the lamp to inspect the new silhouette.",
+    "payoff": "Keep the eleven-window stencil and the player's chosen extra-window position as an optional paper-theatre prop, without changing the original two-window boat.",
+    "left": 10,
+    "right": 1
+  },
+  {
+    "number": 12,
+    "role": "Main",
+    "title": "Two Crates, One Crane",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Split Twelve into two Sixes beside the parked hand-crane. Seat each group on a six-mark balance platform, then turn the handwheel to carry two empty display crates across the dry loading bay. Release and regroup before testing whether an uneven placement tilts the visible balance.",
+    "payoff": "The crates become the siblings' portable exhibit cases. The loading-bay shortcut stays open, and Twelve offers repeatable balance experiments without a timer.",
+    "left": 6,
+    "right": 6
+  },
+  {
+    "number": 13,
+    "role": "Side",
+    "title": "A Page for an Odd Arrival",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Separate Thirteen into Ten and Three at the guest-book desk. Ten holds a ten-pocket leaf and Three unfolds a three-pocket flap. Drag thirteen illustrated visitor cards into the visible pockets, choose the flap's side, then join Thirteen to close and reopen the complete page.",
+    "payoff": "The guest book retains the thirteen-card arrangement and becomes a persistent record of later visitors rather than a one-use answer screen.",
+    "left": 10,
+    "right": 3
+  },
+  {
+    "number": 14,
+    "role": "Side",
+    "title": "Seven Colors, Two Sails",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Split Fourteen into two Sevens at the model-ferry workshop. Turn each seven-panel sail to catch the same lamp from a different angle, then swap their color order and compare the reflections. Rejoin Fourteen before selecting the pair to hang above the paper-theatre entrance.",
+    "payoff": "Keep a player-authored pair of colored sails and the two independent patterns. They remain visible when either sibling returns to the map room.",
+    "left": 7,
+    "right": 7
+  },
+  {
+    "number": 15,
+    "role": "Main",
+    "title": "The Portable Harbor",
+    "chapter": "2 · Map Room and Sound Postcard",
+    "action": "Split Fifteen into Ten and returning Five. Ten holds the ten-panel travel screen while Five checks the five-slot sound tray. Explorer folds the screen into its case; Navigator chooses which saved phrase travels with it. Join Fifteen to confirm the complete exhibit before taking the quay cart.",
+    "payoff": "Unlock the portable shadow-and-sound exhibit and the quay cart route. Both projects travel together while retaining separate edit histories and their original workshop versions.",
+    "left": 10,
+    "right": 5
+  },
+  {
+    "number": 16,
+    "role": "Side",
+    "title": "Water for Both Beds",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Split Sixteen into two Eights at the garden sluice. Turn two handwheels so eight visible channels feed each dry planter bed, then pause either flow to compare the water marks. Rejoin Sixteen and reopen the remembered setting without flooding the walking path.",
+    "payoff": "Both planted beds grow into a lasting shaded rest stop. The saved channel setting and visible water marks remain available for free experimentation.",
+    "left": 8,
+    "right": 8
+  },
+  {
+    "number": 17,
+    "role": "Side",
+    "title": "Flags Beyond the Ten",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Separate Seventeen into Ten and Seven on the sailmaker's cutting table. Lay out a ten-flag line and a seven-flag tail, choose where the tail attaches, and walk under the result to check the paper ferry's clearance. Join Seventeen before changing the complete strand's spacing.",
+    "payoff": "The personalized seventeen-flag strand stays across the market lane, and its color order becomes an optional border for Explorer's postcards.",
+    "left": 10,
+    "right": 7
+  },
+  {
+    "number": 18,
+    "role": "Main",
+    "title": "The Bridge Opens Both Ways",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Split Eighteen into two Nines at the dry demonstration lock. Each Nine holds a nine-mark winch while the player lowers one bridge leaf, walks around the accessible bank path, and lowers the other. Rejoin Eighteen to raise and lower the whole bridge again.",
+    "payoff": "A permanent pedestrian connection opens between the market and garden. The lock display retains its reversible two-leaf demonstration and never strands a sibling.",
+    "left": 9,
+    "right": 9
+  },
+  {
+    "number": 19,
+    "role": "Side",
+    "title": "A Place for the Last Planter",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Split Nineteen into Ten and Nine at the community garden bench. Slide ten planter markers along the sunlit rail and nine into the shaded corner; rotate the plan until the final planter has light without narrowing the footpath. Rejoin Nineteen to view all nineteen positions together.",
+    "payoff": "The garden keeps the chosen planting plan, with a distinct sheltered nook and a sketchable nineteen-dot motif for the paper theatre.",
+    "left": 10,
+    "right": 9
+  },
+  {
+    "number": 20,
+    "role": "Main",
+    "title": "The Garden Has Two Voices",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Separate Twenty into two Tens at opposite ends of the garden sound path. Navigator records the wind leaves at one end and the water rill at the other; use the two ten-mark strips to align their repeating patterns, then join Twenty for a walk-through playback.",
+    "payoff": "The garden becomes a saved two-part listening trail. Its overlook opens the route to Twenty-One's survey walk and the inlet chart.",
+    "left": 10,
+    "right": 10
+  },
+  {
+    "number": 21,
+    "role": "Main",
+    "title": "One Step Past the Old Map",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Accompany Twenty-One along the garden overlook as either sibling. Split into Twenty and One: Twenty holds the old twenty-mark survey ribbon while One marks the new end beyond it. Trace the added bend on the chart, then rejoin Twenty-One and walk the measured route.",
+    "payoff": "Add the inlet path and its actual bend to the shared map. Explorer keeps a new paper-route fold; Navigator keeps the overlook's distinct wind recording.",
+    "left": 20,
+    "right": 1
+  },
+  {
+    "number": 22,
+    "role": "Side",
+    "title": "The View from Either End",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Split Twenty-Two into two Elevens at the lookout's paired sighting frames. Move each eleven-notch frame until the same ferry mast sits on its center mark, then switch viewpoints and compare the occluding palms. Join Twenty-Two to record the shared sight line.",
+    "payoff": "Two adjustable viewing frames remain on the overlook, and their aligned ferry sketch becomes a reusable map-room projection layer.",
+    "left": 11,
+    "right": 11
+  },
+  {
+    "number": 23,
+    "role": "Side",
+    "title": "The Corner That Wouldn't Queue",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Separate Twenty-Three into Twenty and Three beside the reading terrace. Arrange twenty seat tokens into four rows of five; turn the remaining three into a small conversation corner instead of forcing a full fifth row. Rejoin Twenty-Three and check every seat from the terrace entrance.",
+    "payoff": "The terrace keeps its twenty-seat gathering space and three-seat quiet corner. Both layouts remain editable, with no empty seat presented as a mistake.",
+    "left": 20,
+    "right": 3
+  },
+  {
+    "number": 24,
+    "role": "Main",
+    "title": "A Different Shape Through the Door",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "Guide Twenty-Four's display trolley through two differently shaped workshop openings. Split into two Twelves to take the side passage, or rejoin and rearrange the same twenty-four cells between a three-by-eight and four-by-six footprint at the clear turning mat. Compare which outline fits each opening.",
+    "payoff": "Open the workshop-to-inlet delivery passage and keep the two footprint templates. The portable exhibit can now reach the coast without dismantling its paper props.",
+    "left": 12,
+    "right": 12
+  },
+  {
+    "number": 25,
+    "role": "Main",
+    "title": "The Square that Holds a Story",
+    "chapter": "3 · Working Harbor and Garden",
+    "action": "At the inlet chart table, split Twenty-Five into Twenty and returning Five. Lay twenty story tiles around five reserved windows, then rejoin Twenty-Five into a five-by-five reading frame. Explorer selects shadow details for the windows while Navigator attaches five saved sound cues.",
+    "payoff": "Save the first shared twenty-five-tile story panel and mount it beside the inlet path. Each sibling can later edit their contribution without erasing the other's.",
+    "left": 20,
+    "right": 5
+  },
+  {
+    "number": 26,
+    "role": "Side",
+    "title": "The Same Stencil, Two Surprises",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Twenty-Six into two Thirteens at the pattern shed. Place identical thirteen-hole stencils on separate pivots, rotate only one, and slide the paper ferry through the two beams to discover different silhouettes. Join Twenty-Six to return both stencils to a shared neutral pose.",
+    "payoff": "Keep the paired pivoting stencil rig and the chosen two-shadow composition as an optional scene in Explorer's theatre.",
+    "left": 13,
+    "right": 13
+  },
+  {
+    "number": 27,
+    "role": "Main",
+    "title": "A Chart with a Third Dimension",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Twenty-Seven into Eighteen and Nine, then separate Eighteen into two Nines. Slide the three visible nine-cell layers onto the inlet model, inspecting each layer before assembling the cube. Reverse the layers to reveal a low route hidden beneath the top view.",
+    "payoff": "The chart table gains an explorable three-layer model and the newly revealed lower path. Every layer can be pulled apart again; no unseen bonus cells fill the cube.",
+    "left": 18,
+    "right": 9
+  },
+  {
+    "number": 28,
+    "role": "Side",
+    "title": "The Fourth Strip",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Separate Twenty-Eight into Twenty-One and Seven at the sail-pattern loom. Twenty-One displays three seven-panel repeats; Seven supplies a fourth strip that the player reverses, shifts or matches. Rejoin Twenty-Eight and hang the full pattern where its reflection can be compared with the cloth.",
+    "payoff": "Keep the chosen twenty-eight-panel sail and an editable repeat rule. Its moving reflection becomes a quiet recording location for Navigator.",
+    "left": 21,
+    "right": 7
+  },
+  {
+    "number": 29,
+    "role": "Side",
+    "title": "A Picnic without a Spare Friend",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Twenty-Nine into Twenty and Nine at the sheltered picnic ledge. Place a twenty-position long-table plan and a nine-position round-table plan, then rotate the smaller table until everyone has a harbor view and the route stays clear. Rejoin Twenty-Nine to check the complete seating chart.",
+    "payoff": "The picnic ledge remains furnished with the chosen arrangement and a shared project display; the invitation includes every place rather than rewarding an unused remainder.",
+    "left": 20,
+    "right": 9
+  },
+  {
+    "number": 30,
+    "role": "Main",
+    "title": "The Little Harbor Big Top",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Thirty into two Fifteens to tension the two halves of a small outdoor canopy. Raise each half by its handwheel, inspect the joined roofline, then rejoin Thirty for a rehearsal beneath it. Place the portable paper screen and sound tray without blocking the inlet view.",
+    "payoff": "Open the permanent rehearsal pavilion and save its first exhibit layout. The pavilion offers a visible destination for the inlet signal and the later coast festival.",
+    "left": 15,
+    "right": 15
+  },
+  {
+    "number": 31,
+    "role": "Side",
+    "title": "The Mark beyond the Frame",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Separate Thirty-One into Thirty and One at the shoreline sketch rail. Thirty holds a thirty-mark panorama frame while One carries the final movable mark. Walk sideways until that last mark captures a previously hidden pier tip, then join Thirty-One to trace the complete outline.",
+    "payoff": "Add the hidden pier tip to the shared atlas and keep an adjustable thirty-one-mark panorama stencil for Explorer's long shadow scenes.",
+    "left": 30,
+    "right": 1
+  },
+  {
+    "number": 32,
+    "role": "Side",
+    "title": "Two Windows of Wind",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Thirty-Two into two Sixteens beside the pavilion's wind panels. Open sixteen slats on one side and sixteen on the other, then close selected pairs to compare visible air ribbons and the recorded tone. Rejoin Thirty-Two to restore the full thirty-two-slat opening.",
+    "payoff": "The pavilion keeps the player's ventilation pattern and Navigator's optional wind chord. Quiet and muted versions preserve the same visible slat choices.",
+    "left": 16,
+    "right": 16
+  },
+  {
+    "number": 33,
+    "role": "Side",
+    "title": "Three Teams, One Passing Lane",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Separate Thirty-Three into Twenty-Two and Eleven, then split Twenty-Two into two Elevens. Position the three teams at marked passing lanes and steer one ball through each lane in an order the player chooses. Rejoin Thirty-Three to reset the exhibition without a score deadline.",
+    "payoff": "A permanent three-lane ball-play corner opens beside the pavilion, and the chosen passing order becomes a replayable visual rhythm in the field guide.",
+    "left": 22,
+    "right": 11
+  },
+  {
+    "number": 34,
+    "role": "Main",
+    "title": "Hear the Inlet from Both Banks",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Split Thirty-Four into two Seventeens at the inlet's paired listening dishes. Use Navigator to aim one dish, call Explorer at the other bank, and choose whether to take over for its alignment. Match the two visible seventeen-mark traces, then join Thirty-Four to compare the recorded channels.",
+    "payoff": "Save a stereo inlet recording and two independently revisit-able listening viewpoints. The aligned traces reveal where the next signal should be tested.",
+    "left": 17,
+    "right": 17
+  },
+  {
+    "number": 35,
+    "role": "Main",
+    "title": "The Inlet Has an Answer",
+    "chapter": "4 · Inlet Signal and Pattern Walk",
+    "action": "Bring the recorded traces to Salcedo's blue numeral 1, whose viewer identifies the matching instrument port. Split Thirty-Five into Thirty and returning Five to operate the thirty-mark signal strip and five reply lamps; choose the reply order, then rejoin and play it across the inlet.",
+    "payoff": "Persist the inlet reply and the route to Moon Deck. The scanner numeral remains a separate zero-cell character; Five carries the new cue back to both sibling projects.",
+    "left": 30,
+    "right": 5
+  },
+  {
+    "number": 36,
+    "role": "Main",
+    "title": "A Floor for the Evening Show",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Thirty-Six into two Eighteens to release the pavilion's paired floor latches. Rejoin into the six-by-six arrangement on the clear planning mat and rotate the floor plan until its screen, aisle and listening bench all fit. Lock the chosen plan only after walking its route.",
+    "payoff": "The pavilion becomes an accessible evening-show space with the saved thirty-six-position plan. The siblings can rehearse their projects there without rebuilding the room.",
+    "left": 18,
+    "right": 18
+  },
+  {
+    "number": 37,
+    "role": "Side",
+    "title": "Seven Replies to a Long Call",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Thirty-Seven into Thirty and Seven at the sound desk. Navigator places a thirty-beat harbor phrase on one visible strip and seven short bird responses on another, then drags the reply strip to choose when it answers. Rejoin Thirty-Seven to hear the whole arrangement.",
+    "payoff": "Keep the player's thirty-seven-event optional bird arrangement in the sound postcard, with an editable visual timing strip and a silent animation equivalent.",
+    "left": 30,
+    "right": 7
+  },
+  {
+    "number": 38,
+    "role": "Side",
+    "title": "The Reflection on the Other Wall",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Thirty-Eight into two Nineteens at the paper-theatre side walls. Position two nineteen-slot reflector panels so the folded ferry throws distinct port and starboard silhouettes. Swap the panels and move the paper prop to see which changes come from the fold rather than the mirror.",
+    "payoff": "The theatre keeps a pair of adjustable reflection wings and Explorer's chosen two-sided ferry scene. Rejoining Thirty-Eight restores the neutral panel positions.",
+    "left": 19,
+    "right": 19
+  },
+  {
+    "number": 39,
+    "role": "Side",
+    "title": "Nine Lights after the Last Page",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Thirty-Nine into Thirty and Nine at the evening-story reel. Explorer arranges thirty illuminated paper panels, then chooses how nine small harbor lights continue the silhouette beyond the final panel. Rejoin Thirty-Nine and walk the strip to check the ending from child height.",
+    "payoff": "Save a persistent thirty-nine-light story ending along the pavilion rail. The extra nine lights remain a deliberate ending rather than an unlabelled extension of the original fold.",
+    "left": 30,
+    "right": 9
+  },
+  {
+    "number": 40,
+    "role": "Main",
+    "title": "A Show You Can Enter from Either Side",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Forty into two Twenties at the pavilion entrances. From each sibling's saved position, rehearse a different twenty-cue opening and test the joining point from both doors. Rejoin Forty to play the complete sequence; choose which opening begins tonight without deleting the other.",
+    "payoff": "Keep two valid audience approaches and the combined forty-cue rehearsal. The festival notice now points visitors to both sibling projects instead of choosing one as the only story.",
+    "left": 20,
+    "right": 20
+  },
+  {
+    "number": 41,
+    "role": "Side",
+    "title": "The First Note after Silence",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Forty-One into Forty and One at the quiet listening seat. Forty holds the existing forty-cue show while One carries a single movable answer. Place that answer before, inside or after the sequence and compare the visible pulse gap without changing the original recording.",
+    "payoff": "Save an optional forty-first response and a quiet-seat playback preset. The original forty-cue version remains selectable for either sibling.",
+    "left": 40,
+    "right": 1
+  },
+  {
+    "number": 42,
+    "role": "Main",
+    "title": "The Route for the Fragile Cargo",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Forty-Two into two Twenty-Ones at the festival-cart depot. Scout two twenty-one-marker delivery routes, choose the smoother one for the paper screen and the wider one for the sound cart, then steer both deliveries without a timer. Rejoin Forty-Two at the arrival mat.",
+    "payoff": "Open the two marked festival delivery routes and leave both project carts safely at the pavilion. Their route choices remain visible on the shared atlas.",
+    "left": 21,
+    "right": 21
+  },
+  {
+    "number": 43,
+    "role": "Side",
+    "title": "Three Seats with a Clear View",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Forty-Three into Forty and Three beside the audience plan. Forty lays out the main forty-seat sketch; Three marks three low viewing positions. Move those three markers until the paper screen, performers and captions can be seen from each without obstructing the aisle.",
+    "payoff": "Keep three clear viewing spots alongside the main audience plan. Either sibling can use them as saved review viewpoints for future paper or sound performances.",
+    "left": 40,
+    "right": 3
+  },
+  {
+    "number": 44,
+    "role": "Side",
+    "title": "A Lantern Arch in Two Halves",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Forty-Four into two Twenty-Twos at the entrance workshop. Guide each twenty-two-lamp half onto a separate arch rail, adjust the warm and cool lamp order, then join Forty-Four to test the complete arch from the approach. Leave its lights steady rather than flashing.",
+    "payoff": "A persistent, player-arranged forty-four-lamp entrance marks the pavilion after dark and appears as a new silhouette in Explorer's reflection studies.",
+    "left": 22,
+    "right": 22
+  },
+  {
+    "number": 45,
+    "role": "Main",
+    "title": "The Path out of the Paper Forest",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Bring returning Thirty-Six and Nine to the folded-map garden and join them into Forty-Five. Split again: Thirty-Six holds the map flat while Nine reveals nine trail windows. Walk the marked path, then rejoin Forty-Five and compare the route with the opened fold.",
+    "payoff": "Unlock the garden-to-Moon-Deck footpath and keep Explorer's windowed trail map. Thirty-Six's earlier square-puzzle discovery now helps the siblings reach a new place.",
+    "left": 36,
+    "right": 9
+  },
+  {
+    "number": 46,
+    "role": "Side",
+    "title": "The Tide Line We Can Keep",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Forty-Six into Forty and Six at the dry tide-model table. Forty holds the forty-mark coastline ruler while Six moves a six-mark inset through the model's water levels. Trace a route that remains on dry ground at every setting, then rejoin Forty-Six to compare all forty-six marks.",
+    "payoff": "The atlas gains a saved all-tides walking line and Navigator keeps the model's water-level sound study. The real harbor route never requires racing an incoming tide.",
+    "left": 40,
+    "right": 6
+  },
+  {
+    "number": 47,
+    "role": "Side",
+    "title": "Seven Guests Choose Their Moment",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Forty-Seven into Forty and Seven at the rehearsal desk. Keep the forty-cue main show intact while seven guest-response tokens move between its pauses. Preview each guest's visible entrance, change the order, then rejoin Forty-Seven to watch the complete forty-seven-event rehearsal.",
+    "payoff": "Save a guest-response arrangement and its entrance order as an optional festival variation. Skipping the preview preserves every chosen cue.",
+    "left": 40,
+    "right": 7
+  },
+  {
+    "number": 48,
+    "role": "Main",
+    "title": "Both Projects Reach Moon Deck",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Forty-Eight into two Twenty-Fours beside the final cart lift. Use one twenty-four-mark platform for the paper-theatre case and the other for the sound kit; turn each lift wheel and unload in either order. Rejoin Forty-Eight once both accessible deck routes are clear.",
+    "payoff": "Moon Deck permanently gains both project stations and their cart access. The player may lead either sibling into the first joint rehearsal without moving the other by magic.",
+    "left": 24,
+    "right": 24
+  },
+  {
+    "number": 49,
+    "role": "Side",
+    "title": "The Moon through a Square Window",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Separate Forty-Nine into Twenty-Five and Twenty-Four at the Moon Deck projector. Twenty-Five selects the inner five-by-five window while Twenty-Four controls its twenty-four-position border. Slide the paper ferry across that complete seven-by-seven field, then rejoin Forty-Nine to restore the full square.",
+    "payoff": "Keep the square moon-window mask and Explorer's chosen moonlit ferry silhouette. The border and center can still be opened independently for later experiments.",
+    "left": 25,
+    "right": 24
+  },
+  {
+    "number": 50,
+    "role": "Main",
+    "title": "A Postcard You Can Walk Through",
+    "chapter": "5 · Festival Rehearsal and Moon Deck",
+    "action": "Split Fifty into two Twenty-Fives at the paper-screen and listening-platform marks. As Explorer, perform the saved fold and shadow sequence; call Navigator and choose a handoff to arrange the harbor reply. Rejoin Fifty for the authored guitar closing phrase while both finished projects remain on view.",
+    "payoff": "Save the first complete coast performance, both independently editable sibling projects and Fifty's returning-crew invitation. Its closing view opens the promenade toward the Tidal Arcade chapter.",
+    "left": 25,
+    "right": 25
+  }
+]

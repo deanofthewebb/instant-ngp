@@ -1,0 +1,2670 @@
+{
+  "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+  "renderer": "Blender 4.3.2 / Cycles CPU",
+  "samples": 64,
+  "transparent": true,
+  "count": 100,
+  "source_assets": {
+    "1": {
+      "path": "unreal/LoreCoast/SourceArt/Characters/SM_CoastOne_Face03.glb",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "sha256": "4821528616921addc5004200c50d056f0ab95f22c6ce677c5d990eaa81c63f22"
+    },
+    "2": {
+      "path": "unreal/LoreCoast/SourceArt/Characters/SM_CoastTwo_Study01.glb",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "sha256": "e9244666833adb0ad358679bcf2b27d9a356baa3082ec71e143996bed149a9ca"
+    },
+    "3": {
+      "path": "unreal/LoreCoast/SourceArt/Characters/SM_CoastThree_Study01.glb",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "sha256": "3cc9dfae32349447cb7150a6452c81f2c2e48f71d8d3553aa3b54e514a3391f6"
+    },
+    "5": {
+      "path": "unreal/LoreCoast/SourceArt/Characters/SM_CoastFive_Study01.glb",
+      "source_ref": "5a32aab2b50e450d067b7ce37c486d222b4141d4",
+      "sha256": "536571f006b9344d5d007a6135006bf78cca314a8222a64c3f56f382b51899d3"
+    }
+  },
+  "construction_script_sha256": "ac88a8941c50f41bb96eef0589706bd6eb9089feda1b28d499646f1d8a7e3e69",
+  "portraits": [
+    {
+      "number": 1,
+      "reference_status": "individual_reference",
+      "art_status": "authored_studio_reimport",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/001.png",
+      "components": [
+        1
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Re-import of owner-selected studio face; gameplay/device approval remains open.",
+      "unit_count": 1,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        102,
+        49,
+        343,
+        400
+      ],
+      "bytes": 188440,
+      "sha256": "ba51a854e27fcebdc3d229310265943bf4ce11e91d61cef63f66efd843d9794e"
+    },
+    {
+      "number": 2,
+      "reference_status": "individual_reference",
+      "art_status": "authored_studio_reimport",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/002.png",
+      "components": [
+        2
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Re-import of owner-selected studio face; gameplay/device approval remains open.",
+      "unit_count": 2,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        145,
+        44,
+        304,
+        406
+      ],
+      "bytes": 177561,
+      "sha256": "51aa0defdea7ffa8b160e01d39430cd58b53204c8e0744242e4d3933caa98249"
+    },
+    {
+      "number": 3,
+      "reference_status": "individual_reference",
+      "art_status": "authored_studio_reimport",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/003.png",
+      "components": [
+        3
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Re-import of owner-selected studio face; gameplay/device approval remains open.",
+      "unit_count": 3,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        144,
+        42,
+        302,
+        406
+      ],
+      "bytes": 164516,
+      "sha256": "4d351bccfcf720f30fa875e3f9afa6919b17a76ebba6d44ab322e8d9d05ff1ed"
+    },
+    {
+      "number": 4,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/004.png",
+      "components": [
+        4
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 4,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        58,
+        57,
+        392,
+        390
+      ],
+      "bytes": 193240,
+      "sha256": "fa6b8f9a1802843a04bcab3e882dba6970f30e162c0dc58497bc635146c47a5f"
+    },
+    {
+      "number": 5,
+      "reference_status": "individual_reference",
+      "art_status": "authored_studio_pending_review",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "5a32aab2b50e450d067b7ce37c486d222b4141d4",
+      "portrait": "portraits/005.png",
+      "components": [
+        5
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Re-import of Five Study01 from the later Mac revision. Owner likeness, motion and device review are pending. Composite Five partners retain the prior procedural study in this edition.",
+      "unit_count": 5,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        143,
+        40,
+        301,
+        407
+      ],
+      "bytes": 154727,
+      "sha256": "4ca65087127dc8ce473ebc4b22df0da3f08761642dbb4ef54a6e22ffe3c0236e"
+    },
+    {
+      "number": 6,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/006.png",
+      "components": [
+        6
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 6,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        86,
+        42,
+        365,
+        406
+      ],
+      "bytes": 193439,
+      "sha256": "860e7e88492b0e8e6a40e0a5701bde50ecccaa65dba6abe69f8e3e0c02ed5595"
+    },
+    {
+      "number": 7,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/007.png",
+      "components": [
+        7
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 7,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        172,
+        39,
+        277,
+        408
+      ],
+      "bytes": 140394,
+      "sha256": "b3cf2cb77a7740f04d77c0b05df03c98d8f39c39d7d9632566ee83d9e6ae17ab"
+    },
+    {
+      "number": 8,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/008.png",
+      "components": [
+        8
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 8,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        111,
+        41,
+        339,
+        407
+      ],
+      "bytes": 192076,
+      "sha256": "de4d3f7612f9c3176021510645ebd8ad71bc9fa3b4f196bfd4b4deafa46db78e"
+    },
+    {
+      "number": 9,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/009.png",
+      "components": [
+        9
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 9,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        54,
+        45,
+        396,
+        403
+      ],
+      "bytes": 193745,
+      "sha256": "339e10b5586710cd1b027ae56dc7cf5dc3f78b9015b9d5777def8d99c560d261"
+    },
+    {
+      "number": 10,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/010.png",
+      "components": [
+        10
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 10,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        128,
+        40,
+        321,
+        408
+      ],
+      "bytes": 162306,
+      "sha256": "d0c4bb0596bd84d3ae235738bd035fc81c373e5ba24ded0907826d217e29d61c"
+    },
+    {
+      "number": 11,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/011.png",
+      "components": [
+        11
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 11,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        84,
+        40,
+        366,
+        408
+      ],
+      "bytes": 188397,
+      "sha256": "5e6459a82afe7c6bee289225dab980a308e12d401da8ddc511480055ed81797c"
+    },
+    {
+      "number": 12,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/012.png",
+      "components": [
+        12
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 12,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        84,
+        41,
+        366,
+        408
+      ],
+      "bytes": 193090,
+      "sha256": "b1806dcffdf6615d839e0a1f6812108e6fb0ba6ab28c4b6beb902adbe8f411c9"
+    },
+    {
+      "number": 13,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/013.png",
+      "components": [
+        13
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 13,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        105,
+        40,
+        345,
+        408
+      ],
+      "bytes": 181228,
+      "sha256": "fdbe095fb6150fa24eb3b2e1c869a7529b1bcf5f8bf309a38a68393c402a845f"
+    },
+    {
+      "number": 14,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/014.png",
+      "components": [
+        14
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 14,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        151,
+        39,
+        298,
+        409
+      ],
+      "bytes": 155646,
+      "sha256": "3504ed87ff82f249e89d303962fe8c16c966b509f860c2d4f51a67329e62c322"
+    },
+    {
+      "number": 15,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/015.png",
+      "components": [
+        15
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 15,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        49,
+        43,
+        400,
+        407
+      ],
+      "bytes": 175871,
+      "sha256": "3ca3f513af4a2a9d424d889c159b30babdda1fe5fcbd59c7987c3e5c07af5954"
+    },
+    {
+      "number": 16,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/016.png",
+      "components": [
+        16
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 16,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        45,
+        399,
+        404
+      ],
+      "bytes": 206473,
+      "sha256": "cba5b469c768cd6b88c3d10ee56fd62190e3f3b7b2679beba48dffc41ed1f17d"
+    },
+    {
+      "number": 17,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/017.png",
+      "components": [
+        17
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 17,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        72,
+        39,
+        377,
+        409
+      ],
+      "bytes": 194063,
+      "sha256": "632552a71a755f1a5f8403f1903c94500835a4aa005705f3bf5f6f1b1072c020"
+    },
+    {
+      "number": 18,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/018.png",
+      "components": [
+        18
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 18,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        120,
+        39,
+        329,
+        409
+      ],
+      "bytes": 178193,
+      "sha256": "901ecfb4e5e4f14cc1591ec1c5a3cf50c72763fe7914a3ce6a4a60a6e1c542c2"
+    },
+    {
+      "number": 19,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/019.png",
+      "components": [
+        19
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 19,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        72,
+        39,
+        377,
+        409
+      ],
+      "bytes": 194893,
+      "sha256": "7862bff4e1056f6142d38b0477c97526186564797f4634c8bdd02507065d8a24"
+    },
+    {
+      "number": 20,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/020.png",
+      "components": [
+        20
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 20,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        72,
+        39,
+        377,
+        409
+      ],
+      "bytes": 212137,
+      "sha256": "19251069f59605926fc82b2ab289a873456bff571991302921ce5366311f6c56"
+    },
+    {
+      "number": 21,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/021.png",
+      "components": [
+        21
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 21,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        137,
+        39,
+        312,
+        409
+      ],
+      "bytes": 176783,
+      "sha256": "9e82a0f57338b73e38f54422e99088c947d65fb81325a88cfaffafc3b9bbea37"
+    },
+    {
+      "number": 22,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/022.png",
+      "components": [
+        22
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 22,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        174,
+        38,
+        275,
+        410
+      ],
+      "bytes": 150043,
+      "sha256": "59d91604d2f921660bcd6d620d590182487e69dd46f13f13b7d44751c83e48a1"
+    },
+    {
+      "number": 23,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/023.png",
+      "components": [
+        23
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 23,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        92,
+        39,
+        358,
+        409
+      ],
+      "bytes": 200197,
+      "sha256": "ca5ecd669fde2b183c3de3939373031d6283ac1381ce13e085afa5a8ff10b0cc"
+    },
+    {
+      "number": 24,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/024.png",
+      "components": [
+        24
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 24,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        92,
+        39,
+        358,
+        409
+      ],
+      "bytes": 202551,
+      "sha256": "df53f33cec7c2d7b441e4d69a2feda13f6a4c3b46b8b2ad704c70d026758b14c"
+    },
+    {
+      "number": 25,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/025.png",
+      "components": [
+        25
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 25,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        49,
+        41,
+        400,
+        407
+      ],
+      "bytes": 224445,
+      "sha256": "1492169473bfcc65b30d1eaec523b472080b654273d214ff2e647f42a10a41fa"
+    },
+    {
+      "number": 26,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/026.png",
+      "components": [
+        26
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 26,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        181,
+        37,
+        268,
+        411
+      ],
+      "bytes": 145069,
+      "sha256": "5c03560856b9e55f60d09e8b5e946d78be3f02be287c299382daa293be52af44"
+    },
+    {
+      "number": 27,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/027.png",
+      "components": [
+        27
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 27,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        73,
+        61,
+        376,
+        386
+      ],
+      "bytes": 208104,
+      "sha256": "cc5a41ea87f3e3461ad9266de6063a776e421e8a40a5a68148bb7569fb08535e"
+    },
+    {
+      "number": 28,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/028.png",
+      "components": [
+        28
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 28,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        107,
+        38,
+        343,
+        409
+      ],
+      "bytes": 195429,
+      "sha256": "f412dbce15473002f0edc02d404d9121e50bec1cdb5fbdf22ebd2b1de6a5717d"
+    },
+    {
+      "number": 29,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/029.png",
+      "components": [
+        29
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 29,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        69,
+        39,
+        380,
+        409
+      ],
+      "bytes": 210592,
+      "sha256": "ac11494a5aa0e2ccb5880bcdf27126b7259da71153829ea8cb8f61e44cbe6b97"
+    },
+    {
+      "number": 30,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/030.png",
+      "components": [
+        30
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 30,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        78,
+        38,
+        371,
+        409
+      ],
+      "bytes": 205498,
+      "sha256": "b1b4766a998284849294656de2652a515545dc86b9c1b98b36ae00313bf812f0"
+    },
+    {
+      "number": 31,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/031.png",
+      "components": [
+        31
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 31,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        87,
+        38,
+        362,
+        409
+      ],
+      "bytes": 199965,
+      "sha256": "6b61d7ed97798e6fcc6c8afe80ac05ce6e322bda4bdaf4b1edf2f1d4bfd2f384"
+    },
+    {
+      "number": 32,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/032.png",
+      "components": [
+        32
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 32,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        118,
+        38,
+        331,
+        409
+      ],
+      "bytes": 185383,
+      "sha256": "be1043d5ce9c41c06757bd035e70d76ee3044cc29b522ea93e568d3fc28dd5df"
+    },
+    {
+      "number": 33,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/033.png",
+      "components": [
+        33
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 33,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        161,
+        37,
+        288,
+        410
+      ],
+      "bytes": 161447,
+      "sha256": "46cb0dcaadd493f21006e77b4bf886c06c66de5238f4ae0654646d5ccc83489d"
+    },
+    {
+      "number": 34,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/034.png",
+      "components": [
+        34
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 34,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        190,
+        37,
+        258,
+        410
+      ],
+      "bytes": 138325,
+      "sha256": "7076f83b9109f17fc2295a8d12b96bf42eb9394275f6214d32f32141479d590d"
+    },
+    {
+      "number": 35,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/035.png",
+      "components": [
+        35
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 35,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        87,
+        38,
+        362,
+        409
+      ],
+      "bytes": 204334,
+      "sha256": "1a450ddd5e9c623c7973990b1f806edf4ced83fcbdfb08efe4bd973a1f6342de"
+    },
+    {
+      "number": 36,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/036.png",
+      "components": [
+        36
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 36,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        48,
+        39,
+        402,
+        409
+      ],
+      "bytes": 226483,
+      "sha256": "9ce4c64cc6ce848996b8721eeac32fc303c5dfb63d3d1577a2824a28c1174196"
+    },
+    {
+      "number": 37,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/037.png",
+      "components": [
+        37
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 37,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        67,
+        38,
+        382,
+        409
+      ],
+      "bytes": 210127,
+      "sha256": "a9555e1b15853d8a6f118364fdc81fa675f397cbc61cb4155aa4b942e6d37702"
+    },
+    {
+      "number": 38,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/038.png",
+      "components": [
+        38
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 38,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        193,
+        37,
+        255,
+        411
+      ],
+      "bytes": 136989,
+      "sha256": "ad0808831506f41bd7198130381e82cbbdd5887efff92094274852dab46500d8"
+    },
+    {
+      "number": 39,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/039.png",
+      "components": [
+        39
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 39,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        169,
+        37,
+        280,
+        410
+      ],
+      "bytes": 155212,
+      "sha256": "f5277f4f50173b8a62463de2caa6234e80decc3b60e25aeffd2b50cc491a46f4"
+    },
+    {
+      "number": 40,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/040.png",
+      "components": [
+        40
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 40,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        100,
+        38,
+        349,
+        410
+      ],
+      "bytes": 199903,
+      "sha256": "650454cd826d654eb4c4043b026315e4f43d7ccdfafed6dcacbbab5f1586005b"
+    },
+    {
+      "number": 41,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/041.png",
+      "components": [
+        41
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 41,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        67,
+        38,
+        382,
+        409
+      ],
+      "bytes": 217412,
+      "sha256": "69d52a86a9cf3cb034530e647cd8efbb70d74656ce88ab427f4767623873bc87"
+    },
+    {
+      "number": 42,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/042.png",
+      "components": [
+        42
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 42,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        67,
+        39,
+        382,
+        409
+      ],
+      "bytes": 218888,
+      "sha256": "53ea7647b72972af19635e5f22c3c97d4f62fe70e7c29545c590a5ca90cc8751"
+    },
+    {
+      "number": 43,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/043.png",
+      "components": [
+        43
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 43,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        83,
+        38,
+        366,
+        410
+      ],
+      "bytes": 205702,
+      "sha256": "fb1260af24c07bb86389bc3b69fdfd20396ac2153936a0ee92337f81e611825f"
+    },
+    {
+      "number": 44,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/044.png",
+      "components": [
+        44
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 44,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        143,
+        37,
+        306,
+        410
+      ],
+      "bytes": 174005,
+      "sha256": "ad53aa9a25bffaceb70616b558b76c98af9441abd18a09bc31d862660b3a768b"
+    },
+    {
+      "number": 45,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/045.png",
+      "components": [
+        45
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 45,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        46,
+        40,
+        403,
+        411
+      ],
+      "bytes": 191310,
+      "sha256": "39766bae4e16d786b13c2fa22b6db4e1d3ca73ae1478fcfa9d5b01306ad092bd"
+    },
+    {
+      "number": 46,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/046.png",
+      "components": [
+        46
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 46,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        198,
+        37,
+        251,
+        411
+      ],
+      "bytes": 134991,
+      "sha256": "7d6a1925ccab930f1e079254e4f005725bda0318007f7b60f7ac8993e4eac262"
+    },
+    {
+      "number": 47,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/047.png",
+      "components": [
+        47
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 47,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        83,
+        38,
+        366,
+        410
+      ],
+      "bytes": 209980,
+      "sha256": "78e9c18c1a51d75834d6318e57a9d791e698ae1f93a001c8c818ea01698d5049"
+    },
+    {
+      "number": 48,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/048.png",
+      "components": [
+        48
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 48,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        83,
+        38,
+        366,
+        410
+      ],
+      "bytes": 211685,
+      "sha256": "4582c5922904ec8f5dd9ecc4640cfa658b3cc02f713122af794d59d263cda1ca"
+    },
+    {
+      "number": 49,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/049.png",
+      "components": [
+        49
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 49,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        47,
+        39,
+        402,
+        410
+      ],
+      "bytes": 228579,
+      "sha256": "578e511c1717819ad1c843971913ad953d455c755bd70b06fc19459bc7e9f08d"
+    },
+    {
+      "number": 50,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/050.png",
+      "components": [
+        50
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 50,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        122,
+        38,
+        328,
+        409
+      ],
+      "bytes": 191896,
+      "sha256": "e2889b7562ca30a74aca1371907b957b1c0de3c91899dc0bc77d795b51f31288"
+    },
+    {
+      "number": 51,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/051.png",
+      "components": [
+        50,
+        1
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 51,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        103,
+        38,
+        346,
+        409
+      ],
+      "bytes": 196073,
+      "sha256": "00067de389c2e14e6ec6bde1511b98aea31f6bb9b04a407815498cd70e51b46a"
+    },
+    {
+      "number": 52,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/052.png",
+      "components": [
+        50,
+        2
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 52,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        104,
+        38,
+        346,
+        410
+      ],
+      "bytes": 199311,
+      "sha256": "c3fbc17a2054d5bbcab142da95527165163198c80741dbe3bef4cce1babd14d9"
+    },
+    {
+      "number": 53,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/053.png",
+      "components": [
+        50,
+        3
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 53,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        97,
+        38,
+        353,
+        409
+      ],
+      "bytes": 203892,
+      "sha256": "f1d7a0aeeb43fd1d134515dd18458c873d597e3782da5a3045f2f9c73161b499"
+    },
+    {
+      "number": 54,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/054.png",
+      "components": [
+        54
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 54,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        95,
+        37,
+        354,
+        410
+      ],
+      "bytes": 202037,
+      "sha256": "63baa8d509c99b50d874a119c9e01367974223f2abbe8b5ea8220b930e0cf784"
+    },
+    {
+      "number": 55,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/055.png",
+      "components": [
+        55
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 55,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        45,
+        40,
+        404,
+        411
+      ],
+      "bytes": 189087,
+      "sha256": "c80a78d9d5e241649a02175d4095480d3bbf0887893fdf440e74d952e816d9e7"
+    },
+    {
+      "number": 56,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/056.png",
+      "components": [
+        56
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 56,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        65,
+        38,
+        384,
+        410
+      ],
+      "bytes": 219546,
+      "sha256": "4414688888c90bbd4e08df9e348e5a63a968cb22b8fd765ad490911ff638cb91"
+    },
+    {
+      "number": 57,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/057.png",
+      "components": [
+        50,
+        7
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 57,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        96,
+        37,
+        353,
+        410
+      ],
+      "bytes": 208993,
+      "sha256": "ce6f59ef5d27e17fc66d85666884b5f0487c9683aa8535f7a9444f6706e1ed43"
+    },
+    {
+      "number": 58,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/058.png",
+      "components": [
+        50,
+        8
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 58,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        81,
+        37,
+        369,
+        410
+      ],
+      "bytes": 214922,
+      "sha256": "bfcebcaddba70c47be4fe670ba7cd8c5efe6ebeebfc599b1490c044e824458c4"
+    },
+    {
+      "number": 59,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/059.png",
+      "components": [
+        50,
+        9
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 59,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        66,
+        37,
+        384,
+        410
+      ],
+      "bytes": 210422,
+      "sha256": "571bb6c340022ead7ee0f875f01fbc443a07f12bb108673308efc2d7c524c795"
+    },
+    {
+      "number": 60,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/060.png",
+      "components": [
+        60
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 60,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        106,
+        37,
+        343,
+        410
+      ],
+      "bytes": 199858,
+      "sha256": "0caff21e201033e2c2c9190943feb9e831d7db8272a6e5d658f7617106105296"
+    },
+    {
+      "number": 61,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/061.png",
+      "components": [
+        60,
+        1
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 61,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        87,
+        37,
+        361,
+        410
+      ],
+      "bytes": 206619,
+      "sha256": "e0bbee0404152136ce70f2d910d9e948bc0af49fcf6132761e77b203d1f3ea7d"
+    },
+    {
+      "number": 62,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/062.png",
+      "components": [
+        60,
+        2
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 62,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        88,
+        37,
+        361,
+        411
+      ],
+      "bytes": 209929,
+      "sha256": "34c148eaf7db08bc579b66e3b06e28478b877522af327e05851af0f371424dbf"
+    },
+    {
+      "number": 63,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/063.png",
+      "components": [
+        63
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 63,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        79,
+        38,
+        369,
+        410
+      ],
+      "bytes": 215169,
+      "sha256": "2c5ecd77eaba3e4cc959fe23fc8c073d41fa64e7630dccee9c7f7ff343a03cf1"
+    },
+    {
+      "number": 64,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/064.png",
+      "components": [
+        64
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 64,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        46,
+        38,
+        403,
+        410
+      ],
+      "bytes": 234047,
+      "sha256": "ff0e5bc8c2398acdb7e0bce48c9384acd15c031e32b02ddfc8de9e04aeb92f0e"
+    },
+    {
+      "number": 65,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/065.png",
+      "components": [
+        60,
+        5
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": "prior_procedural_study; authored Five is primary 005 only",
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 65,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        81,
+        37,
+        368,
+        411
+      ],
+      "bytes": 215565,
+      "sha256": "3fa2ad5584a63a29ae1751a8935f1bca67d538097352e6e8a2ab4a0974584c45"
+    },
+    {
+      "number": 66,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/066.png",
+      "components": [
+        60,
+        6
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 66,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        65,
+        37,
+        383,
+        412
+      ],
+      "bytes": 217333,
+      "sha256": "2430abfe84720586fdab963a70460e2bf34b6d1bd48393f3ac6482df633bbd28"
+    },
+    {
+      "number": 67,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/067.png",
+      "components": [
+        60,
+        7
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 67,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        81,
+        37,
+        368,
+        411
+      ],
+      "bytes": 219235,
+      "sha256": "7f2127f8ab1b0dff5b8711dab429eba49efabcb80f8cb71da93629837cd9cefc"
+    },
+    {
+      "number": 68,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/068.png",
+      "components": [
+        60,
+        8
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 68,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        65,
+        37,
+        384,
+        412
+      ],
+      "bytes": 223756,
+      "sha256": "6855b6dd05c8cbbf12056c48cda0aec88fac946cd888693cae165b1300ebe4ca"
+    },
+    {
+      "number": 69,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/069.png",
+      "components": [
+        60,
+        9
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 69,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        50,
+        36,
+        399,
+        412
+      ],
+      "bytes": 220556,
+      "sha256": "ccd20f9ee1ee3bb66fa3ef97006a0450669faa6efe3dd9648ef40957739620a0"
+    },
+    {
+      "number": 70,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/070.png",
+      "components": [
+        70
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 70,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        91,
+        38,
+        358,
+        410
+      ],
+      "bytes": 209691,
+      "sha256": "5af3a7ed10b963a4d3e1682ad57fa6c645d9ab070194fdce7bc01fbc0b14da93"
+    },
+    {
+      "number": 71,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/071.png",
+      "components": [
+        70,
+        1
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 71,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        73,
+        38,
+        376,
+        411
+      ],
+      "bytes": 216843,
+      "sha256": "97fa0a8561d041c492202cf4f27980e6ccac79b5a457c242eae54696992db6fb"
+    },
+    {
+      "number": 72,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/072.png",
+      "components": [
+        72
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 72,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        63,
+        38,
+        386,
+        410
+      ],
+      "bytes": 227782,
+      "sha256": "e5de43c889f04d030211ceb2f556dc50c35544e765e2c11a8bf3e5ba8648bad4"
+    },
+    {
+      "number": 73,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/073.png",
+      "components": [
+        70,
+        3
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 73,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        66,
+        37,
+        382,
+        411
+      ],
+      "bytes": 223119,
+      "sha256": "e1cbfb5b80df9a0a0a0cecd8e2d92f52b199f91b7eb555dedc28a1cb29c18c34"
+    },
+    {
+      "number": 74,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/074.png",
+      "components": [
+        70,
+        4
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 74,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        398,
+        412
+      ],
+      "bytes": 225159,
+      "sha256": "cbd99bd47324eca39fa6034452f836108d3fab801527107f290fce7e9e06a5f6"
+    },
+    {
+      "number": 75,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/075.png",
+      "components": [
+        70,
+        5
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": "prior_procedural_study; authored Five is primary 005 only",
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 75,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        66,
+        37,
+        383,
+        411
+      ],
+      "bytes": 225927,
+      "sha256": "56bc5821f42195e3459bfd55dd3b5cbd5036cad5b03c5d04af39a47fd098a325"
+    },
+    {
+      "number": 76,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/076.png",
+      "components": [
+        70,
+        6
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 76,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        398,
+        412
+      ],
+      "bytes": 228375,
+      "sha256": "99398b6b08b15086b233852b0cff580702eab59b123ea0c2816480e32b511bfa"
+    },
+    {
+      "number": 77,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/077.png",
+      "components": [
+        70,
+        7
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 77,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        66,
+        37,
+        383,
+        411
+      ],
+      "bytes": 228936,
+      "sha256": "771f32514a78fe2d5f5f0d6105e2be6a136674238d98a9c84b9c781890e4d8fb"
+    },
+    {
+      "number": 78,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/078.png",
+      "components": [
+        70,
+        8
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 78,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        398,
+        412
+      ],
+      "bytes": 234035,
+      "sha256": "ce054c487cc91eaedd23dac244f8d999efb289cdec44396feed7bcac79558288"
+    },
+    {
+      "number": 79,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/079.png",
+      "components": [
+        70,
+        9
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 79,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        45,
+        405,
+        403
+      ],
+      "bytes": 220451,
+      "sha256": "27e39a0a6557d7cc7f1d75bb9fd74da32bc50a7a221a4ff635ab903da3835980"
+    },
+    {
+      "number": 80,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/080.png",
+      "components": [
+        80
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 80,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        76,
+        37,
+        373,
+        410
+      ],
+      "bytes": 226727,
+      "sha256": "731d6d69ae77caed4fac57d238de7e86f2f26639b301faaa8fb6b9ce26cf28fc"
+    },
+    {
+      "number": 81,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/081.png",
+      "components": [
+        81
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 81,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        46,
+        38,
+        403,
+        411
+      ],
+      "bytes": 240659,
+      "sha256": "e24f8aa829bbf139c657c0a250aad5025fc0c240b67de355023b6425727b0a33"
+    },
+    {
+      "number": 82,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/082.png",
+      "components": [
+        80,
+        2
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 82,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        58,
+        37,
+        391,
+        412
+      ],
+      "bytes": 234359,
+      "sha256": "fd85a6c83e8ed1c4a5874872fef4d72299fcc4d816b791a8acaf2471b6b7fc84"
+    },
+    {
+      "number": 83,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/083.png",
+      "components": [
+        80,
+        3
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 83,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        397,
+        411
+      ],
+      "bytes": 239421,
+      "sha256": "190112924161f4d55a6bfde0ebef81bbe54f28b02092ea1352fc492d65040893"
+    },
+    {
+      "number": 84,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/084.png",
+      "components": [
+        80,
+        4
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 84,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        46,
+        405,
+        403
+      ],
+      "bytes": 228752,
+      "sha256": "713cca904311959bb89aef536d7b1f265d0e09cf301b3d0a9be79c50036d4921"
+    },
+    {
+      "number": 85,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/085.png",
+      "components": [
+        80,
+        5
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": "prior_procedural_study; authored Five is primary 005 only",
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 85,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        398,
+        412
+      ],
+      "bytes": 239588,
+      "sha256": "a08a9dfebc72d669993548aba45bb8f888b0a68a9a28e4518032eb45d00133ad"
+    },
+    {
+      "number": 86,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/086.png",
+      "components": [
+        80,
+        6
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 86,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        46,
+        405,
+        403
+      ],
+      "bytes": 231411,
+      "sha256": "5a4a354c09e939e01043658ae322a64560357fbc6811c648aaf790946235f10b"
+    },
+    {
+      "number": 87,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/087.png",
+      "components": [
+        80,
+        7
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 87,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        51,
+        37,
+        398,
+        412
+      ],
+      "bytes": 242786,
+      "sha256": "df359b460a3ddcd6a9dfcc5228cd1e38760d7ada7e0d3b490c1423e980a56e2a"
+    },
+    {
+      "number": 88,
+      "reference_status": "composition_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/088.png",
+      "components": [
+        80,
+        8
+      ],
+      "composition_status": "publisher_illustrated",
+      "five_partner_art": null,
+      "note": "Separate partner bodies preserve the published sum; constituent likeness is an authored approximation.",
+      "unit_count": 88,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        46,
+        404,
+        403
+      ],
+      "bytes": 236131,
+      "sha256": "5c6716b05ed05cdabda9e916b8e41144ff44e791ff74792ba5df28d92f2fef44"
+    },
+    {
+      "number": 89,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/089.png",
+      "components": [
+        80,
+        9
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 89,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        58,
+        405,
+        390
+      ],
+      "bytes": 216982,
+      "sha256": "cf6e83a25dce0e200229c564622e4acef52dfb956bf1d7c4e2706064e8d4d612"
+    },
+    {
+      "number": 90,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/090.png",
+      "components": [
+        90
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 90,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        67,
+        38,
+        381,
+        411
+      ],
+      "bytes": 211734,
+      "sha256": "cbd913c5241e632dde175beff271ac780c037356b1930a5f68f9ac30da2e9245"
+    },
+    {
+      "number": 91,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/091.png",
+      "components": [
+        90,
+        1
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 91,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        49,
+        37,
+        399,
+        411
+      ],
+      "bytes": 216571,
+      "sha256": "bf528d127e9bfabcc0b6a549741c74f4e597e3d1d92c681e57b008ef7e78821f"
+    },
+    {
+      "number": 92,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/092.png",
+      "components": [
+        90,
+        2
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 92,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        49,
+        38,
+        399,
+        412
+      ],
+      "bytes": 220263,
+      "sha256": "b6f943be2ea374ad10dbfd76feaae696d2e40a3029e9c65288d21a2f3d633d7e"
+    },
+    {
+      "number": 93,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/093.png",
+      "components": [
+        90,
+        3
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 93,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        45,
+        38,
+        404,
+        410
+      ],
+      "bytes": 222243,
+      "sha256": "92dea250a7c94d34e7ab44954e95d4b9854168ecea29b58be7d53ecf2cf0f11b"
+    },
+    {
+      "number": 94,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/094.png",
+      "components": [
+        90,
+        4
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 94,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        52,
+        405,
+        397
+      ],
+      "bytes": 208437,
+      "sha256": "7287474644999852331ccf788bf9e9fb2385647644d6f40eb77dd99d72c3781b"
+    },
+    {
+      "number": 95,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/095.png",
+      "components": [
+        90,
+        5
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": "prior_procedural_study; authored Five is primary 005 only",
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 95,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        45,
+        39,
+        404,
+        410
+      ],
+      "bytes": 224080,
+      "sha256": "3d1c423b2309f0bcead3c320a4c4bdce6f45ee83e46715439b655060ba2a9757"
+    },
+    {
+      "number": 96,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/096.png",
+      "components": [
+        90,
+        6
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 96,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        52,
+        405,
+        397
+      ],
+      "bytes": 210609,
+      "sha256": "cccd8b59ace0273a33d3970b45c27c1eea6aaac3624d93a5a5457a5d64693834"
+    },
+    {
+      "number": 97,
+      "reference_status": "math_only",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/097.png",
+      "components": [
+        90,
+        7
+      ],
+      "composition_status": "proposed_arithmetic_pair",
+      "five_partner_art": null,
+      "note": "Proposed decades-plus-ones pair of individually referenced partners. This pairing/pose is study direction, not a verified individual design or publisher illustration.",
+      "unit_count": 97,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        45,
+        39,
+        404,
+        410
+      ],
+      "bytes": 227649,
+      "sha256": "6c71b3a3557ba2fcc5d1d218ed914e9a41d7af8a526c6b95e7a3f86700b84ec8"
+    },
+    {
+      "number": 98,
+      "reference_status": "composition_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/098.png",
+      "components": [
+        90,
+        8
+      ],
+      "composition_status": "publisher_illustrated",
+      "five_partner_art": null,
+      "note": "Separate partner bodies preserve the published sum; constituent likeness is an authored approximation.",
+      "unit_count": 98,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        52,
+        404,
+        397
+      ],
+      "bytes": 215862,
+      "sha256": "8c7b311d6287687d787beb11c22db857bdd808929d6dc9e40d1d61f98753a439"
+    },
+    {
+      "number": 99,
+      "reference_status": "composition_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/099.png",
+      "components": [
+        90,
+        9
+      ],
+      "composition_status": "publisher_illustrated",
+      "five_partner_art": null,
+      "note": "Separate partner bodies preserve the published sum; constituent likeness is an authored approximation.",
+      "unit_count": 99,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        44,
+        64,
+        405,
+        385
+      ],
+      "bytes": 199168,
+      "sha256": "3f7d688db7e0fd500a5d7cdaab4bb491dcf962d799add3090960ad18568c6d6e"
+    },
+    {
+      "number": 100,
+      "reference_status": "individual_reference",
+      "art_status": "procedural_art_study",
+      "source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "art_source_ref": "3cd59f2c3081f55d683bb425ab02cc6b9ef15544",
+      "portrait": "portraits/100.png",
+      "components": [
+        100
+      ],
+      "composition_status": null,
+      "five_partner_art": null,
+      "note": "Count-correct authored interpretation. The source ledger establishes a character, not this specific 3D likeness.",
+      "unit_count": 100,
+      "width": 448,
+      "height": 448,
+      "mode": "RGBA",
+      "alpha_bbox": [
+        45,
+        38,
+        404,
+        411
+      ],
+      "bytes": 246771,
+      "sha256": "45e47bdd3d0dd9e4c12ffbf2ccb6b3f16e9defb5c31cb0a8e087ca9d303d8186"
+    }
+  ]
+}
