@@ -24,13 +24,13 @@ WASD/arrows move; Space jumps; Shift boosts; E talks or enters/exits the buggy; 
 ## Included foundation
 
 - Offline coastal city, Art Deco buildings, roads, palms, beach, animated sea, and collisions.
-- Five selectable fan-inspired characters: A, F, One, Two, and Three; NPC dialogue and a drivable beach buggy.
-- Twelve collectible sparks; persisted character/collection state; third-person camera; title, pause, map, and touch UI.
+- Six selectable letter, digit, and block characters. Meet each friend to collect their portrait, or take the buggy around the coast.
+- Twelve distinct keepsakes in three field-guide sets. Complete each set and visit the workshop to add a piece to the model lighthouse. Progress, sound and reduced-motion preferences persist between sessions.
 - Original synthesized music/effects and bundled licensed font.
 - Public-domain South Florida coastline data and an offline GeoJSON import tool. Coastline data is **not yet integrated into the game world**; gameplay streets are hand-designed.
 - iPad-only iOS export configuration and a credential-free export helper.
 
-The campaign, building mechanics, traffic AI, rich NPC personalities, production assets, performance tuning, and TestFlight delivery remain future work. See [HANDOFF.md](HANDOFF.md) for the acceptance criteria and priorities.
+The collection trail and lighthouse assembly are playable. Further campaigns, traffic, character fidelity, device performance tuning and TestFlight delivery remain open. See [HANDOFF.md](HANDOFF.md) for the acceptance criteria and priorities.
 
 ## Verify
 
@@ -40,6 +40,6 @@ python3 -m unittest discover -s lore_coast/tools -p 'test_*.py'
 bash -n lore_coast/tools/export_ios.sh
 ```
 
-The smoke checks scene construction, UI integration, car entry/exit, pause, and collectible initialization. It is not a visual-quality or iOS-device test. Run it with a disposable Godot user-data directory to avoid modifying an existing save.
+The smoke checks car entry/exit, the field guide, six NPC meetings, twelve pickups, three lighthouse stages, completion and save reload. It is not a visual-quality or iOS-device test. Run it with a disposable Godot user-data directory to avoid modifying an existing save.
 
 For native iPad export and release, read [IOS_RELEASE.md](lore_coast/docs/IOS_RELEASE.md). Nothing has been signed or uploaded.

@@ -97,11 +97,31 @@ static func create_character(kind: String) -> Node3D:
 	var color := Color("f44a53")
 	var limb_color := Color("b82b43")
 	var limb_x: float = 0.65
-	if kind == "A" or kind == "F":
+	if kind == "A" or kind == "F" or kind == "Digit1":
 		color = Color("f34e56") if kind == "A" else Color("282936")
 		limb_color = Color("a7283c") if kind == "A" else Color("151923")
-		_text(body, kind, 1.42, Vector3(0, 0.28, 0), color, 0.28)
-		if kind == "A":
+		if kind == "Digit1":
+			color = Color("4b9edd")
+			limb_color = Color("24618d")
+			limb_x = 0.48
+		_text(body, "1" if kind == "Digit1" else kind, 1.42, Vector3(0, 0.28, 0), color, 0.28)
+		if kind == "Digit1":
+			# Number Lore-inspired inventor: a slim numeral, distinct from block One.
+			_eye(body, "EyeLeft", Vector3(-0.145, 1.26, -0.27), 0.128)
+			_eye(body, "EyeRight", Vector3(0.145, 1.26, -0.27), 0.128)
+			for x: float in [-0.145, 0.145]:
+				var ring := TorusMesh.new()
+				ring.inner_radius = 0.12
+				ring.outer_radius = 0.16
+				ring.rings = 16
+				ring.ring_segments = 8
+				var goggle: MeshInstance3D = _mesh(body, "InventorGoggle", ring, Vector3(x, 1.26, -0.36), _mat(Color("80e1df"), 0.4))
+				goggle.rotation.x = PI * 0.5
+			_rod(body, "GoggleBridge", Vector3(-0.025, 1.27, -0.37), Vector3(0.025, 1.27, -0.37), 0.023, Color("ffda88"), 0.4)
+			_mouth(body, Vector3(0.02, 0.91, -0.29), 0.13)
+			_box(body, "InventorBelt", Vector3(0.43, 0.10, 0.38), Vector3(0.04, 0.63, 0), Color("dbb774"))
+			_box(body, "BeltBuckle", Vector3(0.10, 0.07, 0.04), Vector3(0.04, 0.63, -0.22), Color("fff0c0"), 0.4)
+		elif kind == "A":
 			_eye(body, "EyeLeft", Vector3(-0.19, 1.30, -0.27), 0.155)
 			_eye(body, "EyeRight", Vector3(0.19, 1.30, -0.27), 0.155)
 			_mouth(body, Vector3(0, 0.86, -0.29), 0.18)

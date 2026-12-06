@@ -16,6 +16,8 @@ var _materials: Dictionary = {}
 var _batches: Dictionary = {}
 var _meshes: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _water_material: ShaderMaterial
+var _reduced_motion: bool = false
 
 func _ready() -> void:
 	_rng.seed = 62026
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_build_neighborhoods()
 	_build_plaza()
 	_build_coast()
+	_build_landmarks_and_wayfinding()
 	_build_street_life()
 	_build_horizon()
 	_finish_batches()
@@ -35,6 +38,11 @@ func get_spawn() -> Vector3:
 
 func get_bounds() -> Rect2:
 	return WORLD_RECT
+
+func set_reduced_motion(enabled: bool) -> void:
+	_reduced_motion = enabled
+	if _water_material != null:
+		_water_material.set_shader_parameter("motion_rate", 0.0 if enabled else 1.0)
 
 func get_district(pos: Vector3) -> String:
 	if pos.x > 106.0:
@@ -275,7 +283,9 @@ func _build_plaza() -> void:
 func _build_coast() -> void:
 	# Beach chairs, umbrellas, boardwalk kiosks and striped changing cabins.
 	for z: int in range(-135, 145, 28):
-		_palm(Vector3(117.8, 0, z), 0.95 + _rng.randf_range(-0.15, 0.15))
+		# Preserve the pier gateway's sight line and walk-through opening.
+		var palm_z: float = float(z) - 10.0 if absf(float(z) - 91.0) < 8.0 else float(z)
+		_palm(Vector3(117.8, 0, palm_z), 0.95 + _rng.randf_range(-0.15, 0.15))
 		_bench(Vector3(107.6, 0, z + 10), -PI * 0.5)
 		_umbrella(Vector3(132, 0, z + 3), Color("e58c7d") if z % 3 == 0 else Color("5dafb2"))
 		_beach_chair(Vector3(129, 0, z + 4), PI * 0.5)
@@ -326,6 +336,62 @@ func _build_street_life() -> void:
 		for z: float in [-77.0, 77.0]:
 			_garden(Vector3(x, 0, z), Vector2(12, 10))
 
+func _build_landmarks_and_wayfinding() -> void:
+	# Three distinct silhouettes identify the exploration route without flashing
+	# arrows or animated scenery. Supports remain outside road and spark lanes.
+	_gateway(Vector3(0, 0, -35), 20.0, "PALM WALK", Color("d58270"), 0.0)
+	_gateway(Vector3(118, 0, 91), 12.0, "SUNSHINE PIER", Color("3c8990"), -PI * 0.5)
+	# The pier's stepped sun crest is recognizable from Ocean Drive.
+	_shape("sphere", Vector3(118, 7.55, 91), Vector3(0.38, 2.4, 2.4), Color("e4b653"))
+	_box(Vector3(118, 6.8, 91), Vector3(0.5, 0.28, 4.6), Color("e4b653"))
+	_box(Vector3(118, 6.45, 91), Vector3(0.5, 0.2, 6.2), WHITE)
+	# These south-facing marquees address the square. The original shopfronts
+	# face the quieter northern side of each block.
+	_square_marquee(Vector3(-48, 0, -32.1), 25.0, "PALM HOUSE", Color("985c56"))
+	_square_marquee(Vector3(47, 0, -33.1), 25.0, "THE OCEANIC", Color("326b78"))
+	# A stacked, tactile crown makes the square's fountain a meeting landmark.
+	var center := Vector3(-25, 0, -25)
+	_shape("cylinder", center + Vector3(0, 1.75, 0), Vector3(3.5, 0.24, 3.5), Color("d6b98b"))
+	_shape("cylinder", center + Vector3(0, 1.9, 0), Vector3(3.05, 0.07, 3.05), Color("5caaaf"), 0, 0.0, false)
+	_shape("cylinder", center + Vector3(0, 0.08, 0), Vector3(10.3, 0.16, 10.3), Color("bd9778"))
+	_wayfinding(Vector3(-12, 0, 24), "LORE SQUARE", "PALM WALK  ↑", "SUNSHINE PIER  →")
+	_wayfinding(Vector3(10, 0, -63), "PALM WALK", "LORE SQUARE  ↓", "OCEAN DRIVE  →")
+	_wayfinding(Vector3(105, 0, 72), "OCEAN DRIVE", "SUNSHINE PIER  ↑", "LORE SQUARE  ←", -PI * 0.5)
+
+func _gateway(pos: Vector3, width: float, title: String, color: Color, angle: float) -> void:
+	var b := Basis(Vector3.UP, angle)
+	for side: float in [-1.0, 1.0]:
+		var p := pos + b * Vector3(side * width * 0.5, 0, 0)
+		_box(p + Vector3(0, 2.8, 0), Vector3(0.75, 5.6, 0.8), WHITE, angle)
+		_box(p + Vector3(0, 0.45, 0), Vector3(1.2, 0.9, 1.2), color, angle)
+		_box(p + Vector3(0, 4.95, 0), Vector3(1.15, 0.22, 1.15), color, angle)
+		_collision_box(p + Vector3(0, 2.7, 0), Vector3(0.85, 5.4, 0.85))
+	_box(pos + Vector3(0, 5.8, 0), Vector3(width + 1.1, 1.45, 0.7), color, angle)
+	_box(pos + Vector3(0, 6.6, 0), Vector3(width + 1.9, 0.18, 1.0), WHITE, angle)
+	_box(pos + Vector3(0, 4.98, 0), Vector3(width + 1.1, 0.16, 0.85), WHITE, angle)
+	_sign(title, pos + b * Vector3(0, 5.8, 0.38), 0.85 if width > 15 else 0.62, WHITE, angle)
+	# Reverse face remains readable when returning to the square.
+	_sign(title, pos + b * Vector3(0, 5.8, -0.38), 0.85 if width > 15 else 0.62, WHITE, angle + PI)
+
+func _square_marquee(pos: Vector3, width: float, title: String, color: Color) -> void:
+	_box(pos + Vector3(0, 4.7, 0), Vector3(width, 1.7, 0.5), color)
+	_box(pos + Vector3(0, 5.65, 0.15), Vector3(width + 1.2, 0.2, 1.0), WHITE)
+	_box(pos + Vector3(0, 3.7, 0.8), Vector3(width + 1.2, 0.2, 2.5), WHITE)
+	_sign(title, pos + Vector3(0, 4.7, 0.3), 1.0, WHITE)
+	for x: float in [-width * 0.34, 0.0, width * 0.34]:
+		_box(pos + Vector3(x, 1.9, -0.2), Vector3(width * 0.26, 3.2, 0.15), Color("426f7b"), 0.0, false)
+		_box(pos + Vector3(x, 1.9, -0.08), Vector3(0.16, 3.3, 0.13), WHITE, 0.0, false)
+
+func _wayfinding(pos: Vector3, district: String, line_one: String, line_two: String, angle: float = 0.0) -> void:
+	var b := Basis(Vector3.UP, angle)
+	_shape("cylinder", pos + Vector3(0, 1.8, 0), Vector3(0.12, 3.6, 0.12), INK)
+	_box(pos + Vector3(0, 3.3, 0), Vector3(4.2, 0.7, 0.16), TEAL, angle)
+	_box(pos + Vector3(0, 2.6, 0), Vector3(4.2, 0.65, 0.16), WHITE, angle)
+	_box(pos + Vector3(0, 1.93, 0), Vector3(4.2, 0.65, 0.16), WHITE, angle)
+	_sign(district, pos + b * Vector3(0, 3.3, 0.1), 0.34, WHITE, angle)
+	_sign(line_one, pos + b * Vector3(0, 2.6, 0.1), 0.3, INK, angle)
+	_sign(line_two, pos + b * Vector3(0, 1.93, 0.1), 0.3, INK, angle)
+
 func _build_horizon() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2400, 2400)
@@ -335,9 +401,10 @@ func _build_horizon() -> void:
 	water.mesh = plane
 	water.position = Vector3(0, -0.26, 0)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var water_material := ShaderMaterial.new()
-	water_material.shader = load("res://shaders/coast_water.gdshader") as Shader
-	water.material_override = water_material
+	_water_material = ShaderMaterial.new()
+	_water_material.shader = load("res://shaders/coast_water.gdshader") as Shader
+	_water_material.set_shader_parameter("motion_rate", 0.0 if _reduced_motion else 1.0)
+	water.material_override = _water_material
 	add_child(water)
 	# Distant silhouettes give depth while remaining cheap, static scenery.
 	for i: int in range(22):

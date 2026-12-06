@@ -11,6 +11,8 @@ signal pause_requested
 signal resume_requested
 signal reset_requested
 signal character_selected(kind: String)
+signal album_requested
+signal motion_changed(reduced: bool)
 signal map_requested
 signal sound_toggled(enabled: bool)
 
@@ -31,7 +33,6 @@ var _start_button: Button
 var _title_location: Label
 var _brand: Label
 var _district: Label
-var _star_label: Label
 var _mission: Label
 var _hint: Label
 var _speed: Label
@@ -41,6 +42,8 @@ var _action: Button
 var _jump: Button
 var _boost: Button
 var _map_button: Button
+var _album_button: Button
+var _motion: Button
 var _pause_button: Button
 var _minimap: CoastMap
 var _map_frame: Panel
@@ -158,6 +161,11 @@ class CoastMap extends Control:
 		for marker: Dictionary in markers:
 			var mpos: Vector3 = marker.get("position", Vector3.ZERO)
 			var col: Color = marker.get("color", Color("ffbb69"))
+			if marker.get("target", false):
+				var point := _point(mpos)
+				var radius := maxf(4 * k, 3)
+				draw_colored_polygon(PackedVector2Array([point+Vector2.UP*radius, point+Vector2.RIGHT*radius, point+Vector2.DOWN*radius, point+Vector2.LEFT*radius]), Color("ab4e28"))
+				continue
 			draw_circle(_point(mpos), maxf(2.8 * k, 2.0), Color("233c4b"))
 			draw_circle(_point(mpos), maxf(1.8 * k, 1.5), col)
 		var player := _point(player_pos)
@@ -169,8 +177,8 @@ class CoastMap extends Control:
 		draw_polyline(PackedVector2Array([arrow[0], arrow[1], arrow[2], arrow[3], arrow[0]]), Color("163b4c"), maxf(1.0, k), true)
 		if expanded:
 			var font := ThemeDB.fallback_font
-			draw_string(font, _point(Vector3(-85, 0, -125)), "PASTEL QUARTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2d555f"))
-			draw_string(font, _point(Vector3(-29, 0, 44)), "SUNSHINE SQUARE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2d555f"))
+			draw_string(font, _point(Vector3(-85, 0, -125)), "PALM HEIGHTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2d555f"))
+			draw_string(font, _point(Vector3(-29, 0, 44)), "LORE SQUARE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2d555f"))
 			draw_string(font, _point(Vector3(90, 0, 135)), "THE BEACH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2d555f"))
 	static func _box(color: Color, radius: int) -> StyleBoxFlat:
 		var box := StyleBoxFlat.new()
@@ -253,11 +261,10 @@ func _build_game() -> void:
 	_brand = _label(_game, "LORE COAST", 24)
 	_brand.add_theme_color_override("font_shadow_color", Color(0.04, 0.1, 0.15, 0.45))
 	_brand.add_theme_constant_override("shadow_offset_y", 2)
-	_district = _label(_game, "SUNSHINE SQUARE", 13, Color("e7efdc"))
-	var star_panel := _panel(_game, Color(0.08, 0.17, 0.24, 0.85), 22)
-	_place(star_panel, 906, 26, 160, 46)
-	_star_label = _label(star_panel, "✦  0 / 24", 20, Color("ffda92"))
-	_place(_star_label, 18, 4, 136, 38)
+	_district = _label(_game, "LORE SQUARE", 13, Color("e7efdc"))
+	_album_button = _button(_game, "ALBUM   0 / 12", MINT, INK, 16, 22)
+	_place(_album_button, 896, 26, 169, 46)
+	_album_button.pressed.connect(func() -> void: album_requested.emit())
 	_map_button = _button(_game, "MAP", Color(0.08, 0.17, 0.24, 0.85), PAPER, 15, 22)
 	_map_button.pressed.connect(func() -> void: map_requested.emit())
 	_place(_map_button, 1080, 26, 76, 46)
@@ -269,7 +276,7 @@ func _build_game() -> void:
 	_minimap = CoastMap.new()
 	_map_frame.add_child(_minimap)
 	_place(_minimap, 8, 8, 166, 171)
-	var north := _label(_map_frame, "N  ↑                 SUNSHINE KEYS", 9, Color("e5e7cb"))
+	var north := _label(_map_frame, "N  ↑                 LORE COAST", 9, Color("e5e7cb"))
 	_place(north, 12, 179, 165, 18)
 	_stick = Thumbstick.new()
 	_game.add_child(_stick)
@@ -284,7 +291,7 @@ func _build_game() -> void:
 	_boost.button_down.connect(func() -> void: sprint_changed.emit(true))
 	_boost.button_up.connect(func() -> void: sprint_changed.emit(false))
 	_mission_panel = _panel(_game, Color(0.08, 0.17, 0.24, 0.88), 18)
-	var eyebrow := _label(_mission_panel, "YOUR NEXT LITTLE ADVENTURE", 10, MINT)
+	var eyebrow := _label(_mission_panel, "FIELD GUIDE", 10, MINT)
 	_place(eyebrow, 20, 10, 450, 18)
 	_mission = _label(_mission_panel, "Meet your friends in Sunshine Square", 17)
 	_place(_mission, 20, 31, 440, 28)
@@ -295,31 +302,28 @@ func _build_game() -> void:
 	_hint.add_theme_constant_override("shadow_offset_y", 2)
 	_speed = _label(_game, "", 25)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_exclusions = [_action, _jump, _boost, _map_button, _pause_button, _map_frame, _stick, _mission_panel]
+	_exclusions = [_action, _jump, _boost, _album_button, _map_button, _pause_button, _map_frame, _stick, _mission_panel]
 
 func _build_title() -> void:
 	_title = _base_control(_canvas)
 	_title.mouse_filter = Control.MOUSE_FILTER_STOP
 	_title_panel = _panel(_title, Color(0.055, 0.12, 0.18, 0.93), 28)
-	var eyebrow := _label(_title_panel, "WELCOME TO YOUR OWN LITTLE WORLD", 12, MINT)
-	_place(eyebrow, 36, 30, 468, 25)
-	var title := _label(_title_panel, "LORE\nCOAST", 70, PAPER)
-	title.add_theme_constant_override("line_spacing", -9)
-	_place(title, 32, 60, 450, 165)
-	var subtitle := _label(_title_panel, "A little city. A big adventure.", 23, Color("f6c5a6"))
-	_place(subtitle, 36, 229, 470, 36)
-	var description := _label(_title_panel, "Cruise the coast. Find your friends.\nMake a little mischief. Bring everyone together.", 16, MUTED)
-	_place(description, 36, 277, 468, 56)
-	var tags := _label(_title_panel, "OPEN WORLD     •     FIVE FRIENDS     •     YOUR PACE", 10, MINT)
-	_place(tags, 36, 344, 468, 28)
+	var title := _label(_title_panel, "Lore\nCoast", 78, PAPER)
+	title.add_theme_font_override("font", preload("res://assets/fonts/CharacterBold.ttf"))
+	title.add_theme_constant_override("line_spacing", -14)
+	_place(title, 32, 30, 450, 220)
+	var subtitle := _label(_title_panel, "The Coastal Collection", 25, MINT)
+	_place(subtitle, 36, 251, 470, 44)
+	var description := _label(_title_panel, "Meet six friends and fill your field guide\nwith keepsakes from the square to the pier.", 18, MUTED)
+	_place(description, 36, 301, 468, 70)
 	var choose := _label(_title_panel, "WHO'S EXPLORING TODAY?", 11, PAPER)
 	_place(choose, 36, 387, 460, 24)
-	var kinds: Array[String] = ["A", "F", "One", "Two", "Three"]
-	var titles: Array[String] = ["A", "F", "1", "2", "3"]
+	var kinds: Array[String] = ["A", "F", "One", "Two", "Three", "Digit1"]
+	var titles: Array[String] = ["A", "F", "One", "Two", "Three", "1"]
 	for i in range(kinds.size()):
 		var kind: String = kinds[i]
-		var b := _button(_title_panel, titles[i], Color("294452"), PAPER, 25, 14)
-		_place(b, 36 + i * 89, 421, 77, 57)
+		var b := _button(_title_panel, titles[i], Color("294452"), PAPER, 17, 14)
+		_place(b, 36 + i * 74, 421, 68, 57)
 		b.pressed.connect(func() -> void: _select_character(kind))
 		_character_buttons[kind] = b
 	_start_button = _button(_title_panel, "LET'S EXPLORE     →", CORAL, INK, 20, 16)
@@ -327,7 +331,7 @@ func _build_title() -> void:
 	_start_button.pressed.connect(func() -> void: start_requested.emit())
 	var note := _label(_title_panel, "YOUR ADVENTURE SAVES AUTOMATICALLY", 10, MUTED)
 	_place(note, 36, 576, 460, 20)
-	_title_location = _label(_title, "SUNSHINE KEYS\nA place to get wonderfully lost.", 17, PAPER)
+	_title_location = _label(_title, "Lore Square   ·   Ocean Drive", 17, PAPER)
 	_title_location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title_location.add_theme_color_override("font_shadow_color", Color(0.04, 0.1, 0.15, 0.6))
 	_title_location.add_theme_constant_override("shadow_offset_y", 2)
@@ -351,9 +355,9 @@ func _build_map() -> void:
 	_map_overlay.add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map_panel = _panel(_map_overlay, INK, 26)
-	var title := _label(_map_panel, "THE COAST IS YOURS.", 30)
+	var title := _label(_map_panel, "City map", 30)
 	_place(title, 36, 25, 850, 48)
-	var subtitle := _label(_map_panel, "A whole little world, just around the corner.", 15, MUTED)
+	var subtitle := _label(_map_panel, "North is up.", 15, MUTED)
 	_place(subtitle, 36, 77, 850, 28)
 	var close := _button(_map_panel, "CLOSE  ×", Color("294452"), PAPER, 15, 16)
 	_place(close, 939, 28, 138, 48)
@@ -361,9 +365,9 @@ func _build_map() -> void:
 	_large_map = CoastMap.new()
 	_large_map.expanded = true
 	_map_panel.add_child(_large_map)
-	var legend := _label(_map_panel, "MAKE YOUR OWN WAY", 12, MINT)
+	var legend := _label(_map_panel, "MAP KEY", 12, MINT)
 	_place(legend, 763, 146, 315, 28)
-	var description := _label(_map_panel, "Pastel streets. Salty air.\nA new friend around every corner.\n\n✦  Golden stars to collect\n●  Friends and places to discover\n▲  You, making memories\n\nTry the beach at golden hour.\nOr see where the road takes you.", 17, PAPER)
+	var description := _label(_map_panel, "◆  Next keepsake\n●  Friends\n●  Beach buggy\n▲  You\n\nEast leads to Ocean Drive\nand Sunshine Pier.", 17, PAPER)
 	_place(description, 763, 191, 315, 340)
 	_map_overlay.hide()
 
@@ -391,7 +395,14 @@ func _build_pause() -> void:
 		_sound.text = "SOUND  ·  ON" if enabled else "SOUND  ·  OFF"
 		sound_toggled.emit(enabled)
 	)
-	_place(_sound, 38, 271, 414, 53)
+	_place(_sound, 38, 271, 200, 53)
+	_motion = _button(_pause_panel, "MOTION  ·  FULL", Color("294452"), PAPER, 16)
+	_motion.toggle_mode = true
+	_motion.toggled.connect(func(reduced: bool) -> void:
+		_motion.text = "MOTION  ·  REDUCED" if reduced else "MOTION  ·  FULL"
+		motion_changed.emit(reduced)
+	)
+	_place(_motion, 252, 271, 200, 53)
 	_reset = _button(_pause_panel, "Start a fresh adventure", Color("294452"), MUTED, 14)
 	_place(_reset, 38, 339, 414, 53)
 	_reset.pressed.connect(func() -> void:
@@ -402,7 +413,7 @@ func _build_pause() -> void:
 			_reset.text = "Tap again to erase progress and restart"
 			_reset.add_theme_color_override("font_color", CORAL)
 	)
-	var controls := _label(_pause_panel, "MOVE  WASD / ARROWS     LOOK  DRAG\nACTION  E     JUMP  SPACE     BOOST  SHIFT\nMAP  M     PAUSE  ESC", 12, MUTED)
+	var controls := _label(_pause_panel, "MOVE  WASD / ARROWS     LOOK  DRAG\nACTION  E     JUMP  SPACE     BOOST  SHIFT\nMAP  M     FIELD GUIDE  B     PAUSE  ESC", 12, MUTED)
 	_place(controls, 38, 419, 414, 75)
 	var credit := _label(_pause_panel, "A personal fan project. Not affiliated with the creators\nof Alphabet Lore, Number Lore, or Numberblocks.", 10, MUTED)
 	_place(credit, 38, 520, 414, 48)
@@ -439,10 +450,10 @@ func _build_completion() -> void:
 	var star := _label(_completion_panel, "✦  ✦  ✦", 48, Color("ffdb92"))
 	star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(star, 40, 27, 460, 70)
-	var title := _label(_completion_panel, "YOU MADE IT SHINE.", 30, PAPER)
+	var title := _label(_completion_panel, "Collection complete!", 30, PAPER)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(title, 26, 116, 488, 48)
-	var copy := _label(_completion_panel, "New friends. A thousand little discoveries.\nThe best adventures are the ones you make.\n\nAnd the coast? It's still yours to explore.", 17, MUTED)
+	var copy := _label(_completion_panel, "Twelve keepsakes, six friends, one field guide.\nEvery page is yours to visit again.", 17, MUTED)
 	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(copy, 30, 187, 480, 145)
 	var keep_going := _button(_completion_panel, "KEEP EXPLORING   →", CORAL, INK, 18)
@@ -479,6 +490,13 @@ func _layout() -> void:
 	_place(_large_map, 36, 128, minf(690, (_canvas_height - 253) * 0.96), _canvas_height - 253)
 	_place(_completion_panel, 370, maxf(20, (_canvas_height - 466) * 0.5), 540, 466)
 
+func apply_settings(kind: String, sound: bool, reduced: bool) -> void:
+	_select_character(kind, false)
+	_sound.set_pressed_no_signal(sound)
+	_sound.text = "SOUND  ·  ON" if sound else "SOUND  ·  OFF"
+	_motion.set_pressed_no_signal(reduced)
+	_motion.text = "MOTION  ·  REDUCED" if reduced else "MOTION  ·  FULL"
+
 func show_title(has_save: bool = false) -> void:
 	_game_active = false
 	_title.show()
@@ -501,7 +519,7 @@ func start_game() -> void:
 
 func update_status(district: String, stars: int, total: int, mission: String, hint: String, speed: float, driving: bool) -> void:
 	_district.text = district.to_upper()
-	_star_label.text = "✦  %d / %d" % [stars, total]
+	_album_button.text = "ALBUM   %d / %d" % [stars, total]
 	_mission.text = mission
 	_hint.text = hint
 	_speed.text = "%02d  km/h" % roundi(absf(speed) * 3.6) if driving else ""
@@ -557,7 +575,7 @@ func clear_touch() -> void:
 	sprint_changed.emit(false)
 
 func has_modal() -> bool:
-	return _title.visible or _pause.visible or _map_overlay.visible or _completion.visible
+	return not visible or _title.visible or _pause.visible or _map_overlay.visible or _completion.visible
 
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:
