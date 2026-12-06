@@ -1,6 +1,6 @@
 """Build the One likeness candidate with Blender 5.2, in metres, facing -Y.
 
-blender -b -P build_one.py -- [--render-dir /path/to/review/stills]
+blender -b -P build_one.py -- [--smile-revision] [--render-dir /path/to/review/stills]
 The GLB contains only the grounded character. Studio equipment is render-only.
 """
 import argparse
@@ -72,7 +72,7 @@ def ellipsoid_front(name, x, z, rx, rz, back, bulge, mat, segments=48):
     return front_loft(name, loops, mat)
 
 
-def build_character():
+def build_character(smile_revision=False):
     body = material("One_Body", "C50812", 0.39, 0.20)
     rim = material("One_FaceRim", "831B24", 0.40)
     limbs = material("One_Limbs", "741B21", 0.44)
@@ -153,19 +153,27 @@ def build_character():
             arc = sqrt(1 - u*u)
             center = .497 + .062*u*u - .010*u
             edge = center + (-.043 if lower else .044*.78) * arc
-            width = (.014 if lower else .023) * arc * (1 - (u / span)**4)
+            if smile_revision and lower:
+                # The reference lower tooth rises in the middle; a curved
+                # strip following the bottom lip leaves too much dark space.
+                dome = .501 - .044 * (u / span)**2 - .010*u
+                width = dome - edge
+                if width <= 0:
+                    continue
+            else:
+                width = (.014 if lower else .023) * arc * (1 - (u / span)**4)
             a, b = (edge - .003, edge + width) if lower else (edge - width, edge + .003)
             vertices.extend(((x, -.441, a), (x, -.441, b)))
-            if i:
-                j = 2*i
+            if len(vertices) > 2:
+                j = len(vertices) - 2
                 faces.append((j-2, j, j+1, j-1))
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(vertices, [], faces)
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
         mesh.materials.append(tooth)
-    teeth("UpperSmile", False, .93)
-    teeth("LowerSmile", True, .73)
+    teeth("UpperSmile", False, .73 if smile_revision else .93)
+    teeth("LowerSmile", True, .78 if smile_revision else .73)
 
     # The numeral in this still is a narrow, round-ended stroke without a flag or foot.
     limb("Numberling", [
@@ -178,7 +186,7 @@ def build_character():
     bpy.ops.object.select_all(action="SELECT")
     bpy.context.view_layer.objects.active = cube
     bpy.ops.object.join()
-    cube.name = "SM_CoastOne"
+    cube.name = "SM_CoastOne_Smile02" if smile_revision else "SM_CoastOne"
     cube.data.name = cube.name
     bpy.context.scene.cursor.location = (0, 0, 0)
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
@@ -236,11 +244,12 @@ def render_study(directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--smile-revision", action="store_true")
     parser.add_argument("--render-dir", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    build_character()
-    destination = Path(__file__).resolve().with_name("SM_CoastOne.glb")
+    character = build_character(args.smile_revision)
+    destination = Path(__file__).resolve().with_name(character.name + ".glb")
     bpy.ops.export_scene.gltf(filepath=str(destination), export_format="GLB", use_selection=True,
                               export_texcoords=False, export_tangents=False, export_yup=True)
     if args.render_dir:
