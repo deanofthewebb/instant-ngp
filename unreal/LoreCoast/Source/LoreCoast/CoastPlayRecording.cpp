@@ -177,7 +177,9 @@ struct FPlayRecording
                 Sample->Id = ++Requested;
                 Sample->Seconds = Age;
                 Grabber->CaptureThisFrame(Sample);
-                NextSample = Now + SamplePeriod;
+                // Keep the private acting study on a 30 Hz clock. Scheduling from the late
+                // frame itself would discard every second frame on a 20–25 Hz viewport.
+                NextSample = bCameraReview ? StartTime + (FMath::FloorToDouble(Age * 30.) + 1.) / 30. : Now + SamplePeriod;
             }
         }
         if (StopTime != 0 && Grabber && (!Grabber->HasOutstandingFrames() || Now - StopTime > 2.0))

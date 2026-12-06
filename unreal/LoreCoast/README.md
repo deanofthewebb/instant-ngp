@@ -50,6 +50,8 @@ Replace `<take-folder>` with the folder name from the log. The MP4 stays in the 
 
 For a repeatable private camera comparison, run a separate Mac Development game for each lead with `-LoreCoastExplorer -LoreCoastCameraLead=Explorer` or `-LoreCoastExplorer -LoreCoastCameraLead=Navigator`. The game creates its own isolated save, requires both rigs and records 24 seconds from the real viewport. Scripted actions follow that lead’s opening, call the partner and walk away, across and toward the gameplay camera. The opening and reply use three-second dollies for this review. The manifest labels the scripted input and the private `actions.csv` lists each shot. Use the private encoding command above.
 
+The private camera recorder samples up to 30 times per second. The exported movie keeps the timestamps from the original frame requests. The local encoder accepts private films in `Saved/PrivateStoryRecordings` or outside the checkout.
+
 ### Record the public Five and workshop film
 
 Run `bash Tools/play-mac.sh -LoreCoastCrewFilm` for the standalone Mac Development replay. The game earns the shore crew through the lantern actions in a fresh review save. Recording starts at the dock with Two and Three ready to board. The script boards both, welcomes Five, takes the paper ferry apart into 2 and 3, then splits the last three again to make the sound postcard’s 2, 2 and 1. Both kept arrangements play through the game mixer.
