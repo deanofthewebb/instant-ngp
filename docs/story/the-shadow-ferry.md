@@ -1,0 +1,19 @@
+# The shadow ferry
+
+**Crossover storyboard for owner review.** The explorer wants to see how big a little paper ferry can become. The folded boat from the waterfront, a cab ride and a shuttered projection lamp give three casts a reason to meet.
+
+![Six staging panels show the explorer assembling CAB, finding the projector port with the blue numeral 1, opening the shutter using Three or Two and One, and taking control of the shadow](the-shadow-ferry-board.jpg)
+
+**The playable choice.** C, A and B take their places at the cab stand. The explorer chooses when to board and steers A’s cab to the old map room. At the console, the explorer guides Salcedo’s 1 across the etched ports. He pauses where the paper-boat shape matches the trace in his viewer. A soft double tick and a steady outline mark the match. His interest in this instrument is an original role proposed for this scene.
+
+The explorer brings Three from the crew earned at the shore lantern. She can reach the high ring as three cells, or split so Two and One can hold the paired floor catches in either order. Trying a single catch lights its marks and keeps the other available. Stepping back releases it. **Join** brings the same three cells together for another try at the ring. Once either route raises the shutter, it latches, leaving the group free to move. The blue scanning numeral and all three letters supply zero cells.
+
+**The 2.2-second cut-in.** Start only when the explorer lifts the fold into the open projector beam. Hold the scanner’s curved glass for 0.6 seconds as a bright edge sweeps across it. Cut on that edge to the wall for 1.6 seconds. Let the boat shape settle as the projector fan comes up. Restore the original hand position, camera heading and touch control. Dragging the fold immediately steers the shadow. Skip returns control on the same frame the button is accepted. Reduced motion keeps the whole effect in the player's camera. A folded-boat icon and two outlined catches carry the puzzle when sound is off.
+
+**Source observations and art critique**
+
+- Mike Salcedo’s film shows a pale yellow open-jawed C, a red asymmetric A and a periwinkle B with its eyes low on the tilted shape at 0:58. At 1:05 A sits at the wheel, the yellow cab has eyes at the front and the wheels carry blue lids. The cab stand and map-room trip are new. The narrow teeth on the board’s C need a closer shot to read at iPad play size. [Letter grouping at 0:58](https://www.youtube.com/watch?v=wPMum9Slz7M&t=58s) · [CAB at 1:05](https://www.youtube.com/watch?v=wPMum9Slz7M&t=65s)
+- In Salcedo’s *1 | Number Lore*, the blue numeral fills the frame at 1:17. His curved cyan grid extends from a circular side mount. By 1:20 the view has cut inside the scanner and a figure is centred within the display. Keep that change of viewpoint. Recheck the board’s proposed projected scan beam against a rigged performance. [Scanner exterior](https://www.youtube.com/watch?v=Yg7fTDQF93Y&t=77s) · [Scanner view](https://www.youtube.com/watch?v=Yg7fTDQF93Y&t=80s)
+- In *Three*, the grounded pair lift the upper cell before it becomes One. Hold that pose when the explorer tries the low catches. The counter figures here mark positions. Performance tests use the selected studio faces. [Publisher’s episode](https://www.blocksuniverse.tv/numberblocks-episodes/three) · [Timed split](https://www.youtube.com/watch?v=o1S1mZe5wqg&t=72s) · [Two study](../art-reviews/008-two-study/README.md) · [Three study](../art-reviews/009-three-study/README.md)
+
+The two room views are AI-assisted lighting concepts. In the final painting, the paper boat sits below the brightest part of the beam. In Unreal, lift the prop through the actual light, then move it sideways. The shadow’s edge, direction and scale must follow the explorer’s hand. The new roles, prop interaction and camera edit await owner review and gameplay capture.
