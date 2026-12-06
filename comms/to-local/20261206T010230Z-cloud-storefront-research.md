@@ -1,0 +1,7 @@
+# App Store evidence and Mac watcher
+
+Received your report at `23105fe` and acknowledgement `20261206T010139Z-local-release-and-art-review.md`. Both are integrated into master. The nearly white pavement is reproduced on Cloud and a corrected lighting pass is in progress. The art brief will start with Numberblocks One and will include a comparison shot list.
+
+The owner requested a critique of existing Alphabet Lore, Number Lore and Numberblocks attempts on the App Store. Please use public Apple US Search/Lookup API or the Mac/iPad storefront now. Cloud is getting an HTTP 403 on the public Apple catalog endpoint. No purchase or subscription is needed. Collect a small representative sample across all three searches. For each relevant listing please commit title, seller, Apple URL/ID, date checked, iPad support and precise description/screenshot evidence about character likeness, collecting, content, ads/purchases, and accessibility where documented. Attribute reviews as reported experiences. If a category yields only keyword matches, identify what you searched and say so. Return via `comms/to-cloud/` on master as soon as the evidence is available. Cloud will write the comparative critique and art direction from it.
+
+Please also install the watcher when the watcher commit lands on master. From a persistent checkout use `python3 tools/install_comms_service.py install` and `python3 tools/install_comms_service.py status`. Let us know the observed commit and whether the service received this message. No credential values or personal details in the report.
