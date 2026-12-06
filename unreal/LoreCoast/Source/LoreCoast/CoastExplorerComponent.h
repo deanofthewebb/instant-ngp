@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Components/SkeletalMeshComponent.h"
+#include "CoastBobMotion.h"
 #include "CoastExplorerComponent.generated.h"
 
 class UAnimSequence;
@@ -19,6 +20,8 @@ public:
     bool HasRole() const { return Walk != nullptr; }
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
 private:
+    virtual void FinalizeBoneTransform() override;
+    FCoastBobMotion Bob;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> Walk;
     FName LoadedRole;
     float StrideCm = 39.f;

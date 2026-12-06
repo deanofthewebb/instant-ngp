@@ -184,7 +184,20 @@ void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, do
         Subject->GetComponentScale().Z, 80., 210.);
     const FVector Feet = Subject->GetComponentLocation();
     const FVector ScreenRight = FVector::CrossProduct(FVector::UpVector, -ToCamera);
+    PortraitBob.Bind(nullptr);
     const bool HoldingRecorder = AtOpening && !AtBench && PoseWithRecorder(*Subject,ScreenRight);
+    if (HoldingRecorder)
+    {
+        PortraitBob.Bind(Subject->GetSkeletalMeshAsset());
+        if (PortraitBob.HeadIndex != INDEX_NONE)
+        {
+            const FName Head = Subject->GetBoneName(PortraitBob.HeadIndex);
+            ListeningHead = ListeningPose->GetBoneTransformByName(Head, EBoneSpaces::ComponentSpace);
+            ListeningHeadParent = ListeningPose->GetBoneTransformByName(Subject->GetParentBone(Head), EBoneSpaces::ComponentSpace);
+            LastListeningAge = 0.;
+            PortraitBob.Advance(0., 0.);
+        }
+    }
     const double Distance = AtBench ? (AtOpening ? 1.36 : 1.30) : .80;
     const double Framing = AtBench ? .68 : .825;
     PortraitForward = -ToCamera * (Height * .022);
@@ -226,6 +239,55 @@ void ACoastRoleSession::BeginPortrait(ECoastSibling Role, bool HoldForReview, do
     if (Driver->PlayerCameraManager) Driver->PlayerCameraManager->SetGameCameraCutThisFrame();
 }
 
+void ACoastRoleSession::TurnTowardFerry(double Age)
+{
+    if (PortraitBob.HeadIndex == INDEX_NONE || !ListeningPose) return;
+    // Hear the ferry, follow it, then glance back to the recorder. The actor
+    // turns on the same real-time beat at both gameplay and review cameras.
+    const double Yaw = 41. * FMath::SmoothStep(.12, .47, Age) -
+        18. * FMath::SmoothStep(.73, 1.06, Age) - 23. * FMath::SmoothStep(1.38, 1.83, Age);
+    const double Nod = 4. * FMath::SmoothStep(.80, 1.23, Age) - 4. * FMath::SmoothStep(1.60, 1.99, Age);
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    const bool bRecordMotion = bCameraReviewRunning && FParse::Param(FCommandLine::Get(), TEXT("LoreCoastHairStudy")) &&
+        FMath::FloorToInt(Age * 12.) > FMath::FloorToInt(LastListeningAge * 12.);
+#endif
+    PortraitBob.Advance(Yaw, Age - LastListeningAge);
+    LastListeningAge = Age;
+    FTransform Head = ListeningHead;
+    const FQuat Look = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw)) *
+        FQuat(FVector::ForwardVector, FMath::DegreesToRadians(-Nod));
+    Head.SetRotation((Look * ListeningHead.GetRotation()).GetNormalized());
+    TArray<FTransform>& Locals = ListeningPose->BoneSpaceTransforms;
+    Locals[PortraitBob.HeadIndex] = Head.GetRelativeTransform(ListeningHeadParent);
+    PortraitBob.Evaluate(Head, [&Locals](int32 Index, const FTransform& Link, const FTransform& Parent)
+    {
+        Locals[Index] = Link.GetRelativeTransform(Parent);
+    });
+    ListeningPose->MarkRefreshTransformDirty();
+    ListeningPose->RefreshBoneTransforms();
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+    if (bRecordMotion)
+    {
+        // Read back a virtual hem point on each evaluated tip relative to the
+        // moving head. Camera movement and a rigid head turn measure zero.
+        const auto& Rig = StagedPerformer->GetSkeletalMeshAsset()->GetRefSkeleton();
+        const auto& Bind = Rig.GetRefBonePose();
+        auto HemOffset = [&](FName Name)
+        {
+            const int32 Tip = Rig.FindBoneIndex(Name);
+            const FTransform& Root = Bind[Rig.GetParentIndex(Tip)];
+            const FTransform TipInHead = Bind[Tip] * Root;
+            const FVector Hem = TipInHead.GetLocation() + .8 * (TipInHead.GetLocation() - Root.GetLocation());
+            const FTransform CurrentTip = ListeningPose->GetBoneTransformByName(Name, EBoneSpaces::ComponentSpace);
+            return FVector::Distance(Head.TransformPosition(Hem),
+                CurrentTip.TransformPosition(TipInHead.InverseTransformPosition(Hem)));
+        };
+        UE_LOG(LogTemp, Display, TEXT("Recorder turn age=%.3f yaw=%.3f hair_lag=%.3f hems_cm=%.3f,%.3f"),
+            Age, Yaw, PortraitBob.Lag, HemOffset(TEXT("BobPosXTip")), HemOffset(TEXT("BobNegXTip")));
+    }
+#endif
+}
+
 void ACoastRoleSession::UpdatePortrait()
 {
     double Alpha = 1.;
@@ -235,6 +297,7 @@ void ACoastRoleSession::UpdatePortrait()
         if (Now >= PortraitDeadline) { FinishPortrait(); return; }
         Alpha = (Now-PortraitStarted)/(PortraitDeadline-PortraitStarted);
     }
+    TurnTowardFerry(FPlatformTime::Seconds() - PortraitStarted);
     const double Approach = FMath::SmoothStep(0., 1., Alpha);
     FVector Eye = PortraitEye + Approach * PortraitForward;
     FVector Aim = PortraitAim;
@@ -252,6 +315,15 @@ void ACoastRoleSession::UpdatePortrait()
         const bool bOppositeSide = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastOtherProfile"));
         Eye = Pivot + Offset.RotateAngleAxis((bOppositeSide ? -Angle : Angle) * Turn, FVector::UpVector);
         Aim = FMath::Lerp(Aim, FVector(Pivot.X, Pivot.Y, Aim.Z + Offset.Z * .065), Turn);
+    }
+    else if (bCameraReviewRunning && bStagedPortrait && StagedPerformer && PortraitRole == ECoastSibling::Navigator &&
+        FParse::Param(FCommandLine::Get(), TEXT("LoreCoastHairStudy")))
+    {
+        // Stay on the dock mark. Movement against the jaw now comes entirely
+        // from the performer, with one consistent viewpoint through the turn.
+        const FVector Pivot = StagedPerformer->GetComponentLocation();
+        Eye = Pivot + (PortraitEye - Pivot).RotateAngleAxis(-24., FVector::UpVector);
+        Aim = FVector(Pivot.X, Pivot.Y, PortraitAim.Z);
     }
 #endif
     Lens->SetWorldLocationAndRotation(Eye, (Aim - Eye).Rotation());
@@ -282,6 +354,7 @@ void ACoastRoleSession::FinishPortrait()
         UE_LOG(LogTemp, Display, TEXT("Live role view restored %.3f wall seconds after input"),
             FPlatformTime::Seconds() - (PortraitDeadline - RadioInsertSeconds));
 #endif
+    PortraitBob.Bind(nullptr);
     PortraitView.Reset();
     bPortraitHeld = false;
     bStagedPortrait = false;

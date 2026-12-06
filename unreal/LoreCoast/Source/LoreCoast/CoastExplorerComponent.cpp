@@ -53,6 +53,7 @@ bool UCoastExplorerComponent::LoadRole(FName RoleKey)
     FacingYaw.Reset();
     TurnRate = 0.;
     Cycle = 0.f;
+    Bob.Bind(nullptr);
     SetSkeletalMeshAsset(nullptr);
     if (!IsRequested()) return false;
 
@@ -77,6 +78,7 @@ bool UCoastExplorerComponent::LoadRole(FName RoleKey)
     bReportedMovement = false;
     Walk = Clip;
     SetSkeletalMeshAsset(Mesh);
+    Bob.Bind(Mesh);
     SetAnimationMode(EAnimationMode::AnimationSingleNode);
     PlayAnimation(Clip, true);
     Stop();
@@ -130,5 +132,19 @@ void UCoastExplorerComponent::TickComponent(float DeltaTime, ELevelTick TickType
         SetPosition(Cycle * Walk->GetPlayLength(), false);
         if (FMath::IsNearlyEqual(Cycle, Neutral)) bWalking = false;
     }
+    if (Bob.HeadIndex != INDEX_NONE)
+        Bob.Advance(GetComponentRotation().Yaw, DeltaTime);
     Super::TickComponent(DeltaTime, TickType, Tick);
+}
+
+
+void UCoastExplorerComponent::FinalizeBoneTransform()
+{
+    TArray<FTransform>& Pose = GetEditableComponentSpaceTransforms();
+    if (Pose.IsValidIndex(Bob.HeadIndex))
+        Bob.Evaluate(Pose[Bob.HeadIndex], [&Pose](int32 Index, const FTransform& Link, const FTransform&)
+        {
+            Pose[Index] = Link;
+        });
+    Super::FinalizeBoneTransform();
 }
