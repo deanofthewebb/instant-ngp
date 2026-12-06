@@ -23,6 +23,9 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 
 private:
+    friend struct FCoastCrewReview;
+    FString SaveSlot = TEXT("LoreCoastCrew01");
+    bool bLoadedCrewSlot = false;
     enum class EAction { BoardA, BoardB, BoardC, Split, Mix, Welcome, Restart, Dock };
     bool InDock() const;
     bool CanAct(EAction Action) const;

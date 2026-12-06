@@ -16,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Guid.h"
 #include "Misc/Parse.h"
 #include "Styling/CoreStyle.h"
 #include "UObject/ConstructorHelpers.h"
@@ -32,7 +33,6 @@
 
 namespace
 {
-const TCHAR* SlotName = TEXT("LoreCoastCrew01");
 constexpr float SeatSpacing = 32.f;
 constexpr float TransitSeconds = .53f;
 const FLinearColor SeaGlass(.12f, .78f, .60f);
@@ -100,6 +100,27 @@ void ACoastCrewDock::BeginPlay()
         SetActorTickEnabled(false);
         return;
     }
+    if (FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview")))
+    {
+#if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
+        // Kept across real level reopens, unique to this game process.
+        static const FString ReviewSlot = []
+        {
+            FString Candidate;
+            do
+            {
+                Candidate = FString(TEXT("LoreCoastCrewQA_")) + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+            }
+            while (UGameplayStatics::DoesSaveGameExist(Candidate, 0));
+            return Candidate;
+        }();
+        SaveSlot = ReviewSlot;
+#else
+        SetActorHiddenInGame(true);
+        SetActorTickEnabled(false);
+        return;
+#endif
+    }
     TActorIterator<ACoastNumberEncounter> FirstSignal(GetWorld());
     if (FirstSignal)
     {
@@ -114,13 +135,17 @@ void ACoastCrewDock::BeginPlay()
 
 void ACoastCrewDock::LoadProgress()
 {
-    if (!UGameplayStatics::DoesSaveGameExist(SlotName, 0)) return;
+    if (!UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) return;
     TArray<uint8> Bytes;
     FCoastCrewPuzzle::FRecord Record{};
-    if (UGameplayStatics::LoadDataFromSlot(Bytes, SlotName, 0) && Bytes.Num() == int32(Record.size()))
+    if (UGameplayStatics::LoadDataFromSlot(Bytes, SaveSlot, 0) && Bytes.Num() == int32(Record.size()))
     {
         FMemory::Memcpy(Record.data(), Bytes.GetData(), Record.size());
-        if (FCoastCrewPuzzle::Decode(Record, Crew)) return;
+        if (FCoastCrewPuzzle::Decode(Record, Crew))
+        {
+            bLoadedCrewSlot = true;
+            return;
+        }
     }
     bUnreadableSave = true;
     UE_LOG(LogTemp, Warning, TEXT("Lore Coast crew save could not be read. Preserving the existing slot."));
@@ -132,7 +157,7 @@ void ACoastCrewDock::SaveProgress()
     const auto Record = Crew.Encode();
     TArray<uint8> Bytes;
     Bytes.Append(Record.data(), int32(Record.size()));
-    bWriteFailed = !UGameplayStatics::SaveDataToSlot(Bytes, SlotName, 0);
+    bWriteFailed = !UGameplayStatics::SaveDataToSlot(Bytes, SaveSlot, 0);
     if (bWriteFailed)
         UE_LOG(LogTemp, Warning, TEXT("Lore Coast crew save failed. Crew progress is available in this session."));
 }

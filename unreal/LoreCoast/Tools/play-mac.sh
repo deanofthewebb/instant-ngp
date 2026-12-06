@@ -13,7 +13,8 @@ fi
 
 "$build" LoreCoastEditor Mac Development "-Project=$project"
 mkdir -p "$project_dir/Saved/Logs"
-prepare_log="$(mktemp "$project_dir/Saved/Logs/materials.XXXXXX")"
+prepare_dir="$(mktemp -d "$project_dir/Saved/Logs/materials.XXXXXX")"
+prepare_log="$prepare_dir/prepare.log"
 "$editor" "$project" -run=pythonscript "-script=$project_dir/Content/Python/build_coast_materials.py" \
     -AllowCommandletRendering -unattended -nop4 "-abslog=$prepare_log"
 if ! grep -Fq 'Lore Coast terminal assets ready' "$prepare_log"; then

@@ -3,6 +3,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 
 #include "CoastGameMode.h"
+#include "CoastCrewDock.h"
+#include "CoastCrewReview.h"
+#include "Kismet/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CoastNumberEncounter.h"
 #include "Components/StaticMeshComponent.h"
@@ -24,6 +27,7 @@
 #include "Misc/Guid.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "UObject/Package.h"
 #include "Widgets/SViewport.h"
 #include "Widgets/SWindow.h"
 
@@ -68,7 +72,17 @@ struct FReview
     uint32 PreviousCRC = 0;
     uint32 PreviousSceneCRC = 0;
 
-    const TCHAR* Name() const { return Names[static_cast<int32>(Beat)]; }
+    bool bCrewRun = false;
+    bool bInDockSequence = false;
+    bool bAwaitingWorld = false;
+    FCoastCrewReview Crew;
+
+    const TCHAR* Name() const
+    {
+        if (bInDockSequence) return Crew.Name();
+        if (bCrewRun && Beat == EBeat::Stations) return TEXT("01-shore-crew-unlocked");
+        return Names[static_cast<int32>(Beat)];
+    }
 
     bool Finish(bool bSuccess, const FString& Reason)
     {
@@ -197,7 +211,7 @@ struct FReview
                 bSecondPlacement = true;
             }
             return bSecondPlacement && !Actor.IsActorTickEnabled() && BothOnStations() &&
-                Pawn.FerryAnswer().Active && Pawn.FerryAnswer().Seconds >= .26f;
+                (bCrewRun ? Actor.IsSignalSolved() : Pawn.FerryAnswer().Active && Pawn.FerryAnswer().Seconds >= .26f);
         case EBeat::OneAnswer:
             return Pawn.FerryAnswer().Shot() == FCoastFerryAnswer::EShot::One &&
                 Pawn.FerryAnswer().Seconds >= 1.62f && Pawn.FerryAnswer().Turn() >= .999f;
@@ -237,7 +251,7 @@ struct FReview
         if (Maximum - Minimum < 24) return TEXT("The viewport readback was blank or nearly uniform.");
 
         const uint32 SceneCRC = FCrc::MemCrc32(SceneSamples.GetData(), SceneSamples.Num() * sizeof(FColor));
-        if (Beat >= EBeat::OneAnswer && PreviousSceneCRC == SceneCRC)
+        if (!bInDockSequence && Beat >= EBeat::OneAnswer && PreviousSceneCRC == SceneCRC)
             return TEXT("The rendered play area repeated across a camera cut.");
         PreviousSceneCRC = SceneCRC;
         for (FColor& P : Pixels) P.A = 255;
@@ -255,17 +269,62 @@ struct FReview
         return {};
     }
 
+    bool HasPresented(UGameViewportClient& Client, double Now, double Settle)
+    {
+        if (ReadyFrames++ == 0) ReadySince = Now;
+        return ReadyFrames >= 4 && Now - ReadySince >= Settle &&
+            HasVisibleHUD(Client.GetWindow().ToSharedRef());
+    }
+
+    bool DockTick(UGameViewportClient& Client, double Now)
+    {
+        if (Crew.NeedsNewWorld())
+        {
+            // Normal non-seamless travel destroys the old dock, game mode and HUD.
+            bAwaitingWorld = true;
+            const FName Map(*World->GetOutermost()->GetName());
+            const FString OldDock = GetNameSafe(Crew.Dock.Get());
+            Notes += FString::Printf(TEXT("Reopening %s to replace %s and reload slot %s.\n"), *Map.ToString(), *OldDock, *Crew.Slot);
+            UGameplayStatics::OpenLevel(World.Get(), Map);
+            return true;
+        }
+        TActorIterator<ACoastCrewDock> Actor(World.Get());
+        if (!Actor) return true;
+        FString Error;
+        if (!Crew.Stage(**Actor, Error)) return Error.IsEmpty() ? true : Finish(false, Error);
+        if (!HasPresented(Client, Now, .5) || !Crew.VisibleControls(Client.GetWindow().ToSharedRef())) return true;
+        Error = WriteFrame(Client.GetGameViewportWidget().ToSharedRef());
+        if (!Error.IsEmpty()) return Finish(false, FString(Name()) + TEXT(" — ") + Error);
+        Notes += Crew.Evidence();
+        Crew.Next();
+        if (Crew.Step == FCoastCrewReview::EStep::Done)
+            return Finish(true, TEXT("Nine live frames saved. Fresh game worlds restored the partial boarding and the welcomed Five from the isolated slot."));
+        ReadyFrames = 0;
+        Deadline = Now + 45.;
+        return true;
+    }
+
     bool Tick()
     {
         const double Now = FPlatformTime::Seconds();
-        if (!World.IsValid()) return Finish(false, TEXT("Review world was closed."));
         if (Now > Deadline) return Finish(false, FString::Printf(TEXT("Timed out waiting for %s."), Name()));
+        if (bAwaitingWorld) return true;
+        if (!World.IsValid()) return Finish(false, TEXT("Review world was closed."));
 
         UGameViewportClient* Client = World->GetGameViewport();
         auto* PC = World->GetFirstPlayerController();
         auto* Pawn = PC ? Cast<ACoastViewPawn>(PC->GetPawn()) : nullptr;
         if (!Pawn || !Client || !Client->GetWindow().IsValid() || !Client->GetGameViewportWidget().IsValid())
             return true;
+        if (bInDockSequence) return DockTick(*Client, Now);
+        if (bCrewRun && Crew.Slot.IsEmpty())
+        {
+            TActorIterator<ACoastCrewDock> Dock(World.Get());
+            if (!Dock) return true;
+            FString FreshError;
+            if (!Crew.CheckFresh(**Dock, FreshError)) return FreshError.IsEmpty() ? true : Finish(false, FreshError);
+            Notes += FString::Printf(TEXT("Locked start verified. Isolated QA slot %s.\n"), *Crew.Slot);
+        }
         if (!Encounter.IsValid())
         {
             TActorIterator<ACoastNumberEncounter> Actor(World.Get());
@@ -280,6 +339,18 @@ struct FReview
             if (!Encounter->HasReviewedOnePose(Count))
                 return Finish(false, TEXT("The visible gameplay units did not match the grounded Face 03 art and group count."));
         }
+        if (Beat >= EBeat::Two && Beat <= EBeat::Stations)
+        {
+            const int32 Expected = Beat == EBeat::Three || Beat == EBeat::Reach ? 3 : 2;
+            if (!Encounter->HasStudyGroupPose(Expected))
+                return Finish(false, TEXT("The grounded study mesh, unit count or authored reach palm did not match this beat."));
+        }
+        if (bCrewRun && Beat == EBeat::Stations)
+        {
+            FString UnlockError;
+            if (!Crew.CheckUnlock(UnlockError)) return UnlockError.IsEmpty() ? true : Finish(false, UnlockError);
+            Pawn->SkipFerryAnswer();
+        }
         if (Beat >= EBeat::Ones && !Pawn->GetActorLocation().Equals(SignalCamera, 0.01))
             return Finish(false, TEXT("Gameplay camera moved during the fixed-angle sequence."));
         if (Beat >= EBeat::Stations)
@@ -291,20 +362,20 @@ struct FReview
                 !FMath::IsNearlyEqual(Camera->GetFOVAngle(), Pawn->ViewFOV(), 0.1f))
                 return true;
         }
-        if (ReadyFrames++ == 0) ReadySince = Now;
-        const double Settle = Beat == EBeat::Approach ? 3.0 : 0.5;
-        if (ReadyFrames < 4 || Now - ReadySince < Settle || !HasVisibleHUD(Client->GetWindow().ToSharedRef()))
-            return true;
-
-        const FString Error = WriteFrame(Client->GetGameViewportWidget().ToSharedRef());
-        if (!Error.IsEmpty()) return Finish(false, FString(Name()) + TEXT(" — ") + Error);
+        if (!bCrewRun || Beat == EBeat::Stations)
+        {
+            if (!HasPresented(*Client, Now, Beat == EBeat::Approach ? 3.0 : .5)) return true;
+            const FString Error = WriteFrame(Client->GetGameViewportWidget().ToSharedRef());
+            if (!Error.IsEmpty()) return Finish(false, FString(Name()) + TEXT(" — ") + Error);
+        }
         if (bHoldingContact)
         {
             Encounter->CustomTimeDilation = 1.0f;
             Encounter->SetActorTickEnabled(true);
             bHoldingContact = false;
         }
-        Beat = static_cast<EBeat>(static_cast<int32>(Beat) + 1);
+        if (bCrewRun && Beat == EBeat::Stations) bInDockSequence = true;
+        else Beat = static_cast<EBeat>(static_cast<int32>(Beat) + 1);
         if (Beat == EBeat::Count) return Finish(true, TEXT("All eleven live frames saved, including the shore reaction, ferry reply and restored player camera."));
         bIssued = false;
         ReadyFrames = 0;
@@ -316,15 +387,45 @@ struct FReview
 
 void LoreCoastReview::StartIfRequested(UWorld& World)
 {
-    if (!FParse::Param(FCommandLine::Get(), TEXT("LoreCoastReview")) || World.WorldType != EWorldType::Game)
-        return;
+    const bool Lantern = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastReview"));
+    const bool ReviewCrew = FParse::Param(FCommandLine::Get(), TEXT("LoreCoastCrewReview"));
+    if ((!Lantern && !ReviewCrew) || World.WorldType != EWorldType::Game) return;
+    static TWeakPtr<FReview> CurrentCrew;
+    if (ReviewCrew)
+    {
+        if (auto Existing = CurrentCrew.Pin())
+        {
+            if (!Existing->bAwaitingWorld || Existing->World.Get() == &World)
+            {
+                Existing->Finish(false, TEXT("Unexpected duplicate or unchanged review world."));
+                return;
+            }
+            Existing->World = &World;
+            Existing->Encounter.Reset();
+            Existing->Crew.Dock.Reset();
+            Existing->Crew.bReopened = true;
+            Existing->bAwaitingWorld = false;
+            Existing->PreviousCRC = 0;
+            Existing->PreviousSceneCRC = 0;
+            Existing->ReadyFrames = 0;
+            return;
+        }
+    }
     auto Run = MakeShared<FReview>();
     Run->World = &World;
-    Run->Directory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("LoreCoastReviews") /
+    Run->bCrewRun = ReviewCrew;
+    if (ReviewCrew) { CurrentCrew = Run; Run->Beat = EBeat::Ones; }
+    const FString Group = ReviewCrew ? TEXT("LoreCoastCrewReviews") : TEXT("LoreCoastReviews");
+    Run->Directory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / Group /
         (FDateTime::UtcNow().ToString(TEXT("%Y%m%d-%H%M%S")) + TEXT("-") + FGuid::NewGuid().ToString()));
     if (!IFileManager::Get().MakeDirectory(*Run->Directory, true))
     {
         Run->Finish(false, TEXT("Could not create a new review directory."));
+        return;
+    }
+    if (Lantern && ReviewCrew)
+    {
+        Run->Finish(false, TEXT("Launch each review mode separately."));
         return;
     }
     const FString Renderer = FApp::GetGraphicsRHI();

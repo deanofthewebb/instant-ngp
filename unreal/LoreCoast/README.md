@@ -50,6 +50,18 @@ python3 Tools/package-ipad.py
 
 The command uses the existing material preparation step and Unreal AutomationTool to build and cook for iPad. It writes the Development package under `Saved/iPadDevelopment` and prints the path of the verified app. Verification checks the ARM64 device executable, iPad device family, signature, development profile and cooked game data. The project uses `com.deanwebb.LoreCoast`. Its first signed build still needs a matching provisioning profile. Install the verified app on the target iPad to measure touch response, frame times and thermal behavior.
 
+## Five-berth gameplay and roster review
+
+From `unreal/LoreCoast`, run this Mac Development review independently of the eleven-frame lantern review.
+
+```bash
+bash Tools/play-mac.sh -LoreCoastCrewReview "-LoreCoastRevision=$(git rev-parse HEAD)"
+```
+
+The game starts with a locked dock, earns the shore crew by landing both signal groups, then opens the boarding camera. The run chooses the single passenger from the split 2 + 2 + 1 formation, reloads the game level, combines the remaining Twos into Four, boards Four and welcomes Five. A second level reload opens the finished roster. Each reload creates a fresh dock and reads the same isolated `LoreCoastCrewQA_<guid>` slot via the normal save system. The run keeps that slot for inspection.
+
+`Saved/LoreCoastCrewReviews/<run>/` contains nine live Metal viewport PNGs and either `COMPLETE.txt` or `FAILED.txt`. Frames 01–04 show the unlock, initial grouping, split and singleton boarding. Frame 05 shows the restored partial formation. Frames 06–09 show Four, the five occupied places, the welcomed roster and the roster after reopening. The report records the QA slot, passenger IDs aboard and each save comparison. The driver uses the same actions as the keyboard and touch buttons. It waits for passenger animations, the active boarding camera and visible Slate controls before reading the viewport. Physical iPad touch and performance require their own run.
+
 ## The ferry answers
 
 When the last required pad settles, the player’s own view stays on the two groups for 0.55 seconds. The camera cuts to the actual loose One and the shore lantern. One turns 14° toward the light about her inside foot. At 2.20 seconds the lens cuts to the waiting catamaran from just above the water. The light over its boarding door comes on and the wheelhouse sounds one [original two-reed horn](SourceArt/Audio/S_FerryAnswer.wav). The hull stays moored. At 4.40 seconds the exact preceding camera transform and field of view return. Tap **Skip** or press **Space** to return early. Movement or a valid arithmetic command can interrupt the shot. Replay of the arithmetic keeps the response from retriggering in the same encounter.

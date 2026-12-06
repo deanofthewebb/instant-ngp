@@ -2,6 +2,7 @@
 
 #include "CoastNumberEncounter.h"
 #include "CoastGameMode.h"
+#include "CoastPlayRecording.h"
 #include "Components/InputComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -164,8 +165,9 @@ ACoastNumberEncounter* ACoastPlayerController::FindNearbyEncounter()
 void ACoastPlayerController::Join()
 {
     SkipAnswer();
-    if (ACoastNumberEncounter* Target = FindNearbyEncounter())
+    if (ACoastNumberEncounter* Target = FindNearbyEncounter(); Target && Target->CanJoin())
     {
+        LoreCoastPlayRecording::OnManualJoin(*GetWorld());
         Target->Join();
     }
 }
