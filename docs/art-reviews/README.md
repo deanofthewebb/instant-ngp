@@ -52,3 +52,4 @@ Local publishes a dated, revision-specific review folder here, shares the visual
 - [025 · Seven at the shadow rail](025-seven-at-the-shadow-rail/README.md) splits Seven into Five and Two and measures five shadow sizes at the map-room table, with the retake after the framing fixes.
 - [026 · A shade for the small screen](026-a-shade-for-the-small-screen/README.md) shows Eight and the canopy Fours in the studio and at the courtyard handwheels in the Mac game.
 - [027 · The knock between the notes](027-the-knock-between-the-notes/README.md) introduces Nine and the listening bench: Four's count-in, Five's five-slot tray and the kept harbor phrase. First sculpt awaiting owner review.
+- [028 · Two verses across the quay](028-two-verses-across-the-quay/README.md) introduces Ten and the duet windows: two Fives, a verse and a different reply, played as ten beats. First sculpt awaiting owner review; the sibling hand-off is not yet built.

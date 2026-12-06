@@ -63,7 +63,7 @@ void ACoastMapRoom::AddControls()
     using A=EAction;
     const TPair<FKey,A> Bindings[]={{EKeys::Q,A::DialLeft},{EKeys::E,A::DialRight},{EKeys::F,A::Read},
         {EKeys::J,A::Split},{EKeys::H,A::Reach},{EKeys::Two,A::TwoCatch},{EKeys::One,A::OneCatch},
-        {EKeys::L,A::Lift},{EKeys::SpaceBar,A::Skip},{EKeys::R,A::Replay},{EKeys::M,A::Calm},{EKeys::Escape,A::Leave},{EKeys::Eight,A::Courtyard},{EKeys::Nine,A::Bench}};
+        {EKeys::L,A::Lift},{EKeys::SpaceBar,A::Skip},{EKeys::R,A::Replay},{EKeys::M,A::Calm},{EKeys::Escape,A::Leave},{EKeys::Eight,A::Courtyard},{EKeys::Nine,A::Bench},{EKeys::T,A::Duet}};
     for (const auto& B:Bindings)
     {
         FInputKeyBinding Key(FInputChord(B.Key),IE_Pressed);
@@ -136,6 +136,7 @@ void ACoastMapRoom::AddControls()
     RailButton(Seven::Back,LOCTEXT("ReturnChart","B · Back to the harbor chart"));
     Button(A::Courtyard,LOCTEXT("EightCourtyard","8 · Enter Eight’s courtyard"));
     Button(A::Bench,LOCTEXT("NineBench","9 · Visit Nine’s listening bench"));
+    Button(A::Duet,LOCTEXT("TenDuet","T · Visit Ten’s duet windows"));
     Button(A::Leave,LOCTEXT("Leave","Return to the cab"));
     Panel=SNew(SOverlay)
         .Visibility_Lambda([this]{return IsCurrent() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;})

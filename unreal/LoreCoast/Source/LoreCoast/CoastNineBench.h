@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CoastNinePuzzle.h"
+#include "CoastPhraseTray.h"
 #include "GameFramework/Actor.h"
 #include "CoastNineBench.generated.h"
 
@@ -68,7 +69,8 @@ private:
     TWeakObjectPtr<USceneComponent> Units[9], Wheel;
     TWeakObjectPtr<UStaticMeshComponent> NineSkin[9], SplitSkin[9];
     TWeakObjectPtr<UStaticMeshComponent> NineFace, FiveStanding[2], FiveLying, FourFace;
-    TWeakObjectPtr<UStaticMeshComponent> Token[5][3], Cup[5], Lamp[9], Marker;
+    TWeakObjectPtr<UStaticMeshComponent> Lamp[9], Marker;
+    CoastBench::FTray Tray;
     FVector From[9]{}, FiveFloor=FVector::ZeroVector, FourFloor=FVector::ZeroVector, WheelFloor=FVector::ZeroVector;
     FVector NineFloor=FVector::ZeroVector, FourIdle=FVector::ZeroVector;
     FQuat Facing=FQuat::Identity;

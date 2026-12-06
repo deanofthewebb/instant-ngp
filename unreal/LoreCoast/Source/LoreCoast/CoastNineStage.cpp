@@ -5,49 +5,26 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Math/RandomStream.h"
-#include "Sound/SoundWaveProcedural.h"
+#include "CoastBenchSynth.h"
+#include "CoastPhraseTray.h"
+
+using namespace CoastBench;
 
 using Nine=FCoastNinePuzzle;
 using ENote=FCoastNinePuzzle::ESound;
 
 namespace
 {
-// Toy scale shared with the crew at the map room; one 80 cm cell is 21.6 cm here.
-constexpr double Scale=.27, Cell=80.*Scale, TableTop=72., TrayY=8., FiveY=33.;
+constexpr double TableTop=72., TrayY=8., FiveY=33.;
 constexpr double WheelX=104., WheelY=30., WheelHub=TableTop+124.*Scale, WheelRadius=11.;
 constexpr float Beat=.46f;
 const FColor Timber(184,134,90),DarkTimber(122,84,56),Brass(188,143,80),Teal(34,94,89),Stone(198,186,160),
-    Felt(38,58,61),Rope(171,137,92),Sea(64,152,196),Foam(206,232,240),Gold(232,182,74),Slate(54,63,72);
+    Felt(38,58,61),Gold(232,182,74),Slate(54,63,72);
 const FLinearColor CountGreen(FColor(100,216,29)),FiveCyan(FColor(92,207,234));
 
 double SlotX(int K) { return (2-K)*Cell; }
 FVector LocalNine(int Id) { return FVector((1-Id%3)*80.*Scale,0,(76.+80.*(Id/3))*Scale); }
 FVector LocalFour(int K) { return FVector((K%2 ? -40. : 40.)*Scale,0,(76.+80.*(K/2))*Scale); }
-
-template<class T> T* Part(AActor& A,USceneComponent* Parent)
-{
-    T* C=NewObject<T>(&A);A.AddInstanceComponent(C);C->SetupAttachment(Parent);C->RegisterComponent();return C;
-}
-UStaticMeshComponent* Shape(AActor& A,USceneComponent* Parent,UStaticMesh* Mesh,FVector Position)
-{
-    auto* C=Part<UStaticMeshComponent>(A,Parent);C->SetStaticMesh(Mesh);C->SetRelativeLocation(Position);
-    C->SetCollisionEnabled(ECollisionEnabled::NoCollision);C->SetCanEverAffectNavigation(false);return C;
-}
-UStaticMesh* Model(const TCHAR* Role,const FString& Suffix)
-{
-    const FString Name=FString::Printf(TEXT("SM_Coast%s_%s"),Role,*Suffix);
-    return LoadObject<UStaticMesh>(nullptr,*FString::Printf(TEXT("/Game/Coast/Characters/%s/%s.%s"),Role,*Name,*Name));
-}
-FLinearColor SoundColor(ENote S)
-{
-    switch (S)
-    {
-    case ENote::Knock: return FLinearColor(FColor(236,150,62));
-    case ENote::Slap: return FLinearColor(FColor(76,170,232));
-    case ENote::Reply: return FLinearColor(FColor(244,204,88));
-    default: return FLinearColor(FColor(40,46,50));
-    }
-}
 }
 
 void ACoastNineBench::Build()
@@ -59,13 +36,11 @@ void ACoastNineBench::Build()
     auto* Horn=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cone.Cone"));
     auto Solid=[&](USceneComponent* P,UStaticMesh* M,FVector At,FVector Size,FColor Color,float Metal=0.f,float Rough=.56f)
     {
-        auto* C=Shape(*this,P,M,At);C->SetRelativeScale3D(Size/100.);
-        CoastDockFinish(C,FLinearColor(Color),Rough,Metal);return C;
+        return CoastBench::Solid(*this,P,M,At,Size,Color,Metal,Rough);
     };
     auto Rod=[&](USceneComponent* P,FVector A,FVector B,double Radius,FColor Color)
     {
-        auto* C=Solid(P,Tube,(A+B)*.5,{2.*Radius,2.*Radius,(B-A).Size()},Color,.5f,.42f);
-        C->SetRelativeRotation(FQuat::FindBetweenNormals(FVector::UpVector,(B-A).GetSafeNormal()));return C;
+        return CoastBench::Rod(*this,P,A,B,Radius,Color);
     };
 
     // A sheltered listening booth: timber deck, slatted back wall, two cheeks and a fascia.
@@ -101,22 +76,7 @@ void ACoastNineBench::Build()
     for (double X:{-150.,150.}) for (double Y:{2.,56.})
         Solid(Root,Cube,{X,Y,(TableTop-6.)*.5},{7,7,TableTop-6.},DarkTimber);
     Solid(Root,Cube,{0,TrayY,TableTop+1},{5*Cell+12,20,2},Felt);
-    for (int K=0;K<5;++K)
-    {
-        Cup[K]=Solid(Root,Tube,{SlotX(K),TrayY,TableTop+2.5},{15,15,3},Brass,.55f,.38f);
-        auto* Holder=Part<USceneComponent>(*this,Root);Holder->SetRelativeLocation({SlotX(K),TrayY,TableTop+4});
-        // Rope knock: a timber block in a coil of rope.
-        auto* Knock=Solid(Holder,Cube,{0,0,4.5},{10,8,9},Timber);
-        Solid(Knock,Tube,{0,0,-35},{130,150,18},Rope);
-        // Water slap: a drop over a splash.
-        auto* Slap=Solid(Holder,Ball,{0,0,5.5},{9,9,11},Sea,.05f,.2f);
-        Solid(Slap,Tube,{0,0,-45},{150,150,10},Foam);
-        // Ferry reply: a small brass horn, its bell up.
-        auto* Reply=Solid(Holder,Horn,{0,0,6},{8,8,12},Gold,.6f,.32f);
-        Reply->SetRelativeRotation(FRotator(180,0,0));
-        Solid(Reply,Ball,{0,0,52},{40,40,40},Gold,.6f,.32f);
-        Token[K][0]=Knock;Token[K][1]=Slap;Token[K][2]=Reply;
-    }
+    Tray.Build(*this,Root,{SlotX(0),TrayY,TableTop},{-Cell,0,0});
     Marker=Solid(Root,Horn,{0,TrayY,TableTop+24},{6,6,8},Gold,.4f,.3f);
     Marker->SetRelativeRotation(FRotator(180,0,0));
 
@@ -245,18 +205,7 @@ void ACoastNineBench::Draw(float Dt)
     WheelAngle=PlayClock>=0.f ? Goal : FMath::FInterpTo(WheelAngle,0.f,Dt,3.f);
     Wheel->SetRelativeRotation(FRotator(-WheelAngle,0,0));
     const auto& Shown=PlayClock>=0.f ? Sounding : Puzzle.Draft;
-    for (int K=0;K<5;++K)
-    {
-        const int Kind=int(Shown[K])-1;
-        const bool Up=Now==Nine::CountIn+K;
-        for (int I=0;I<3;++I)
-        {
-            Token[K][I]->SetVisibility(Kind==I,true);
-            if (Kind==I) Token[K][I]->SetRelativeLocation(FVector(0,0,(I==0?4.5:I==1?5.5:6.)+(Up?3.5:0.)));
-        }
-        CoastDockFinish(Cup[K].Get(),FLinearColor(Brass),.38f,.55f,
-            (Puzzle.Split && Puzzle.FiveOnTray) || Up ? (Up ? 1.6f : .18f) : 0.f);
-    }
+    Tray.Show(Shown,Now>=Nine::CountIn ? Now-Nine::CountIn : -1,Puzzle.Split && Puzzle.FiveOnTray);
     for (int B=0;B<Nine::Beats;++B)
     {
         const bool Count=B<Nine::CountIn;
@@ -287,107 +236,9 @@ void ACoastNineBench::StopPlaying()
     PlayClock=-1.f;bNinePlaying=false;
 }
 
-namespace
-{
-// The bench's sounds, synthesized at 24 kHz into one mono buffer.
-struct FBenchSynth
-{
-    static constexpr int Rate=24000;
-    TArray<float> Mix,Low;
-    explicit FBenchSynth(float Seconds)
-    {
-        const int Total=FMath::CeilToInt(Rate*Seconds);
-        Mix.SetNumZeroed(Total);Low.SetNumUninitialized(Total);
-        FRandomStream Noise(91);float Filtered=0.f;
-        for (int I=0;I<Total;++I) {Filtered+=.18f*(Noise.FRandRange(-1.f,1.f)-Filtered);Low[I]=Filtered;}
-    }
-    template<class F> void Add(float Start,float Length,F&& Synth)
-    {
-        const int First=FMath::RoundToInt(Start*Rate),Count=FMath::RoundToInt(Length*Rate);
-        for (int I=0;I<Count && First+I<Mix.Num();++I) Mix[First+I]+=Synth(float(I)/Rate,First+I);
-    }
-    // A wooden pawl clicks over a spoke.
-    void Tick(float Start,float Gain=1.f)
-    {
-        Add(Start,.09f,[&](float T,int At)
-        {
-            return Gain*(.5f*FMath::Exp(-T*85.f)*(.55f*FMath::Sin(2*PI*1750*T)+.3f*FMath::Sin(2*PI*2630*T))+
-                1.2f*Low[At]*FMath::Exp(-T*260.f));
-        });
-    }
-    // A felt pad settles: the sound of choosing a rest, or a friend taking a station.
-    void Clasp(float Start,float Pitch)
-    {
-        Add(Start,.18f,[&](float T,int At)
-        {
-            return FMath::Exp(-T*34.f)*(.26f*FMath::Sin(2*PI*Pitch*T)+.8f*Low[At]*FMath::Exp(-T*60.f));
-        });
-    }
-    void Note(float Start,ENote Kind)
-    {
-        switch (Kind)
-        {
-        case ENote::Knock:
-            Add(Start,.32f,[&](float T,int At)
-            {
-                // Rope-wrapped timber struck once against a bollard.
-                return FMath::Exp(-T*24.f)*(.62f*FMath::Sin(2*PI*142*T)+.22f*FMath::Sin(2*PI*356*T))+
-                    1.4f*Low[At]*FMath::Exp(-T*75.f);
-            });
-            break;
-        case ENote::Slap:
-            Add(Start,.42f,[&](float T,int At)
-            {
-                // A small wave meets the quay wall: a short burst of water and a low thump.
-                const float Env=FMath::Min(1.f,T/.004f)*FMath::Exp(-T*13.f);
-                return 2.4f*Env*Low[At]*(.6f+.4f*FMath::Sin(2*PI*9.f*T))+.28f*FMath::Sin(2*PI*78*T)*FMath::Exp(-T*20.f);
-            });
-            break;
-        case ENote::Reply:
-        {
-            float Phase[2]={0.f,0.f};
-            Add(Start,.44f,[&](float T,int At)
-            {
-                // The ferry's twin reeds, shortened to one beat.
-                const float Breath=(1.f-FMath::Exp(-T/.04f))*FMath::Exp(-FMath::Max(0.f,T-.28f)/.055f);
-                float Sum=0.f;
-                const float Hz[2]={191.f,240.4f};
-                for (int V=0;V<2;++V)
-                {
-                    Phase[V]+=2*PI*Hz[V]*(.985f+.015f*Breath)/Rate;
-                    const float P=Phase[V];
-                    Sum+=(V?.61f:1.f)*(FMath::Sin(P)+.48f*FMath::Sin(2*P+.14f)+.26f*FMath::Sin(3*P)+.12f*FMath::Sin(5*P));
-                }
-                return .42f*FMath::Tanh(.75f*Sum+.12f*Low[At])*Breath;
-            });
-            break;
-        }
-        default: Clasp(Start,96.f); break;
-        }
-    }
-    // Nine closes the phrase with a soft two-note chime.
-    void Chime(float Start)
-    {
-        Add(Start,1.3f,[&](float T,int)
-        {
-            return .16f*FMath::Exp(-T*3.2f)*(FMath::Sin(2*PI*523.25f*T)+.7f*FMath::Sin(2*PI*783.99f*T));
-        });
-    }
-    USoundWaveProcedural* Wave(UObject* Outer) const
-    {
-        TArray<int16> PCM;PCM.SetNumUninitialized(Mix.Num());
-        for (int I=0;I<Mix.Num();++I) PCM[I]=int16(FMath::Clamp(Mix[I],-.95f,.95f)*30000.f);
-        auto* Sound=NewObject<USoundWaveProcedural>(Outer);
-        Sound->SetSampleRate(Rate);Sound->NumChannels=1;Sound->Duration=float(Mix.Num())/Rate;
-        Sound->QueueAudio(reinterpret_cast<const uint8*>(PCM.GetData()),PCM.Num()*sizeof(int16));
-        return Sound;
-    }
-};
-}
-
 void ACoastNineBench::Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine)
 {
-    FBenchSynth Synth(Beat*Nine::Beats+(WithNine ? 1.4f : .7f));
+    FCoastBenchSynth Synth(Beat*Nine::Beats+(WithNine ? 1.4f : .7f));
     for (int B=0;B<Nine::CountIn;++B) Synth.Tick(B*Beat);
     for (int K=0;K<5;++K)
         if (Phrase[K]!=ENote::Rest) Synth.Note((Nine::CountIn+K)*Beat,Phrase[K]);
@@ -399,7 +250,7 @@ void ACoastNineBench::Play(const FCoastNinePuzzle::FPhrase& Phrase,bool WithNine
 void ACoastNineBench::Preview(FCoastNinePuzzle::EAction Action)
 {
     using A=FCoastNinePuzzle::EAction;
-    FBenchSynth Synth(.5f);
+    FCoastBenchSynth Synth(.5f);
     switch (Action)
     {
     case A::Knock: case A::Slap: case A::Reply: case A::Rest: Synth.Note(0.f,FCoastNinePuzzle::SoundFor(Action)); break;

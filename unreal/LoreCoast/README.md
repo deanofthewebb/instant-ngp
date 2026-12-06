@@ -42,6 +42,10 @@ After Seven’s kept outline opens the courtyard, the map room also offers **9 �
 
 Choose a slot with **A/D**, the arrows or **◀ Slot / Slot ▶**. Place a rope knock (**K**), a water slap (**W**), the ferry’s reply (**F**) or a rest (**X**). A phrase is complete with all three sounds and at least one rest between two sounds. **L** plays it: Four turns the wheel through four counted pulses, then Five plays the five slots. After listening, **P** keeps the phrase. **J** rejoins Nine, who plays all nine beats on the pulse strip and closes with a chime. The kept phrase stays on the tray when you return. **B** goes back to the map room.
 
+## Ten’s duet windows
+
+After a phrase is kept at Nine’s bench, the map room offers **T · Visit Ten’s duet windows**. Ten is two columns of five. **J** splits Ten into two Fives, one column each: 5 + 5 = 10. **1** and **2** lay a Five along the sill of the left or right window. Write the first verse at the left window with the same sounds and rule as Nine’s tray. When it is complete, **C** calls across the quay to write the reply at the right window. The reply must differ from the first verse. **L** plays both verses, **P** keeps them, and **J** rejoins Ten, who plays the duet, ten beats in all. Both kept verses stay on the sills.
+
 ## Play either sibling’s opening
 
 Choose **1** for the paper ferry or **2** for the sound postcard. Press **F** or use the on-screen action to advance. **H** calls the sibling, **V** hands over control at the invitation, and **C** stays with the current lead. Both stories meet at the shared shore lantern. After welcoming Five, either sibling can take the lead anywhere on the pier. [First chapter storyboards](../../docs/story/two-ways-to-the-pier.md)

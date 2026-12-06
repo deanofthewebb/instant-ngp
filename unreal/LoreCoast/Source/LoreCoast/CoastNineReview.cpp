@@ -2,6 +2,9 @@
 #if PLATFORM_MAC && UE_BUILD_DEVELOPMENT
 #include "CoastMapRoom.h"
 #include "CoastPlayRecording.h"
+#include "CoastTenWindows.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // Scripted public review of mission 9 through the same actions as the keys and buttons.
 void ACoastNineBench::Review(float Dt)
@@ -28,7 +31,15 @@ void ACoastNineBench::Review(float Dt)
         UE_LOG(LogTemp,Display,TEXT("Nine bench review %s beats=%d kept=%d%d%d%d%d completeArt=%d %s"),
             Pass?TEXT("completed"):TEXT("failed"),ReviewStep,int(Puzzle.Kept[0]),int(Puzzle.Kept[1]),int(Puzzle.Kept[2]),
             int(Puzzle.Kept[3]),int(Puzzle.Kept[4]),int(bArt),Why);
-        bReview=false;LoreCoastPlayRecording::FinishPublicFilm(Pass);
+        bReview=false;
+        // The combined public review continues from the map room to Ten's duet windows.
+        if (Pass && FParse::Param(FCommandLine::Get(),TEXT("LoreCoastTenReview")) && MapRoom.IsValid())
+        {
+            Back();
+            if (ACoastTenWindows::Enter(*MapRoom.Get())) return;
+            Pass=false;
+        }
+        LoreCoastPlayRecording::FinishPublicFilm(Pass);
     };
     if (ReviewTime>9.f) {Finish(false,TEXT("timed out"));return;}
     // Let each move settle and every sound finish before the next choice.

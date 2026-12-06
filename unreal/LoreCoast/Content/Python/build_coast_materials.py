@@ -434,8 +434,8 @@ def build():
     import_seven()
     from coast_canopy_cast import import_canopy_cast
     import_canopy_cast()
-    from coast_nine_cast import import_nine
-    import_nine()
+    from coast_grid_cast import import_grid_cast
+    import_grid_cast()
     import_ferry_answer()
     import_crew_portraits()
     if "-lorecoastexplorer" in unreal.SystemLibrary.get_command_line().lower().split():

@@ -1,6 +1,7 @@
 #include "CoastMapRoom.h"
 #include "CoastEightCourtyard.h"
 #include "CoastNineBench.h"
+#include "CoastTenWindows.h"
 #include "CoastSaveSlot.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
@@ -185,6 +186,9 @@ bool ACoastMapRoom::Available(EAction A) const
     {
     case EAction::Courtyard: case EAction::Bench:
         return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed;
+    case EAction::Duet:
+        return Progress.Beacons==3 && SevenProgress.Favorite>=0 && !bSevenReadOnly && !bSevenWriteFailed &&
+            ACoastNineBench::HasSavedPhrase();
     case EAction::DialLeft: case EAction::DialRight: case EAction::Read: return Progress.Stage==EStage::Scan;
     case EAction::Split: return Progress.Stage==EStage::Shutter;
     case EAction::Reach: return Progress.Stage==EStage::Shutter && !Progress.Split;
@@ -204,6 +208,7 @@ void ACoastMapRoom::Use(EAction A)
     {
     case EAction::Courtyard: ACoastEightCourtyard::Enter(*this); return;
     case EAction::Bench: ACoastNineBench::Enter(*this); return;
+    case EAction::Duet: ACoastTenWindows::Enter(*this); return;
     case EAction::DialLeft: case EAction::DialRight: Progress.TurnDial(A==EAction::DialLeft ? -1 : 1); SoundInstrument(ESound::Detent); break;
     case EAction::Read:
         if (!Progress.ReadPort())
@@ -307,7 +312,9 @@ FText ACoastMapRoom::Instruction() const
     if (Progress.Stage==EStage::Beam) return LOCTEXT("Light","The shutter is open. Lift the paper ferry into the light.");
     if (Available(EAction::Courtyard))
         return ACoastNineBench::HasSavedPhrase() ?
-            LOCTEXT("HomeYardKept","Eight is trying to shade the courtyard screen. Nine is keeping your harbor phrase at the listening bench.") :
+            (ACoastTenWindows::HasSavedDuet() ?
+                LOCTEXT("HomeYardDuet","Nine keeps your harbor phrase and Ten keeps both verses. Eight is still shading the courtyard screen.") :
+                LOCTEXT("HomeYardKept","Nine is keeping your harbor phrase. Ten is waiting at the two listening windows across the quay.")) :
             LOCTEXT("HomeYardBench","Eight is trying to shade the courtyard screen, and Nine is waiting at the listening bench.");
     if (Progress.Beacons==3) return LOCTEXT("HomeRail","Both harbor lights are on. Seven has a paper theatre to try.");
     return LOCTEXT("Course","Steer the shadow of the ferry to the two little harbor lights.");

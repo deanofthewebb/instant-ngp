@@ -17,7 +17,7 @@ class LORECOAST_API SCoastCrewAlbum : public SCompoundWidget
 {
 public:
     SLATE_BEGIN_ARGS(SCoastCrewAlbum)
-        : _HasShoreCrew(false), _HasFive(false), _HasSix(false), _AtSevenTheatre(false), _HasSeven(false), _HasEight(false), _HasNine(false) {}
+        : _HasShoreCrew(false), _HasFive(false), _HasSix(false), _AtSevenTheatre(false), _HasSeven(false), _HasEight(false), _HasNine(false), _HasTen(false) {}
         SLATE_ARGUMENT(bool, HasShoreCrew)
         SLATE_ARGUMENT(bool, HasFive)
         SLATE_ARGUMENT(bool, HasSix)
@@ -25,12 +25,13 @@ public:
         SLATE_ARGUMENT(bool, HasSeven)
         SLATE_ARGUMENT(bool, HasEight)
         SLATE_ARGUMENT(bool, HasNine)
+        SLATE_ARGUMENT(bool, HasTen)
         SLATE_EVENT(FSimpleDelegate, OnClosed)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& InArgs);
     void SetCollectionState(bool bInHasShoreCrew, bool bInHasFive, bool bInHasSix = false,
-        bool bInAtSevenTheatre = false, bool bInHasSeven = false, bool bInHasEight = false, bool bInHasNine = false);
+        bool bInAtSevenTheatre = false, bool bInHasSeven = false, bool bInHasEight = false, bool bInHasNine = false, bool bInHasTen = false);
     void SelectNumber(int32 Number);
     int32 GetSelectedNumber() const { return SelectedNumber; }
     int32 GetDecadeIndex() const { return DecadeIndex; }
@@ -73,6 +74,7 @@ private:
     bool bHasSeven = false;
     bool bHasEight = false;
     bool bHasNine = false;
+    bool bHasTen = false;
     int32 SelectedNumber = 1;
     int32 DecadeIndex = 0;
     int32 BookmarkedNumber = 0;

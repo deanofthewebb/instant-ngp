@@ -76,7 +76,7 @@ def build():
     bpy.ops.object.select_all(action="SELECT")
 
 
-def render_studio(src, directory):
+def render_studio(src, directory, prefix="nine", h=1.55, scale=3.9, face_z=2.2):
     # Reimport the export before photographing it.
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(src))
@@ -96,12 +96,12 @@ def render_studio(src, directory):
         bpy.ops.object.light_add(type="AREA", location=xyz); o = bpy.context.object
         o.data.energy = joule; o.data.shape = "DISK"; o.data.size = size; o.data.color = col; aim(o, (0, 0, h))
     bpy.ops.object.camera_add(); camera = bpy.context.object; camera.data.type = "ORTHO"; scene.camera = camera
-    for tag, deg, scale, cen in [("front", 0, 3.9, h), ("quarter", 28, 3.9, h), ("face", 12, 2.1, 2.2)]:
+    for tag, deg, size, cen in [("front", 0, scale, h), ("quarter", 28, scale, h), ("face", 12, 2.1, face_z)]:
         a = radians(deg); camera.location = (6*sin(a), -6*cos(a), cen+.46); aim(camera, (0, 0, cen))
-        camera.data.ortho_scale = scale
+        camera.data.ortho_scale = size
         scene.render.resolution_x = 500; scene.render.resolution_y = 500 if tag != "face" else 420
         scene.render.resolution_percentage = 100
-        scene.render.filepath = str(directory/("nine-"+tag+".png")); bpy.ops.render.render(write_still=True)
+        scene.render.filepath = str(directory/(prefix+"-"+tag+".png")); bpy.ops.render.render(write_still=True)
 
 
 def main():
