@@ -39,6 +39,7 @@ ACoastViewPawn::ACoastViewPawn()
     PierCamera->SetFieldOfView(92.0f);
     PierCamera->SetAspectRatio(4.0f / 3.0f);
     PierCamera->SetConstraintAspectRatio(false);
+    PierCamera->bOverrideAspectRatioAxisConstraint = true;
     PierCamera->SetAspectRatioAxisConstraint(AspectRatio_MaintainYFOV);
 }
 
