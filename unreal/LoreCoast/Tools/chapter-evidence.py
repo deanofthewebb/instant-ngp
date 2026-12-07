@@ -13,6 +13,10 @@ number does not give its time. frames.csv does, and both the stills and the film
 it: the film repeats the last kept frame over a skipped slot, which keeps it in step with
 the sound. A run without frames.csv is read as a steady fifteen a second.
 
+When another chapter follows in the run, it opens in the same tick as this chapter's last
+action (its reopen), so nothing after that action is shown: the last still and the film's
+last frame are the picture just before it.
+
     python3 Tools/chapter-evidence.py RUN DEST NAME [--from "forty splits"] [--until "forty-two splits"]
                                       [--moments 2,4,6,8,10,12]
 """
@@ -41,8 +45,9 @@ def main():
     first = next((i for i, (_, text) in enumerate(rows) if args.start and args.start in text), 1 if len(rows) > 1 else 0)
     after = next((i for i, (_, text) in enumerate(rows) if i > first and args.stop and args.stop in text), len(rows))
     shown = rows[first:after]
-    # The film ends where the next chapter begins, or a little after the run's last action has settled.
-    finish = rows[after][0]-.3 if after < len(rows) else None
+    # The film ends at this chapter's last action when another chapter follows (the next one opens
+    # in that same tick), or a little after the run's last action has settled.
+    finish = shown[-1][0]-1e-3 if after < len(rows) else None
     frames = {int(path.stem.split('-')[1]): path for path in (args.run/'frames').glob('frame-*.jpg')}
     taken = {}  # every frame the recorder took, kept or not: number -> seconds on the actions' clock
     if (args.run/'frames.csv').exists():
@@ -67,7 +72,8 @@ def main():
     for pick in picks:
         # Just before the next action, when this one's animation has settled.
         until = shown[pick+1][0] if pick+1 < len(shown) else finish if finish else shown[pick][0]+2.2
-        stills.append(frame_at(max(shown[pick][0]+.5, until-.15)))
+        seconds = max(shown[pick][0]+.5, until-.15)
+        stills.append(frame_at(min(seconds, finish) if finish else seconds))
     args.dest.mkdir(parents=True, exist_ok=True)
     board = args.dest/(args.name+'-frames.jpg')
     inputs = [item for still in stills for item in ('-i', str(still))]

@@ -8,7 +8,10 @@ walks the lookout, opens the map room, plays Seven's rail and then each later ch
 OUT, and the temporary root is removed. Run `bash Tools/play-mac.sh --prepare-only` first
 after changing source art. Use one review at a time: each game needs several GB of memory.
 
-    python3 Tools/review-journey.py OUT [--through twenty-one | --through 50] [--mobile]
+    python3 Tools/review-journey.py OUT [--through twenty-one | --through 50] [--mobile] [--all-frames]
+
+A journey keeps every sixth frame and every frame of its last 48 seconds. --all-frames keeps
+them all (about 1 GB for the journey through 50), which Tools/story-sheet.py needs for exact stills.
 
 A later chapter can be reviewed on its own. The film still starts at the dock, then every
 earlier chapter is played to its end through its own rules and saved (no hand-made saves),
@@ -91,6 +94,7 @@ def main():
     parser.add_argument('--chapter', type=int, help='begin at this later chapter, with every earlier one saved complete')
     parser.add_argument('--to', type=int, help='with --chapter: continue through this chapter')
     parser.add_argument('--map-room', type=int, metavar='N', help='show the map room with every chapter before N complete')
+    parser.add_argument('--all-frames', action='store_true', help='keep every frame of a journey from the dock')
     parser.add_argument('--timeout', type=int, default=720)
     args = parser.parse_args()
     if args.map_room is not None:
@@ -143,7 +147,7 @@ def main():
                 # Every sixth frame of the journey and every frame of its last 48 seconds;
                 # every frame of a review that begins at a chapter.
                 for i, frame in enumerate(frames):
-                    if args.chapter or i % 6 == 0 or i >= len(frames) - 720:
+                    if args.chapter or args.all_frames or i % 6 == 0 or i >= len(frames) - 720:
                         shutil.copy(frame, out/'frames'/frame.name)
                 break
             if 'Fatal error:' in text or 'Log file closed' in text:
