@@ -1,0 +1,146 @@
+{
+ "sheets": [
+  {
+   "file": "coast-performance-2.jpg",
+   "columns": 3,
+   "shots": [
+    {
+     "label": "6 · Six packs the paper ferry",
+     "action": "One clips the paper ferry catch"
+    },
+    {
+     "label": "6 · The lookout’s paper windows",
+     "action": "misaligned paper aperture rejected the cabin"
+    },
+    {
+     "label": "7 · The map room’s shutter",
+     "action": "Two takes the pair and the shutter rises"
+    },
+    {
+     "label": "7 · Seven at the shadow rail",
+     "action": "keep the fourth outline for the paper theatre"
+    },
+    {
+     "label": "8 · Eight’s canopy",
+     "action": "both halves of the paper ferry read under the canopy"
+    },
+    {
+     "label": "9 · Nine’s harbor phrase",
+     "action": "four counts in and five plays the tray"
+    },
+    {
+     "label": "10 · Ten’s duet across the quay",
+     "action": "both verses play across the quay"
+    },
+    {
+     "label": "12 · Twelve’s crane",
+     "action": "turn the handwheel: the crane carries both crates across the dry bay"
+    },
+    {
+     "label": "15 · Fifteen’s portable harbor",
+     "action": "the quay cart takes the portable harbor"
+    }
+   ]
+  },
+  {
+   "file": "coast-performance-3.jpg",
+   "columns": 3,
+   "shots": [
+    {
+     "label": "18 · The bridge opens both ways",
+     "action": "nine marks out: the leaves meet, eighteen marks in all"
+    },
+    {
+     "label": "20 · The garden has two voices",
+     "action": "slide it once more: both patterns start on the first stone"
+    },
+    {
+     "label": "21 · One step past the old map",
+     "action": "trace the bend south on the chart"
+    },
+    {
+     "label": "24 · The wide hatch",
+     "action": "6 wide and 4 tall passes the wide hatch"
+    },
+    {
+     "label": "24 · The tall door",
+     "action": "3 wide and 8 tall passes the tall door"
+    },
+    {
+     "label": "25 · The square that holds a story",
+     "action": "twenty-five rejoins and reads the panel row by row"
+    }
+   ]
+  },
+  {
+   "file": "coast-performance-4.jpg",
+   "columns": 3,
+   "shots": [
+    {
+     "label": "27 · A cube of twenty-seven",
+     "action": "the hilltops slide on: a cube of twenty-seven cells"
+    },
+    {
+     "label": "27 · The low route on top",
+     "action": "twenty-seven reverses the stack"
+    },
+    {
+     "label": "30 · The little harbor big top",
+     "action": "latch the ridge: 15 + 15 = 30"
+    },
+    {
+     "label": "34 · Hear the inlet from both banks",
+     "action": "both dishes point at the bell and all 17 marks agree"
+    },
+    {
+     "label": "35 · Five lamps for five runs",
+     "action": "the run of ten: five lamps answer five runs"
+    },
+    {
+     "label": "35 · The far beacon answers",
+     "action": "thirty-five plays the reply across the inlet"
+    }
+   ]
+  },
+  {
+   "file": "coast-performance-5.jpg",
+   "columns": 3,
+   "shots": [
+    {
+     "label": "36 · A floor for the evening show",
+     "action": "walk the route: in at the door"
+    },
+    {
+     "label": "40 · A show from either door",
+     "action": "forty plays the whole show from the paper door"
+    },
+    {
+     "label": "42 · The route for the fragile cargo",
+     "action": "twenty-one markers: both carts are at the pavilion"
+    },
+    {
+     "label": "45 · Out of the paper forest",
+     "action": "the third row opens: nine windows over thirty-six squares"
+    },
+    {
+     "label": "48 · Both projects reach Moon Deck",
+     "action": "the sound kit rolls onto its station"
+    },
+    {
+     "label": "50 · A postcard you can walk through",
+     "action": "the ferry's horn last"
+    }
+   ]
+  },
+  {
+   "file": "coast-performance-ending.jpg",
+   "columns": 1,
+   "shots": [
+    {
+     "label": "50 · The closing line",
+     "action": "fifty plays the closing phrase on guitar"
+    }
+   ]
+  }
+ ]
+}

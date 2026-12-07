@@ -1,0 +1,14 @@
+{
+ "sheets": [
+  {
+   "file": "coast-performance-map-room.jpg",
+   "columns": 1,
+   "shots": [
+    {
+     "label": "The map room after the story",
+     "action": "show the opened places"
+    }
+   ]
+  }
+ ]
+}
