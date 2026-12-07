@@ -189,6 +189,8 @@ FText ACoastFortyFiveForest::Hint() const
     if (!P.Hold[0])
         return Begun ? LOCTEXT("Folded","The map has folded shut. Thirty-Six can hold it flat again.") :
             LOCTEXT("Two","Thirty-Six and Nine: 36 + 9 = 45. The map is six squares by six, thirty-six in all. Send Thirty-Six to hold it flat.");
+    // Once the route is compared the map table stays open to play with.
+    if (P.Compared) return LOCTEXT("Again","The route is compared and kept. The walker can go along the trail again, and Forty-Five can rejoin whenever you like.");
     if (P.Through()) return LOCTEXT("Through","The walker is through the Moon Deck gate. Rejoin Forty-Five to compare the walked route with the opened map.");
     if (P.WayOpen())
         return LOCTEXT("Walk","Follow the red trail one step at a time, from the garden gate at the map’s near edge. North is up the map, away from you, and east is to the right.");

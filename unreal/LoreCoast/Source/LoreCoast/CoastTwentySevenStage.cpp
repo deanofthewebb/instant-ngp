@@ -27,9 +27,13 @@ const FColor Oak(176,128,86),DarkOak(112,78,52),Plaster(226,214,190),Wainscot(92
 // Cells count along the rows from the bottom; column 0 stands on the left (+X, screen left).
 FVector Local(int Id) { return FVector((1-Id%3)*80.*Mini,0,(76.+80.*(Id/3))*Mini); }
 // Twenty-Seven and Eighteen stand on the left. Eighteen's two Nines stay there side by side,
-// and the Nine that left first stands on the right. Each Nine has a stand in front for its layer.
+// and the Nine that left first stands on the right. Each Nine has a stand for its layer, well in
+// front of it beside the table: from the camera, a layer on a stand just in front of a friend
+// would hide the friend's bottom row of cells.
 FVector NineFloor(int Nine) { return FVector(Nine==0 ? 172. : Nine==1 ? 98. : -130.,75,0); }
-FVector StandSpot(int Layer) { return FVector(NineFloor(Layer).X,20,StandTop); }
+FVector StandSpot(int Layer) { return FVector(NineFloor(Layer).X,-30,StandTop); }
+// Lifted, a layer is held up nearer its Nine and just above the Nine's head.
+FVector LookSpot(int Layer) { return FVector(NineFloor(Layer).X,20,StandTop+LiftBy); }
 // A plate's cells count along the rows from the front edge, column 0 on the left.
 FVector OnPlate(int K,double Step,double Z) { return FVector((1-K%3)*Step,(K/3-1)*Step,Z); }
 FColor CellColor(TwentySeven::ECell Kind)
@@ -75,7 +79,7 @@ void ACoastTwentySevenModel::Build()
     int Found=0;
     for (int L=0;L<3;++L)
     {
-        // A low stand in front of each Nine holds its layer until the layer goes onto the model.
+        // A low stand beside the table, in line with its Nine, holds each layer until the layer goes onto the model.
         Box(Root,{StandSpot(L).X,StandSpot(L).Y,StandTop*.5},{3*Block+2.,3*Block+2.,StandTop},DarkOak);
         // A layer: nine cells on a tray, three by three, each one land, water or path.
         Plate[L]=Scene(Root,StandSpot(L));
@@ -203,7 +207,7 @@ void ACoastTwentySevenModel::Draw(float Dt)
         // A layer lies on the model at its level, is held up by its Nine, or waits on its stand.
         const int Level=P.LevelOf(L);
         const bool Up=Level<0 && P.Lifted==L;
-        const FVector Goal=Level>=0 ? ModelBase+FVector(0,0,Block*Level) : StandSpot(L)+FVector(0,0,Up ? LiftBy : 0.);
+        const FVector Goal=Level>=0 ? ModelBase+FVector(0,0,Block*Level) : Up ? LookSpot(L) : StandSpot(L);
         if (First) {PlateFrom[L]=PlateGoal[L]=Goal;PlateClock[L]=1.f;Tilt[L]=Up ? LiftTilt : 0.f;}
         else if (!PlateGoal[L].Equals(Goal,.1))
         {
